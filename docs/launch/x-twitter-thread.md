@@ -1,6 +1,6 @@
 # Launch Thread Draft — X / Twitter (`RegimeBench-Open`)
 
-**Authors:** wenqingyu, Sean (Actionable-World)
+**Authors:** Thomas & Sean (Actionable-World)
 
 ---
 
@@ -35,14 +35,15 @@ Pooling them into one score hides structural blind spots!
 Our anti-strawman rule: put real Quant/ML models right on the main leaderboard with explicit method-type badges (`Non-LLM Algorithm`, `Non-LLM Baseline`, `Zero-Shot Model`, `Fair-Prompt LLM`, `Open Agent Harness`, `Proprietary Harness`) and separate **Models & ML** from **Agent / Harness** divisions.
 
 **6/**
-Verified `Replay-v1` scoreboard (`50.00` = Session Climatology, all `1,060` windows & CF probes):
-🥇 `Walk-Forward GBDT` [`Non-LLM Algorithm`]: **55.33 Index** (`BSS +0.0533`, `ECE 0.0646`) — **but only 23.0% on Counterfactual Stress Tests!**
-🥈 `EWMA-Markov Filter` [`Non-LLM Baseline`]: **53.90 Index** (`67.0%` CF, `+70.1%` DD reduction)
-🥉 `Open Starter Harness` [`Open Agent Harness`]: **52.53 Index** (`84.0%` CF, `+68.7%` DD reduction)
-4️⃣ `Claude Sonnet 5.5` [`Fair-Prompt LLM`]: **51.19 Index** (`80.0%` CF, top **`+71.3%` DD reduction** & **82.1 Coherence**, `$7.94/1k`)
-6️⃣ `Claude Opus 5.5` [`Fair-Prompt LLM`]: **47.84 Index** (`79.0%` CF, `ECE 0.1444`, `$16.25/1k`)
+Verified `Replay-v1` cross-lab scoreboard (`50.00` = Session Climatology, all `1,060` windows & CF probes):
+🥇 `Walk-Forward GBDT` [`Non-LLM Algorithm`]: **55.33 Index** (`ECE 0.0646`) — **23.0% CF**
+🥈 `EWMA-Markov Filter` [`Non-LLM Baseline`]: **53.90 Index** (`67.0%` CF)
+🥉 `Open Starter Harness` [`Open Agent Harness`]: **52.53 Index** (`84.0%` CF)
+4️⃣ `Claude Sonnet 5.5` [`Fair-Prompt LLM`]: **51.19 Index** (`80.0%` CF, top **`+71.3%` DD Red** & **82.1 Coh**)
+6️⃣ `Claude Opus 5.5` [`Fair-Prompt LLM`]: **47.84 Index** (`79.0%` CF, `ECE 0.1444`)
+8️⃣ `Codex GPT-6 Luna` [`Fair-Prompt LLM`]: **41.85 Index** (leaderboard-best **85.0% CF**, yet `ECE 0.2030`)
 
-Look at that surprise: single-pass Frontier LLMs nail counterfactual stress (`79–80%` CF) & horizon coherence (`82.1`), yet still trail regularized GBDT on raw Brier calibration — and Sonnet 5.5 beats flagship Opus 5.5 by `+3.35` Index at half the cost!
+Frontier LLMs crush causal stress tests (`79–85%` CF vs GBDT `23%`) — yet overconfidence crushes their raw Brier Index without a calibrated harness!
 
 **7/**
 Every entry is scored across 6 pillars:
@@ -54,7 +55,7 @@ Every entry is scored across 6 pillars:
 - Cost (`$/1k windows`) & `p50` Latency Pareto frontier
 
 **8/**
-Try your own model, authenticated CLI, or Python agent in 3 commands (Apache-2.0 code · CC-BY-4.0 datasets):
+Explore the live portal (`https://actionable-world.github.io/RegimeBench-Open/`) or run locally in 3 commands (Apache-2.0 · CC-BY-4.0):
 ```bash
 uv tool install regimebench
 regimebench eval --dataset datasets/replay-v1 --submission-id my_model \
@@ -62,4 +63,4 @@ regimebench eval --dataset datasets/replay-v1 --submission-id my_model \
   --out submissions/community/my_model
 regimebench verify submissions/community/my_model
 ```
-(Also supports `openrouter`, `openai`, `anthropic`, `ollama`, and `codex-cli`.) Built by **wenqingyu** & **Sean** (`Actionable-World/RegimeBench-Open`). PRs & frontier runs welcome! 🚀
+(Also supports `openrouter`, `openai`, `anthropic`, `ollama`, and `codex-cli`.) Built by **Thomas & Sean** (`Actionable-World/RegimeBench-Open`). PRs & frontier runs welcome! 🚀

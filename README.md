@@ -2,7 +2,7 @@
 
 **An open-source, contamination-resistant benchmark for probabilistic market regime forecasting across 24/7 crypto and tokenized US stocks.**
 
-Created by **wenqingyu** and **Sean** ([Actionable-World](https://github.com/Actionable-World)).  
+Created by **Thomas & Sean** ([Actionable-World](https://github.com/Actionable-World)).  
 **Code License:** Apache-2.0 · **Datasets & Ledgers:** CC-BY-4.0
 
 ---
@@ -39,9 +39,10 @@ Dataset SHA-256: `e96380c904846b18e1abc16f617db037d62484f06e2b86fab876840568f2d5
 | 5 | **Session Climatology (Anchor)** | Models & ML | `Non-LLM Baseline` | **50.00** | 50.00 | 50.00 | 50.00 | 50.00 | 50.00 | +0.0000 | 0.1218 | 6.0% | +60.8% | 50.0 | $0.00 |
 | 6 | **Claude Opus 5.5 (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **47.84** | 43.44 | 47.11 | 48.57 | 51.29 | 44.39 | -0.0216 | 0.1444 | 79.0% | +68.5% | 81.6 | $16.25 |
 | 7 | **Global Climatology (Past-Only)** | Models & ML | `Non-LLM Baseline` | **47.52** | 42.98 | 49.86 | 45.17 | 46.35 | 48.68 | -0.0248 | 0.1092 | 0.0% | +63.4% | 48.8 | $0.00 |
+| 8 | **Codex GPT-6 Luna (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **41.85** | 37.74 | 38.59 | 45.12 | 43.85 | 39.86 | -0.0815 | 0.2030 | 85.0% | +63.7% | 80.7 | $12.31 |
 
-> **Key Empirical Contrast:** `Claude Sonnet 5.5` (**51.19** Index, `80.0%` CF Pass, leaderboard-best **`+71.3%` DD Red** & **`82.1` Coherence**) beats `Session Climatology` and outperforms flagship `Claude Opus 5.5` (**47.84** Index, `79.0%` CF Pass, `ECE 0.1444`) in raw single-pass `Fair-Prompt LLM` mode — yet both trail `Walk-Forward GBDT` (**55.33** Index, `ECE 0.0646`, `23.0%` CF Pass) on overall Brier calibration.  
-> Run `scripts/run_frontier_cli_baselines.sh` (local authenticated `claude` / `codex` CLIs with spaced batches + checkpoints) or `scripts/run_frontier_baselines.sh` (API keys) to add more `Zero-Shot Model`, `Fair-Prompt LLM`, or `Open Agent Harness` evaluations on `Replay-v1`.
+> **Cross-Lab Finding:** Across Anthropic &amp; OpenAI frontier models under identical `Fair-Prompt LLM` evaluation, **Codex GPT-6 Luna** achieves leaderboard-best **`85.0%` CF Pass** (ahead of Open Starter Harness `84.0%`, Sonnet `80.0%`, Opus `79.0%`, and GBDT `23.0%`), yet drops to **41.85 Index** due to overconfident calibration (`ECE 0.2030`), whereas **Claude Sonnet 5.5** leads LLMs at **51.19 Index** (`ECE 0.1181`, top **`+71.3%` DD Red** &amp; **`82.1` Coherence**).  
+> Live portal: **[https://actionable-world.github.io/RegimeBench-Open/](https://actionable-world.github.io/RegimeBench-Open/)**. Run `scripts/run_frontier_cli_baselines.sh` or `scripts/run_frontier_baselines.sh` to evaluate additional models.
 
 ---
 
@@ -94,15 +95,16 @@ python3 -m http.server 8080 --directory site
 ---
 
 ## Documentation & Launch Materials
-- Interactive Web Portal (`site/`): [`index.html`](site/index.html) · [`methodology.html`](site/methodology.html) · [`use-cases.html`](site/use-cases.html) · [`roadmap.html`](site/roadmap.html) · [`research.html`](site/research.html)
+- Interactive Web Portal (`site/`): [`index.html`](site/index.html) · [`methodology.html`](site/methodology.html) · [`research.html`](site/research.html) · [`use-cases.html`](site/use-cases.html) · [`roadmap.html`](site/roadmap.html) · [Live Site ↗](https://actionable-world.github.io/RegimeBench-Open/)
+- Editorial Plan & Templates: [`docs/editorial/editorial-plan-and-post-templates.md`](docs/editorial/editorial-plan-and-post-templates.md)
 - Technical Specs: [`docs/methodology.md`](docs/methodology.md) · [`docs/tracks.md`](docs/tracks.md) · [`docs/submissions.md`](docs/submissions.md)
 - Launch Kit: [`docs/launch/flagship-technical-report.md`](docs/launch/flagship-technical-report.md) · [`docs/launch/x-twitter-thread.md`](docs/launch/x-twitter-thread.md) · [`docs/launch/hn-reddit-announcement.md`](docs/launch/hn-reddit-announcement.md) · [`docs/launch/hf-dataset-card.md`](docs/launch/hf-dataset-card.md)
 
 ## Citation
 ```bibtex
-@software{wenqingyu_sean_2026_regimebench_open,
+@software{thomas_sean_2026_regimebench_open,
   title   = {RegimeBench-Open: A Contamination-Resistant Benchmark for Probabilistic Market Regime Forecasting Across Crypto and Tokenized Equities},
-  author  = {wenqingyu and Sean},
+  author  = {Thomas and Sean},
   year    = {2026},
   url     = {https://github.com/Actionable-World/RegimeBench-Open},
   license = {Apache-2.0}

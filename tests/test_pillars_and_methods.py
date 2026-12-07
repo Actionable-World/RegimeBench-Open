@@ -65,7 +65,7 @@ def test_method_type_metadata_enforcement() -> None:
         dataset_sha256=ds_sha,
         provider="builtin",
         model_id="histgbm",
-        authors=("wenqingyu", "Sean"),
+        authors=("Thomas", "Sean"),
         created_utc=datetime(2026, 12, 7, 12, 0, tzinfo=UTC),
     )
     assert meta.method_label == "Non-LLM Algorithm"
@@ -81,7 +81,7 @@ def test_method_type_metadata_enforcement() -> None:
             dataset_sha256=ds_sha,
             provider="openai",
             model_id="gpt-5",
-            authors=("wenqingyu",),
+            authors=("Thomas",),
             created_utc=datetime(2026, 12, 7, 12, 0, tzinfo=UTC),
         )
 

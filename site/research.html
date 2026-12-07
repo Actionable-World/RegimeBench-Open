@@ -3,87 +3,147 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Research Report — RegimeBench-Open</title>
+  <title>Research &amp; Posts — RegimeBench-Open</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body data-page="research">
+<body data-page="research" data-base="">
   <header id="site-header"></header>
 
   <section class="hero">
     <div class="container">
-      <h1>RegimeBench-Open: Contamination-Resistant Regime Evaluation Across Crypto &amp; Tokenized Equities</h1>
-      <p><strong>Authors:</strong> wenqingyu, Sean (Actionable-World) · Initial Technical Report (v0.1)</p>
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span>Editorial &amp; Release Notes</span>
+      </div>
+      <h1 style="font-family:var(--font-serif);font-size:38px;">Research &amp; Posts</h1>
+      <p>Concise technical articles on benchmark design, empirical model sweeps, evaluation playbooks, and upcoming breakthrough release plans.</p>
     </div>
   </section>
 
-  <main class="container section prose">
-    <h2>Abstract</h2>
-    <p>
-      Existing financial AI benchmarks focus either on static QA memorization or noisy short-window PnL contests. We introduce <strong>RegimeBench-Open</strong>, an open-source dual-mode benchmark measuring calibrated 5-state market regime forecasting over <strong>24/7 Crypto</strong> and <strong>Tokenized US Stocks (Hyperliquid HIP-3)</strong> across both <code>4h</code> and <code>24h</code> horizons.
-    </p>
-
-    <h2>1. Key Structural Findings</h2>
-    <ul>
-      <li><strong>Market-Structure Divergence:</strong> Pooling 24/7 crypto and 24/7 tokenized equities into a single undifferentiated score hides critical behavioral regressions. Tokenized US stocks remain heavily anchored by 08:30 ET macro repricing and weekend underlying closures, whereas crypto majors respond continuously to leverage crowding and implied-vs-realized volatility spreads.</li>
-      <li><strong>Why Tabular Baselines Must Sit on the Same Table:</strong> Before claiming reasoning advantage for frontier LLMs or agent scaffolds, any system must surpass a strictly embargoed Walk-Forward GBDT (<code>55.33</code> Index, <code>0.0646</code> ECE) and a domain-calibrated EWMA-Markov filter (<code>53.90</code> Index) — and do so without sacrificing <code>RegimeBench-CF</code> counterfactual monotonicity.</li>
-      <li><strong>Frontier <code>Fair-Prompt LLM</code> Contrast (Capability vs. Calibration):</strong> In verified spaced-batch runs across all <code>1,060</code> Replay-v1 items, <strong>Claude Sonnet 5.5</strong> (<code>51.19</code> Index, <code>80.0%</code> CF Pass, leaderboard-best <code>+71.3%</code> DD reduction &amp; <code>82.1</code> coherence, <code>$7.94/1k</code>) beats both <code>Session Climatology</code> (<code>50.00</code>) and flagship <strong>Claude Opus 5.5</strong> (<code>47.84</code> Index, <code>79.0%</code> CF Pass, <code>ECE 0.1444</code>, <code>$16.25/1k</code>). Frontier LLMs demonstrate strong causal perturbation sensitivity relative to GBDT (<code>23.0%</code> CF) while still leaving a significant Brier calibration gap for agent harnesses to close.</li>
-    </ul>
-
-    <h2>2. Live Verified Replay-v1 Baseline Table</h2>
-    <p class="muted">Populated directly from <code>data/leaderboard.json</code> (independently verified against SHA-256 dataset manifests):</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>System</th><th>Method Type</th><th class="num">Regime Index</th><th class="num">Floor</th>
-            <th class="num">Crypto</th><th class="num">Stocks</th><th class="num">BSS</th>
-            <th class="num">ECE ↓</th><th class="num">CF Pass</th><th class="num">Econ DD Red</th><th class="num">Coherence</th>
-          </tr>
-        </thead>
-        <tbody id="research-tbody">
-          <tr><td colspan="11" class="muted">Loading verified baseline table...</td></tr>
-        </tbody>
-      </table>
+  <main class="container section">
+    <div class="controls-panel" style="margin-bottom:18px;">
+      <div class="controls-top">
+        <div class="control-row">
+          <span class="control-label">Category</span>
+          <div class="btn-group" id="post-cat-tabs">
+            <button type="button" class="filter-btn active" data-cat="all">All</button>
+            <button type="button" class="filter-btn" data-cat="Announcement">Announcement</button>
+            <button type="button" class="filter-btn" data-cat="Methodology">Methodology</button>
+            <button type="button" class="filter-btn" data-cat="Use Scenarios">Use Scenarios</button>
+            <button type="button" class="filter-btn" data-cat="Model &amp; Harness Releases">Model &amp; Harness Releases</button>
+          </div>
+        </div>
+        <a class="btn" href="https://github.com/Actionable-World/RegimeBench-Open/blob/main/docs/editorial/editorial-plan-and-post-templates.md" target="_blank" rel="noopener">Editorial Templates ↗</a>
+      </div>
     </div>
 
-    <h2>3. Citation</h2>
-    <pre>@software{wenqingyu_sean_2026_regimebench_open,
+    <div id="featured-post-slot"></div>
+    <div class="blog-grid" id="posts-grid">
+      <div class="card muted">Loading articles...</div>
+    </div>
+
+    <section class="section prose" id="release-cadence" style="padding-bottom:0;">
+      <h2>Citation</h2>
+      <pre>@software{thomas_sean_2026_regimebench_open,
   title   = {RegimeBench-Open: A Contamination-Resistant Benchmark for Probabilistic Market Regime Forecasting Across Crypto and Tokenized Equities},
-  author  = {wenqingyu and Sean},
+  author  = {Thomas and Sean},
   year    = {2026},
   url     = {https://github.com/Actionable-World/RegimeBench-Open},
   license = {Apache-2.0}
 }</pre>
+    </section>
   </main>
 
   <footer id="site-footer"></footer>
   <script src="nav.js"></script>
   <script>
-    fetch("data/leaderboard.json")
-      .then((r) => r.json())
-      .then((d) => {
-        const tbody = document.getElementById("research-tbody");
-        tbody.innerHTML = (d.entries || []).map((e) => {
-          const m = e.metadata;
-          const ddVals = Object.values(e.economic_utility || {}).map((x) => x.drawdown_reduction_pct);
-          const dd = ddVals.length ? ddVals.reduce((a, b) => a + b, 0) / ddVals.length : 0;
-          const coh = ((e.horizon_coherence || {}).overall || {}).coherence_score;
-          const cf = e.cf_pass_rate !== null ? (e.cf_pass_rate * 100).toFixed(1) + "%" : "—";
-          return `<tr>
-            <td><strong>${m.name}</strong></td>
-            <td><span class="badge mt-${m.method_type}">${m.method_label}</span></td>
-            <td class="num"><strong>${e.composite_regime_index.toFixed(2)}</strong></td>
-            <td class="num">${e.worst_track_index.toFixed(2)}</td>
-            <td class="num">${(e.track_indices["crypto-24x7"] || 0).toFixed(2)}</td>
-            <td class="num">${(e.track_indices["tokenized-stocks"] || 0).toFixed(2)}</td>
-            <td class="num">${e.mean_bss >= 0 ? "+" : ""}${e.mean_bss.toFixed(4)}</td>
-            <td class="num">${e.mean_ece.toFixed(4)}</td>
-            <td class="num">${cf}</td>
-            <td class="num">${dd >= 0 ? "+" : ""}${dd.toFixed(1)}%</td>
-            <td class="num">${coh !== undefined ? coh.toFixed(1) : "—"}</td>
-          </tr>`;
-        }).join("");
+    (function initResearchHub() {
+      let activeCat = "all";
+      let allPosts = [];
+
+      function renderPosts() {
+        const featEl = document.getElementById("featured-post-slot");
+        const gridEl = document.getElementById("posts-grid");
+        const filtered = allPosts.filter((p) => activeCat === "all" || p.category === activeCat);
+        const feat = activeCat === "all" ? filtered.find((p) => p.featured) : null;
+        const rest = filtered.filter((p) => p !== feat);
+
+        if (featEl) {
+          if (feat) {
+            featEl.innerHTML = `
+              <a href="${feat.href}" class="blog-featured" style="text-decoration:none;color:inherit;">
+                <div>
+                  <div class="post-meta-row">
+                    <span class="post-cat">Featured · ${feat.category}</span>
+                    <span>${feat.date}</span>
+                    <span>· ${feat.read_time}</span>
+                    <span>· By ${feat.authors.join(" &amp; ")}</span>
+                  </div>
+                  <h2 class="blog-featured-title">${feat.title}</h2>
+                  <p class="muted" style="font-size:14.5px;margin:0 0 12px;">${feat.subtitle}</p>
+                  <div class="post-tags">${(feat.tags || []).map((t) => `<span class="tag-chip">#${t}</span>`).join("")}</div>
+                </div>
+                <div class="card" style="background:var(--bg-card);display:flex;flex-direction:column;justify-content:space-between;">
+                  <div>
+                    <div class="kpi-label">Key Result</div>
+                    <div class="kpi-value" style="font-size:18px;margin-top:4px;color:var(--accent);">${feat.key_stat}</div>
+                    <p class="muted" style="font-size:13px;margin-top:8px;">${feat.summary}</p>
+                  </div>
+                  <div style="font-weight:600;color:var(--accent);font-size:13px;">Read Full Post →</div>
+                </div>
+              </a>`;
+          } else {
+            featEl.innerHTML = "";
+          }
+        }
+
+        if (gridEl) {
+          gridEl.innerHTML = rest
+            .map((p) => {
+              const isPlanned = p.status === "planned";
+              return `
+                <a href="${p.href}" class="post-card" style="text-decoration:none;color:inherit;">
+                  <div>
+                    <div class="post-meta-row">
+                      <span class="post-cat ${isPlanned ? "post-cat-planned" : ""}">${isPlanned ? "Planned · " : ""}${p.category}</span>
+                      <span>${p.date}</span>
+                      <span>· ${p.read_time}</span>
+                    </div>
+                    <h3>${p.title}</h3>
+                    <p class="muted" style="font-size:13px;margin:0 0 10px;">${p.summary}</p>
+                  </div>
+                  <div>
+                    <div class="post-tags" style="margin-bottom:10px;">${(p.tags || []).map((t) => `<span class="tag-chip">#${t}</span>`).join("")}</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border);font-size:12px;">
+                      <span class="mono" style="color:${isPlanned ? "var(--muted)" : "var(--accent)"};">${p.key_stat}</span>
+                      <span>${isPlanned ? "Blueprint →" : "Read →"}</span>
+                    </div>
+                  </div>
+                </a>`;
+            })
+            .join("");
+        }
+      }
+
+      document.querySelectorAll("#post-cat-tabs .filter-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("#post-cat-tabs .filter-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          activeCat = b.dataset.cat;
+          renderPosts();
+        });
       });
+
+      fetch("data/posts.json")
+        .then((r) => r.json())
+        .then((d) => {
+          allPosts = d.posts || [];
+          renderPosts();
+        });
+    })();
   </script>
 </body>
 </html>

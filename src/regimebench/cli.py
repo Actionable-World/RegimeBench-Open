@@ -155,7 +155,7 @@ def evaluate_cmd(
         ),
     ] = None,
     name: Annotated[str | None, typer.Option(help="Display name on leaderboard.")] = None,
-    authors: Annotated[str, typer.Option(help="Comma-separated author names.")] = "wenqingyu,Sean",
+    authors: Annotated[str, typer.Option(help="Comma-separated author names.")] = "Thomas,Sean",
     repo_url: Annotated[str, typer.Option(help="Reference repository or URL.")] = (
         "https://github.com/Actionable-World/RegimeBench-Open"
     ),

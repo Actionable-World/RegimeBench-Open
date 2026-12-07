@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tracks, Physics Labels &amp; Verification — RegimeBench-Open</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body data-page="research" data-base="../">
+  <header id="site-header"></header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="article-header">
+        <div style="margin-bottom:8px;"><a href="../research.html" class="muted" style="font-size:13px;">← Research &amp; Posts</a></div>
+        <div class="post-meta-row">
+          <span class="post-cat">Methodology</span>
+          <span>December 8, 2026</span>
+          <span>· 5 min read</span>
+        </div>
+        <h1 class="article-title">Building Better Financial AI Benchmarks: Tracks, Physics Labels, and Verification Pillars</h1>
+        <p class="article-subtitle">Design architecture for <code>regime-tax-v2</code>: causal quantiles, 24h embargoes, method-type separation, and counterfactual stress auditing.</p>
+        <div class="byline-bar">
+          <span><strong>Authors:</strong> Thomas & Sean (Actionable-World)</span>
+          <span>·</span>
+          <span><code>regime-tax-v2</code></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container section">
+    <div class="article-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">On This Page</div>
+        <a class="toc-link" href="#tracks">1. Dual Asset Tracks</a>
+        <a class="toc-link" href="#physics">2. Deterministic Cascade</a>
+        <a class="toc-link" href="#embargo">3. Embargo &amp; De-ID</a>
+        <a class="toc-link" href="#pillars">4. Method Types &amp; Pillars</a>
+      </aside>
+
+      <article class="article-prose">
+        <h2 id="tracks">1. Stratified Asset Tracks</h2>
+        <p>
+          Two modular <code>TrackSpec</code> feeds ensure continuous 24/7 digital markets and tokenized equities never mask each other's biases:
+        </p>
+        <ul>
+          <li><strong><code>crypto-24x7</code>:</strong> Hyperliquid native perpetuals (<code>BTC</code>, <code>ETH</code>, <code>SOL</code>), funding rates, and Deribit DVOL spreads (<code>4.0 bps</code> modeled fee).</li>
+          <li><strong><code>tokenized-stocks</code>:</strong> Hyperliquid HIP-3 perpetuals (<code>XYZ100</code>, <code>NVDA</code>, <code>TSLA</code>, <code>AAPL</code>, <code>META</code>, <code>AMZN</code>) plus US Eastern sessions, weekend closures, and public CPI/FOMC/NFP calendars (<code>6.0 bps</code> modeled fee).</li>
+        </ul>
+
+        <h2 id="physics">2. Deterministic Physics Cascade</h2>
+        <p>
+          Each closed horizon receives an objective regime label by cascading top-to-bottom against trailing 180-window quantiles computed strictly from <code>&lt;= t0</code> observations:
+        </p>
+        <div class="figure-card">
+          <svg viewBox="0 0 740 205" width="100%">
+            <rect x="16" y="10" width="708" height="31" rx="6" fill="rgba(220,38,38,0.10)" stroke="#dc2626" />
+            <text x="32" y="30" fill="var(--text)" font-size="12" font-weight="700">1 · STRESS_LIQUIDITY</text>
+            <text x="255" y="30" fill="var(--muted)" font-size="11.5">Fwd RV ≥ Q85 OR max 1h step ≥ 3.0σ OR liquidity dislocation</text>
+
+            <rect x="16" y="49" width="708" height="31" rx="6" fill="rgba(100,116,139,0.12)" stroke="#64748b" />
+            <text x="32" y="69" fill="var(--text)" font-size="12" font-weight="700">2 · QUIET_ILLIQUID</text>
+            <text x="255" y="69" fill="var(--muted)" font-size="11.5">Fwd RV &lt; Q40 OR cumulative range &lt; 2× modeled round-trip cost</text>
+
+            <rect x="16" y="88" width="708" height="31" rx="6" fill="rgba(217,119,6,0.10)" stroke="#d97706" />
+            <text x="32" y="108" fill="var(--text)" font-size="12" font-weight="700">3 · DISPERSION_IDIO</text>
+            <text x="255" y="108" fill="var(--muted)" font-size="11.5">Active vol AND cross-asset dispersion ≥ Q75 AND basket sync ≤ Q35</text>
+
+            <rect x="16" y="127" width="708" height="31" rx="6" fill="rgba(5,150,105,0.10)" stroke="#059669" />
+            <text x="32" y="147" fill="var(--text)" font-size="12" font-weight="700">4 · TREND_ORDERLY</text>
+            <text x="255" y="147" fill="var(--muted)" font-size="11.5">Active vol AND path efficiency ≥ Q67 AND variance ratio &gt; 1.0</text>
+
+            <rect x="16" y="166" width="708" height="31" rx="6" fill="rgba(2,132,199,0.10)" stroke="#0284c7" />
+            <text x="32" y="186" fill="var(--text)" font-size="12" font-weight="700">5 · RANGE_ACTIVE</text>
+            <text x="255" y="186" fill="var(--muted)" font-size="11.5">Default catch-all for active non-crisis two-way liquidity</text>
+          </svg>
+        </div>
+
+        <h2 id="embargo">3. 24h Purge Gap &amp; De-Identification</h2>
+        <p>
+          <code>Replay-v1</code> isolates <code>3,384</code> train windows from <code>960</code> held-out test windows across a strict <strong>24h chronological purge gap</strong> (<code>6</code> steps). Every packet shifts timestamps to <code>2000-01-01T00:00:00Z</code>, removes raw prices, anonymizes entities (<code>CRYPTO_ASSET_01</code>, <code>EQUITY_ASSET_04</code>), and spaces batched LLM calls across ~16-day modular strides to avoid cross-window hints.
+        </p>
+
+        <h2 id="pillars">4. Method-Type Separation &amp; Six Audit Pillars</h2>
+        <p>
+          Every submission carries a verified <code>method_type</code> separating <strong>Models &amp; ML</strong> (<code>Non-LLM Baseline</code>, <code>Non-LLM Algorithm</code>, <code>Zero-Shot Model</code>, <code>Fair-Prompt LLM</code>, <code>Fine-Tuned / Distilled</code>) from <strong>Agent / Harness</strong> scaffolds (<code>Open Agent Harness</code>, <code>Proprietary Harness</code>), scored jointly across Brier Index (95% block-bootstrap CIs), Murphy ECE, 100 counterfactual probes, zero-parameter DD reduction, 4h/24h coherence, and <code>$/1k</code> Pareto optimality.
+        </p>
+
+        <div class="post-nav">
+          <a class="card" href="introducing-regimebench-open.html" style="text-decoration:none;color:inherit;">
+            <div class="kpi-label">Previous</div>
+            <div style="font-weight:600;margin-top:4px;">← Introducing RegimeBench-Open</div>
+          </a>
+          <a class="card" href="use-scenarios-quant-and-agent-harnesses.html" style="text-decoration:none;color:inherit;">
+            <div class="kpi-label">Next</div>
+            <div style="font-weight:600;margin-top:4px;">Four Real-World Use Scenarios →</div>
+          </a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="../nav.js"></script>
+</body>
+</html>

@@ -466,7 +466,7 @@ def build_leaderboard_artifacts(
     payload: dict[str, object] = {
         "schema_version": 1,
         "generated_utc": datetime.now(tz=UTC).isoformat(),
-        "authors": ["wenqingyu", "Sean"],
+        "authors": ["Thomas", "Sean"],
         "dataset": corpus.manifest.model_dump(mode="json"),
         "method_types": [
             {
@@ -496,7 +496,7 @@ def build_leaderboard_artifacts(
         f"- **Tracks:** `crypto-24x7` ({corpus.manifest.source_summary.get('crypto_range_utc', '')}), "
         f"`tokenized-stocks` ({corpus.manifest.source_summary.get('tokenized_stocks_range_utc', '')})  ",
         "- **Horizons:** `4h` & `24h` (equal-weight composite; anchor `50.0 = Session Climatology`)  ",
-        "- **Authors:** `wenqingyu`, `Sean`  ",
+        "- **Authors:** Thomas & Sean  ",
         "",
         "## Method-Type Classification Legend",
         "",

@@ -11,11 +11,11 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "DATA_LICENSE.md", "NOTICE"]
 requires-python = ">=3.12"
 authors = [
-  { name = "wenqingyu" },
+  { name = "Thomas" },
   { name = "Sean" },
 ]
 maintainers = [
-  { name = "wenqingyu" },
+  { name = "Thomas" },
   { name = "Sean" },
 ]
 keywords = [

@@ -1,4 +1,4 @@
-"""Integrity tests for the 5-page public site, launch articles, and leaderboard JSON."""
+"""Integrity tests for the public site, research blog posts, editorial plan, and leaderboard JSON."""
 
 from __future__ import annotations
 
@@ -30,8 +30,23 @@ def test_site_pages_assets_and_leaderboard_schema() -> None:
         assert (site_dir / asset).exists()
 
     nav_js = (site_dir / "nav.js").read_text(encoding="utf-8")
-    assert "wenqingyu" in nav_js
+    assert "Thomas" in nav_js
     assert "Sean" in nav_js
+
+    posts_json = site_dir / "data" / "posts.json"
+    assert posts_json.exists(), f"missing posts manifest: {posts_json}"
+    posts_payload = json.loads(posts_json.read_text(encoding="utf-8"))
+    published_posts = [p for p in posts_payload.get("posts", []) if p.get("status") == "published"]
+    assert len(published_posts) >= 4
+    for post in published_posts:
+        post_path = site_dir / str(post["href"])
+        assert post_path.exists(), f"missing published post page: {post_path}"
+        post_html = post_path.read_text(encoding="utf-8")
+        assert 'href="../styles.css"' in post_html
+        assert 'src="../nav.js"' in post_html
+        assert 'data-base="../"' in post_html
+        assert "Thomas" in post_html
+        assert "Sean" in post_html
 
     lb_json = site_dir / "data" / "leaderboard.json"
     if lb_json.exists():
@@ -45,7 +60,7 @@ def test_site_pages_assets_and_leaderboard_schema() -> None:
             assert ml == METHOD_TYPE_LABELS[mt]
 
 
-def test_launch_articles_and_readme_present_and_attributed() -> None:
+def test_launch_articles_editorial_plan_and_readme_present() -> None:
     launch_dir = REPO_ROOT / "docs" / "launch"
     expected_docs = (
         "flagship-technical-report.md",
@@ -57,10 +72,16 @@ def test_launch_articles_and_readme_present_and_attributed() -> None:
         p = launch_dir / fname
         assert p.exists(), f"missing launch doc: {p}"
         txt = p.read_text(encoding="utf-8")
-        assert "wenqingyu" in txt
+        assert "Thomas" in txt
         assert "Sean" in txt
 
+    plan_doc = REPO_ROOT / "docs" / "editorial" / "editorial-plan-and-post-templates.md"
+    assert plan_doc.exists(), f"missing editorial plan doc: {plan_doc}"
+    plan_txt = plan_doc.read_text(encoding="utf-8")
+    assert "Thomas" in plan_txt
+    assert "Sean" in plan_txt
+
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-    assert "wenqingyu" in readme
+    assert "Thomas" in readme
     assert "Sean" in readme
     assert "RegimeBench-Open" in readme

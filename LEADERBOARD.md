@@ -3,7 +3,7 @@
 - **Dataset:** `replay-v1` (`sha256:e96380c904846b18...`)  
 - **Tracks:** `crypto-24x7` (2026-05-16 .. 2026-12-07), `tokenized-stocks` (2026-05-16 .. 2026-12-07)  
 - **Horizons:** `4h` & `24h` (equal-weight composite; anchor `50.0 = Session Climatology`)  
-- **Authors:** `wenqingyu`, `Sean`  
+- **Authors:** Thomas & Sean  
 
 ## Method-Type Classification Legend
 
@@ -28,6 +28,7 @@
 | 5 | **Session Climatology (Index 50.0 Anchor)** | Models & ML | `Non-LLM Baseline` | **50.00** | 50.00 | 50.00 | 50.00 | 50.00 | 50.00 | +0.0000 | 0.1218 | 6.0% | +60.8% | 50.0 | $0.00 |
 | 6 | **Claude Opus 5.5 (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **47.84** | 43.44 | 47.11 | 48.57 | 51.29 | 44.39 | -0.0216 | 0.1444 | 79.0% | +68.5% | 81.6 | $16.25 |
 | 7 | **Global Climatology (Expanding Past-Only)** | Models & ML | `Non-LLM Baseline` | **47.52** | 42.98 | 49.86 | 45.17 | 46.35 | 48.68 | -0.0248 | 0.1092 | 0.0% | +63.4% | 48.8 | $0.00 |
+| 8 | **Codex GPT-6 Luna (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **41.85** | 37.74 | 38.59 | 45.12 | 43.85 | 39.86 | -0.0815 | 0.2030 | 85.0% | +63.7% | 80.7 | $12.31 |
 
 ## Track A — Models & ML
 
@@ -39,6 +40,7 @@
 | 4 | **Session Climatology (Index 50.0 Anchor)** | Models & ML | `Non-LLM Baseline` | **50.00** | 50.00 | 50.00 | 50.00 | 50.00 | 50.00 | +0.0000 | 0.1218 | 6.0% | +60.8% | 50.0 | $0.00 |
 | 5 | **Claude Opus 5.5 (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **47.84** | 43.44 | 47.11 | 48.57 | 51.29 | 44.39 | -0.0216 | 0.1444 | 79.0% | +68.5% | 81.6 | $16.25 |
 | 6 | **Global Climatology (Expanding Past-Only)** | Models & ML | `Non-LLM Baseline` | **47.52** | 42.98 | 49.86 | 45.17 | 46.35 | 48.68 | -0.0248 | 0.1092 | 0.0% | +63.4% | 48.8 | $0.00 |
+| 7 | **Codex GPT-6 Luna (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **41.85** | 37.74 | 38.59 | 45.12 | 43.85 | 39.86 | -0.0815 | 0.2030 | 85.0% | +63.7% | 80.7 | $12.31 |
 
 ## Track B — Agent / Harness
 

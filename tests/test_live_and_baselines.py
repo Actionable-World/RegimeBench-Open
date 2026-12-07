@@ -158,7 +158,7 @@ def test_end_to_end_corpus_verify_leaderboard_and_live(tmp_path: Path) -> None:
             model_id=r.baseline_id,
             open_weights=True,
             open_harness=True,
-            authors=("wenqingyu", "Sean"),
+            authors=("Thomas", "Sean"),
             created_utc=datetime(2026, 12, 7, 12, 0, tzinfo=UTC),
         )
         sc = score_submission(

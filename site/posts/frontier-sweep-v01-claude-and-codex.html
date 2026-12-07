@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frontier Sweep v0.1 — RegimeBench-Open Research Blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body data-page="research" data-base="../">
+  <header id="site-header"></header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="article-header">
+        <div style="margin-bottom:8px;"><a href="../research.html" class="muted" style="font-size:13px;">← Research &amp; Posts</a></div>
+        <div class="post-meta-row">
+          <span class="post-cat">Model &amp; Harness Releases</span>
+          <span>December 8, 2026</span>
+          <span>· 5 min read</span>
+        </div>
+        <h1 class="article-title">Frontier Sweep v0.1: Cross-Lab LLMs vs. Walk-Forward GBDT and Open Agent Harnesses</h1>
+        <p class="article-subtitle">Comparing Anthropic Claude Sonnet/Opus 5.5, OpenAI Codex GPT-6 Luna, and non-LLM references across all 1,060 sealed Replay-v1 items.</p>
+        <div class="byline-bar">
+          <span><strong>Authors:</strong> Thomas & Sean (Actionable-World)</span>
+          <span>·</span>
+          <span>Dataset: <code>replay-v1</code> (<code>e96380c904846b18</code>)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container section">
+    <div class="article-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">On This Page</div>
+        <a class="toc-link" href="#protocol">1. Isolated Batch Protocol</a>
+        <a class="toc-link" href="#scoreboard">2. Verified Scoreboard</a>
+        <a class="toc-link" href="#findings">3. Three Structural Findings</a>
+        <a class="toc-link" href="#breakthrough-target">4. Breakthrough Target</a>
+      </aside>
+
+      <article class="article-prose">
+        <h2 id="protocol">1. Leakage-Isolated Batch Evaluation</h2>
+        <p>
+          Every system evaluates identical frozen <code>MarketPacket</code> JSON objects under deterministic modular-stride batching (<code>[0, 48, 24, 72] mod 96</code>), spacing adjacent within-slice steps by at least ~16 days, separating <code>4h</code> and <code>24h</code> windows at the same step, and isolating counterfactual probes in separate batches.
+        </p>
+
+        <h2 id="scoreboard">2. Complete Verified <code>Replay-v1</code> Scoreboard</h2>
+        <div class="figure-card">
+          <div id="sweep-bars" class="hbar-list">
+            <div class="muted">Loading verified sweep results...</div>
+          </div>
+          <div class="figure-caption">
+            <strong>Figure 1:</strong> Composite Regime Index hydrated from <code>data/leaderboard.json</code> (dashed line = <code>50.00</code> Session Climatology).
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin:18px 0;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>System</th><th>Method Type</th><th class="num">Index</th>
+                <th class="num">Floor</th><th class="num">Crypto</th><th class="num">Stocks</th>
+                <th class="num">ECE ↓</th><th class="num">CF Pass</th><th class="num">DD Red</th>
+                <th class="num">Coherence</th><th class="num">$/1k</th><th class="num">p50 ms</th>
+              </tr>
+            </thead>
+            <tbody id="sweep-tbody">
+              <tr><td colspan="13" class="muted">Loading verified rows...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="findings">3. Three Empirical Findings</h2>
+        <ol>
+          <li><strong>Tabular ML Leads Calibration With a Causal Blind Spot:</strong> <strong>Walk-Forward GBDT (HistGBM)</strong> leads at <strong>55.33 Index</strong> (<code>ECE 0.0646</code>, <code>$0.00/1k</code>) across both Crypto (<code>55.77</code>) and Tokenized Stocks (<code>54.89</code>), yet passes only <strong>23.0%</strong> of <code>RegimeBench-CF</code> out-of-distribution shocks.</li>
+          <li><strong>Calibration Divergence Across Frontier <code>Fair-Prompt LLM</code> Providers:</strong> <strong>Claude Sonnet 5.5</strong> achieves <strong>51.19 Index</strong> (<code>$7.94/1k</code>, <code>p50=2058.45ms</code>), topping Session Climatology (<code>50.00</code>) and leading all systems in <strong>Econ DD Reduction (<code>+71.3%</code>)</strong> and <strong>Coherence (<code>82.1</code>)</strong> with <strong>80.0% CF Pass</strong>. Flagship <strong>Claude Opus 5.5</strong> scores <code>47.84</code> Index (<code>ECE 0.1444</code>, <code>79.0% CF</code>, <code>$16.25/1k</code>), while <strong>Codex GPT-6 Luna</strong> achieves the highest counterfactual score on the table (<strong>85.0% CF Pass</strong>, <code>80.7</code> Coherence, <code>+63.7%</code> DD Red, <code>$12.31/1k</code>, <code>p50=5215.51ms</code>) yet drops to <code>41.85</code> Index from severe probability overconfidence (<code>ECE 0.2030</code>, <code>crypto 38.59</code>).</li>
+          <li><strong>Open Agent Harnesses Show the Calibration Path:</strong> Our deterministic 2-stage <strong>Open Starter Harness</strong> reaches <strong>52.53 Index</strong> alongside <strong>84.0% CF Pass</strong> (<code>$0.00/1k</code>) — defining the exact engineering opportunity: pairing LLM counterfactual sensitivity (<code>80–85%</code> CF) with calibrated GBDT probability bounds (<code>ECE &lt; 0.07</code>).</li>
+        </ol>
+
+        <h2 id="breakthrough-target">4. Breakthrough Target</h2>
+        <p>
+          As defined in our <a href="https://github.com/Actionable-World/RegimeBench-Open/blob/main/docs/editorial/editorial-plan-and-post-templates.md" target="_blank" rel="noopener">Editorial Release Blueprints</a>, a dedicated breakthrough post triggers whenever any open or proprietary harness clears <strong>&gt; 55.33 Composite Regime Index</strong> while preserving <strong>&gt;= 85.0% <code>RegimeBench-CF</code></strong>.
+        </p>
+
+        <div class="post-nav">
+          <a class="card" href="use-scenarios-quant-and-agent-harnesses.html" style="text-decoration:none;color:inherit;">
+            <div class="kpi-label">Previous</div>
+            <div style="font-weight:600;margin-top:4px;">← Four Use Scenarios</div>
+          </a>
+          <a class="card" href="../index.html" style="text-decoration:none;color:inherit;">
+            <div class="kpi-label">Interactive Leaderboard</div>
+            <div style="font-weight:600;margin-top:4px;">Compare Profiles &amp; Calibration Curves →</div>
+          </a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="../nav.js"></script>
+  <script>
+    (function hydrateSweep() {
+      const COLORS = {
+        non_llm_algorithm: "#059669",
+        non_llm_baseline: "#64748b",
+        open_harness: "#4f46e5",
+        closed_harness: "#db2777",
+        fair_prompt_model: "#0284c7",
+        zero_shot_model: "#d97706",
+        fine_tuned_model: "#7c3aed",
+      };
+      fetch("../data/leaderboard.json")
+        .then((r) => r.json())
+        .then((d) => {
+          const entries = [...(d.entries || [])].sort(
+            (a, b) => b.composite_regime_index - a.composite_regime_index
+          );
+          const pct = (v) => Math.max(0, Math.min(100, ((v - 36) / 26) * 100));
+          const barsEl = document.getElementById("sweep-bars");
+          if (barsEl) {
+            barsEl.innerHTML = entries
+              .map((e, i) => {
+                const c = COLORS[e.metadata.method_type] || "#0284c7";
+                return `
+                  <div class="hbar-row" onclick="window.location.href='../index.html?model=${encodeURIComponent(e.metadata.submission_id)}'">
+                    <div class="hbar-name"><span class="mono muted">${i + 1}.</span><span>${e.metadata.name}</span></div>
+                    <div class="hbar-track">
+                      <div class="hbar-anchor" style="left:${pct(50).toFixed(2)}%;"></div>
+                      <div class="hbar-fill" style="width:${pct(e.composite_regime_index).toFixed(2)}%;background:${c};"></div>
+                    </div>
+                    <div class="hbar-val">${e.composite_regime_index.toFixed(2)}</div>
+                  </div>`;
+              })
+              .join("");
+          }
+          const tbody = document.getElementById("sweep-tbody");
+          if (tbody) {
+            tbody.innerHTML = entries
+              .map((e, i) => {
+                const m = e.metadata;
+                const ddVals = Object.values(e.economic_utility || {}).map((x) => x.drawdown_reduction_pct);
+                const dd = ddVals.length ? ddVals.reduce((a, b) => a + b, 0) / ddVals.length : 0;
+                const coh = ((e.horizon_coherence || {}).overall || {}).coherence_score;
+                const cf = e.cf_pass_rate !== null ? (e.cf_pass_rate * 100).toFixed(1) + "%" : "—";
+                return `<tr>
+                  <td>${i + 1}</td>
+                  <td><strong>${m.name}</strong></td>
+                  <td><span class="badge mt-${m.method_type}">${m.method_label}</span></td>
+                  <td class="num"><strong>${e.composite_regime_index.toFixed(2)}</strong></td>
+                  <td class="num">${e.worst_track_index.toFixed(2)}</td>
+                  <td class="num">${(e.track_indices["crypto-24x7"] || 0).toFixed(2)}</td>
+                  <td class="num">${(e.track_indices["tokenized-stocks"] || 0).toFixed(2)}</td>
+                  <td class="num">${e.mean_ece.toFixed(4)}</td>
+                  <td class="num">${cf}</td>
+                  <td class="num">${dd >= 0 ? "+" : ""}${dd.toFixed(1)}%</td>
+                  <td class="num">${coh !== undefined ? coh.toFixed(1) : "—"}</td>
+                  <td class="num">$${e.pareto.cost_per_1k_usd.toFixed(2)}</td>
+                  <td class="num">${e.pareto.p50_latency_ms.toFixed(2)}</td>
+                </tr>`;
+              })
+              .join("");
+          }
+        });
+    })();
+  </script>
+</body>
+</html>

@@ -12,7 +12,7 @@ Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode
 - **Adapt** — remix, transform, and build upon the material for any purpose, including commercial research and model training/evaluation.
 
 ## Under the following terms:
-- **Attribution** — You must give appropriate credit to **wenqingyu** and **Sean** (**Actionable-World**), provide a link to the license, and indicate if changes were made. See [`CITATION.cff`](CITATION.cff) for the recommended citation format.
+- **Attribution** — You must give appropriate credit to **Thomas & Sean** (**Actionable-World**), provide a link to the license, and indicate if changes were made. See [`CITATION.cff`](CITATION.cff) for the recommended citation format.
 - **No additional restrictions** — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
 
 Code in `src/`, `tests/`, `scripts/`, and `site/` is licensed separately under

@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-AUTHORS="${REGIMEBENCH_SUBMITTER:-wenqingyu,Sean}"
+AUTHORS="${REGIMEBENCH_SUBMITTER:-Thomas,Sean}"
 
 if command -v claude >/dev/null 2>&1; then
   uv run regimebench eval \
@@ -34,6 +34,21 @@ if command -v claude >/dev/null 2>&1; then
     --concurrency 3 \
     --authors "$AUTHORS" \
     --out submissions/frontier/claude_opus_5_5_fair
+
+  if [ "${RUN_ZERO_SHOT_ABLATION:-0}" = "1" ]; then
+    uv run regimebench eval \
+      --dataset datasets/replay-v1 \
+      --submission-id claude_sonnet_5_5_zero_shot \
+      --name "Claude Sonnet 5.5 (Zero-Shot)" \
+      --adapter claude-cli \
+      --model sonnet \
+      --prompt-mode raw \
+      --method-type zero_shot_model \
+      --batch-size 10 \
+      --concurrency 4 \
+      --authors "$AUTHORS" \
+      --out submissions/frontier/claude_sonnet_5_5_zero_shot
+  fi
 fi
 
 if command -v codex >/dev/null 2>&1; then

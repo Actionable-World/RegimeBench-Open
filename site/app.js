@@ -1,4 +1,17 @@
 (function initLeaderboard() {
+  const METHOD_COLORS = {
+    non_llm_algorithm: "#059669",
+    non_llm_baseline: "#64748b",
+    open_harness: "#4f46e5",
+    closed_harness: "#db2777",
+    fair_prompt_model: "#0284c7",
+    zero_shot_model: "#d97706",
+    fine_tuned_model: "#7c3aed",
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const initialModel = params.get("model");
+
   const state = {
     data: null,
     mode: "replay",
@@ -6,14 +19,30 @@
     mt: "all",
     track: "composite",
     hz: "combined",
-    selectedId: null,
+    search: "",
+    chartTab: "bars",
+    selectedId: initialModel || null,
+    compareId: null,
     sortKey: "index",
+    sortAsc: false,
   };
 
+  function matchingSlices(entry) {
+    return (entry.slices || []).filter((s) => {
+      const tOk = state.track === "composite" || s.track_id === state.track;
+      const hOk = state.hz === "combined" || s.horizon === state.hz;
+      return tOk && hOk;
+    });
+  }
+
   function sliceValue(entry) {
-    if (state.track === "composite" && state.hz === "combined") {
+    const matching = matchingSlices(entry);
+    if (!matching.length) {
       return {
         index: entry.composite_regime_index,
+        ciLow: entry.composite_regime_index,
+        ciHigh: entry.composite_regime_index,
+        ciHalf: 0,
         bss: entry.mean_bss,
         ece: entry.mean_ece,
         stress: entry.mean_stress_bss,
@@ -21,22 +50,44 @@
         cf: entry.cf_pass_rate,
       };
     }
-    const matching = entry.slices.filter((s) => {
-      const tOk = state.track === "composite" || s.track_id === state.track;
-      const hOk = state.hz === "combined" || s.horizon === state.hz;
-      return tOk && hOk;
-    });
-    if (!matching.length) {
-      return { index: 0, bss: 0, ece: 1, stress: 0, trans: 0, cf: null };
-    }
     const avg = (arr) => arr.reduce((a, b) => a + b, 0) / arr.length;
-    const cfVals = matching.map((s) => (s.counterfactual_audit ? s.counterfactual_audit.pass_rate : null)).filter((v) => v !== null);
+    const lowIndices = matching.map((s) => {
+      const denom = Math.max(1e-6, s.brier_report.session_clim_brier);
+      return Math.max(0, Math.min(100, 50 + (100 * s.bootstrap_vs_session_clim.ci_low) / denom));
+    });
+    const highIndices = matching.map((s) => {
+      const denom = Math.max(1e-6, s.brier_report.session_clim_brier);
+      return Math.max(0, Math.min(100, 50 + (100 * s.bootstrap_vs_session_clim.ci_high) / denom));
+    });
+    const idx =
+      state.track === "composite" && state.hz === "combined"
+        ? entry.composite_regime_index
+        : avg(matching.map((s) => s.regime_index));
+    const ciLow = avg(lowIndices);
+    const ciHigh = avg(highIndices);
+    const ciHalf = Math.max(0, (ciHigh - ciLow) / 2);
+    const cfVals = matching
+      .map((s) => (s.counterfactual_audit ? s.counterfactual_audit.pass_rate : null))
+      .filter((v) => v !== null);
     return {
-      index: avg(matching.map((s) => s.regime_index)),
-      bss: avg(matching.map((s) => s.brier_report.bss_vs_session_clim)),
-      ece: avg(matching.map((s) => s.ece_top1.ece)),
+      index: idx,
+      ciLow,
+      ciHigh,
+      ciHalf,
+      bss:
+        state.track === "composite" && state.hz === "combined"
+          ? entry.mean_bss
+          : avg(matching.map((s) => s.brier_report.bss_vs_session_clim)),
+      ece:
+        state.track === "composite" && state.hz === "combined"
+          ? entry.mean_ece
+          : avg(matching.map((s) => s.ece_top1.ece)),
       stress: avg(matching.map((s) => s.brier_report.stress_murphy.bss_vs_base)),
-      trans: avg(matching.map((s) => (s.brier_report.transition_murphy ? s.brier_report.transition_murphy.bss_vs_base : 0))),
+      trans: avg(
+        matching.map((s) =>
+          s.brier_report.transition_murphy ? s.brier_report.transition_murphy.bss_vs_base : 0
+        )
+      ),
       cf: cfVals.length ? avg(cfVals) : null,
     };
   }
@@ -45,7 +96,10 @@
     const vals = Object.entries(entry.economic_utility || {})
       .filter(([k]) => {
         const [tr, hz] = k.split(":");
-        return (state.track === "composite" || tr === state.track) && (state.hz === "combined" || hz === state.hz);
+        return (
+          (state.track === "composite" || tr === state.track) &&
+          (state.hz === "combined" || hz === state.hz)
+        );
       })
       .map(([, v]) => v.drawdown_reduction_pct);
     return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
@@ -57,150 +111,532 @@
     return c ? c.coherence_score : null;
   }
 
-  function renderRadar(entry) {
+  function renderHeroAndSuites(data) {
+    const entries = data.entries || [];
+    const ds = data.dataset || {};
+    const counts = ds.counts || {};
+
+    const kv = document.getElementById("kpi-verified");
+    const kc = document.getElementById("kpi-corpus");
+    const kcs = document.getElementById("kpi-corpus-sub");
+    const ki = document.getElementById("kpi-top-index");
+    const kis = document.getElementById("kpi-top-index-sub");
+    const kcf = document.getElementById("kpi-top-cf");
+    const kcfs = document.getElementById("kpi-top-cf-sub");
+
+    if (kv) kv.textContent = `${entries.length}`;
+    if (kc) kc.textContent = `${counts.test_windows || 960} + ${counts.counterfactual_cases || 100}`;
+    if (kcs) kcs.textContent = `${ds.dataset_version || "replay-v1"} · SHA ${(ds.dataset_sha256 || "").slice(0, 8)}`;
+
+    if (entries.length) {
+      const topIdx = [...entries].sort((a, b) => b.composite_regime_index - a.composite_regime_index)[0];
+      if (ki) ki.textContent = topIdx.composite_regime_index.toFixed(2);
+      if (kis) kis.textContent = topIdx.metadata.name;
+
+      const withCf = entries.filter((e) => e.cf_pass_rate !== null);
+      if (withCf.length) {
+        const topCf = [...withCf].sort((a, b) => b.cf_pass_rate - a.cf_pass_rate)[0];
+        if (kcf) kcf.textContent = `${(topCf.cf_pass_rate * 100).toFixed(1)}%`;
+        if (kcfs) kcfs.textContent = topCf.metadata.name;
+      }
+    }
+
+    const suiteHost = document.getElementById("suite-cards");
+    if (!suiteHost) return;
+    const topBy = (fn, fmt) =>
+      [...entries]
+        .sort((a, b) => fn(b) - fn(a))
+        .slice(0, 3)
+        .map(
+          (e, i) => `
+          <div class="suite-mini-row">
+            <span class="suite-mini-name">${i + 1}. ${e.metadata.name}</span>
+            <span class="suite-mini-val">${fmt(fn(e))}</span>
+          </div>`
+        )
+        .join("");
+
+    const suites = [
+      {
+        id: "composite",
+        title: "Composite Replay-v1",
+        tag: `${entries.length} Systems`,
+        active: state.track === "composite" && state.sortKey === "index",
+        rows: topBy((e) => e.composite_regime_index, (v) => v.toFixed(2)),
+      },
+      {
+        id: "crypto-24x7",
+        title: "Crypto 24/7 Track",
+        tag: "BTC · ETH · SOL",
+        active: state.track === "crypto-24x7",
+        rows: topBy((e) => e.track_indices["crypto-24x7"] || 0, (v) => v.toFixed(2)),
+      },
+      {
+        id: "tokenized-stocks",
+        title: "Tokenized US Stocks",
+        tag: "HIP-3 Equities",
+        active: state.track === "tokenized-stocks",
+        rows: topBy((e) => e.track_indices["tokenized-stocks"] || 0, (v) => v.toFixed(2)),
+      },
+      {
+        id: "cf",
+        title: "Causal CF Stress",
+        tag: `${counts.counterfactual_cases || 100} Probes`,
+        active: state.sortKey === "cf",
+        rows: topBy((e) => (e.cf_pass_rate || 0) * 100, (v) => `${v.toFixed(1)}%`),
+      },
+    ];
+
+    suiteHost.innerHTML = suites
+      .map(
+        (s) => `
+        <button type="button" class="suite-card ${s.active ? "active" : ""}" data-suite="${s.id}">
+          <div class="suite-top">
+            <span class="suite-title">${s.title}</span>
+            <span class="suite-tag">${s.tag}</span>
+          </div>
+          <div class="suite-mini-list">${s.rows}</div>
+        </button>`
+      )
+      .join("");
+
+    suiteHost.querySelectorAll(".suite-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const sid = card.getAttribute("data-suite");
+        state.mode = "replay";
+        document
+          .querySelectorAll("#mode-tabs .filter-btn")
+          .forEach((b) => b.classList.toggle("active", b.dataset.mode === "replay"));
+        if (sid === "cf") {
+          state.track = "composite";
+          state.sortKey = "cf";
+          state.sortAsc = false;
+        } else {
+          state.track = sid;
+          state.sortKey = "index";
+          state.sortAsc = false;
+        }
+        document
+          .querySelectorAll("#track-tabs .filter-btn")
+          .forEach((b) => b.classList.toggle("active", b.dataset.track === state.track));
+        render();
+      });
+    });
+  }
+
+  function renderPrimaryViz(filtered, selectedEntry) {
+    const body = document.getElementById("primary-viz-body");
+    const titleEl = document.getElementById("viz-title");
+    const subEl = document.getElementById("viz-subtitle");
+    if (!body) return;
+
+    if (!filtered.length) {
+      body.innerHTML = `<div class="muted" style="padding:14px 0;">No systems match current filters.</div>`;
+      return;
+    }
+
+    if (state.chartTab === "bars") {
+      titleEl.textContent = "Regime Index & 95% Block-Bootstrap CI";
+      subEl.textContent = "Dashed line at 50.00 marks Expanding Session Climatology.";
+      const minScale = 40;
+      const maxScale = 64;
+      const pct = (val) => Math.max(0, Math.min(100, ((val - minScale) / (maxScale - minScale)) * 100));
+      const anchorLeft = pct(50).toFixed(2);
+
+      const rowsHtml = filtered
+        .map((e, i) => {
+          const sv = sliceValue(e);
+          const color = METHOD_COLORS[e.metadata.method_type] || "#0284c7";
+          const isSel = selectedEntry && selectedEntry.metadata.submission_id === e.metadata.submission_id;
+          const barW = pct(sv.index).toFixed(2);
+          const ciLeft = pct(sv.ciLow).toFixed(2);
+          const ciWidth = Math.max(0.5, pct(sv.ciHigh) - pct(sv.ciLow)).toFixed(2);
+          return `
+            <div class="hbar-row ${isSel ? "selected-row" : ""}" data-id="${e.metadata.submission_id}">
+              <div class="hbar-name">
+                <span class="mono muted" style="min-width:20px;">${i + 1}.</span>
+                <span style="overflow:hidden;text-overflow:ellipsis;">${e.metadata.name}</span>
+              </div>
+              <div class="hbar-track">
+                <div class="hbar-anchor" style="left:${anchorLeft}%;" title="Session Climatology = 50.00"></div>
+                <div class="hbar-fill" style="width:${barW}%;background:${color};"></div>
+                <div class="hbar-ci" style="left:${ciLeft}%;width:${ciWidth}%;" title="95% CI: [${sv.ciLow.toFixed(2)}, ${sv.ciHigh.toFixed(2)}]"></div>
+              </div>
+              <div class="hbar-val">
+                <span>${sv.index.toFixed(2)}</span>
+                <span class="ci-sub">±${sv.ciHalf.toFixed(1)}</span>
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      body.innerHTML = `
+        <div class="hbar-list">${rowsHtml}</div>
+        <div class="viz-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#059669"></span>Non-LLM Algorithm</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#64748b"></span>Non-LLM Baseline</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#4f46e5"></span>Open Agent Harness</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#0284c7"></span>Fair-Prompt LLM</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#d97706"></span>Zero-Shot / Distilled</span>
+        </div>`;
+
+      body.querySelectorAll(".hbar-row[data-id]").forEach((row) => {
+        row.addEventListener("click", () => {
+          state.selectedId = row.getAttribute("data-id");
+          render();
+        });
+      });
+      return;
+    }
+
+    if (state.chartTab === "quadrant") {
+      titleEl.textContent = "Calibration Skill vs. Counterfactual Stress Pass Rate";
+      subEl.textContent = "Probabilistic skill (Regime Index) against out-of-distribution shock sensitivity (RegimeBench-CF %).";
+      const w = 780, h = 285, padL = 54, padR = 26, padT = 22, padB = 40;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const scores = filtered.map((e) => sliceValue(e).index);
+      const minY = Math.min(44, ...scores) - 1.5;
+      const maxY = Math.max(58, ...scores) + 1.5;
+      const mapX = (cf) => padL + (Math.max(0, Math.min(100, cf)) / 100) * plotW;
+      const mapY = (idx) => padT + plotH - ((idx - minY) / Math.max(1, maxY - minY)) * plotH;
+
+      const points = filtered
+        .map((e) => {
+          const sv = sliceValue(e);
+          const cfPct = (sv.cf !== null ? sv.cf : 0) * 100;
+          const x = mapX(cfPct);
+          const y = mapY(sv.index);
+          const color = METHOD_COLORS[e.metadata.method_type] || "#0284c7";
+          const isSel = selectedEntry && selectedEntry.metadata.submission_id === e.metadata.submission_id;
+          const lblX = cfPct > 72 ? x - 10 : x + 10;
+          const anchor = cfPct > 72 ? "end" : "start";
+          return `
+            <g class="scatter-pt" data-id="${e.metadata.submission_id}" style="cursor:pointer;">
+              <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isSel ? 8.5 : 6.5}" fill="${color}" stroke="var(--text)" stroke-width="${isSel ? 2.2 : 1}">
+                <title>${e.metadata.name}: Index ${sv.index.toFixed(2)}, CF ${cfPct.toFixed(1)}%</title>
+              </circle>
+              <text x="${lblX.toFixed(1)}" y="${(y + 4).toFixed(1)}" fill="var(--text)" font-size="11" font-weight="${isSel ? 700 : 500}" text-anchor="${anchor}">${e.metadata.name.replace(" (Fair-Prompt)", "").replace(" (HistGBM)", "").replace(" (2-Stage Reference)", "")}</text>
+            </g>`;
+        })
+        .join("");
+
+      body.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:295px;">
+          <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="var(--border-strong)" rx="4" />
+          <line x1="${padL}" y1="${mapY(50).toFixed(1)}" x2="${w - padR}" y2="${mapY(50).toFixed(1)}" stroke="var(--subtle)" stroke-dasharray="4 4" />
+          <line x1="${mapX(50).toFixed(1)}" y1="${padT}" x2="${mapX(50).toFixed(1)}" y2="${h - padB}" stroke="var(--subtle)" stroke-dasharray="4 4" />
+          <text x="${w - padR - 8}" y="${padT + 16}" fill="var(--good)" font-size="11" font-weight="600" text-anchor="end">Skillful &amp; Stress-Robust</text>
+          <text x="${padL + 8}" y="${padT + 16}" fill="var(--warn)" font-size="11" text-anchor="start">Strong Brier, Fragile Under Shock</text>
+          <text x="${padL + plotW / 2}" y="${h - 10}" fill="var(--muted)" font-size="11.5" text-anchor="middle">RegimeBench-CF Pass Rate (%)</text>
+          <text x="16" y="${padT + plotH / 2}" fill="var(--muted)" font-size="11.5" text-anchor="middle" transform="rotate(-90 16 ${padT + plotH / 2})">Regime Index</text>
+          ${points}
+        </svg>`;
+
+      body.querySelectorAll(".scatter-pt[data-id]").forEach((g) => {
+        g.addEventListener("click", () => {
+          state.selectedId = g.getAttribute("data-id");
+          render();
+        });
+      });
+      return;
+    }
+
+    titleEl.textContent = "Skill vs. Inference Cost ($ / 1k Windows) Pareto Frontier";
+    subEl.textContent = "Dashed line links Pareto-optimal (★) systems across division cost/skill tradeoffs.";
+    const w = 780, h = 285, padL = 54, padR = 30, padT = 22, padB = 40;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const scores = filtered.map((e) => sliceValue(e).index);
+    const minY = Math.min(44, ...scores) - 1.5;
+    const maxY = Math.max(58, ...scores) + 1.5;
+    const maxCost = Math.max(5.0, ...filtered.map((e) => e.pareto.cost_per_1k_usd)) * 1.1;
+    const mapX = (cost) => padL + (cost / maxCost) * plotW;
+    const mapY = (idx) => padT + plotH - ((idx - minY) / Math.max(1, maxY - minY)) * plotH;
+
+    const paretoPts = [...filtered]
+      .filter((e) => e.is_pareto_optimal)
+      .sort((a, b) => a.pareto.cost_per_1k_usd - b.pareto.cost_per_1k_usd || sliceValue(b).index - sliceValue(a).index);
+    const poly =
+      paretoPts.length >= 2
+        ? `<polyline points="${paretoPts.map((e) => `${mapX(e.pareto.cost_per_1k_usd).toFixed(1)},${mapY(sliceValue(e).index).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--warn)" stroke-width="1.6" stroke-dasharray="4 4" />`
+        : "";
+
+    const dots = filtered
+      .map((e) => {
+        const sv = sliceValue(e);
+        const cost = e.pareto.cost_per_1k_usd;
+        const x = mapX(cost);
+        const y = mapY(sv.index);
+        const color = METHOD_COLORS[e.metadata.method_type] || "#0284c7";
+        const isSel = selectedEntry && selectedEntry.metadata.submission_id === e.metadata.submission_id;
+        const anchor = cost > maxCost * 0.72 ? "end" : "start";
+        const lblX = cost > maxCost * 0.72 ? x - 10 : x + 10;
+        return `
+          <g class="scatter-pt" data-id="${e.metadata.submission_id}" style="cursor:pointer;">
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isSel ? 8.5 : 6.5}" fill="${color}" stroke="${e.is_pareto_optimal ? "var(--warn)" : "var(--text)"}" stroke-width="${e.is_pareto_optimal ? 2.4 : 1}">
+              <title>${e.metadata.name}: Index ${sv.index.toFixed(2)}, $${cost.toFixed(2)}/1k, p50 ${e.pareto.p50_latency_ms.toFixed(0)}ms</title>
+            </circle>
+            <text x="${lblX.toFixed(1)}" y="${(y + 4).toFixed(1)}" fill="var(--text)" font-size="11" text-anchor="${anchor}">${e.metadata.name.replace(" (Fair-Prompt)", "")}</text>
+          </g>`;
+      })
+      .join("");
+
+    body.innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:295px;">
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="var(--border-strong)" rx="4" />
+        <line x1="${padL}" y1="${mapY(50).toFixed(1)}" x2="${w - padR}" y2="${mapY(50).toFixed(1)}" stroke="var(--subtle)" stroke-dasharray="4 4" />
+        ${poly}
+        ${dots}
+        <text x="${padL + plotW / 2}" y="${h - 10}" fill="var(--muted)" font-size="11.5" text-anchor="middle">Inference Cost ($ USD / 1,000 Windows)</text>
+        <text x="16" y="${padT + plotH / 2}" fill="var(--muted)" font-size="11.5" text-anchor="middle" transform="rotate(-90 16 ${padT + plotH / 2})">Regime Index</text>
+      </svg>`;
+
+    body.querySelectorAll(".scatter-pt[data-id]").forEach((g) => {
+      g.addEventListener("click", () => {
+        state.selectedId = g.getAttribute("data-id");
+        render();
+      });
+    });
+  }
+
+  function renderRadar(entry, compareEntry) {
     const container = document.getElementById("radar-container");
     const title = document.getElementById("radar-title");
     if (!container || !entry) return;
-    title.textContent = `5-Axis Diagnostic Profile — ${entry.metadata.name}`;
+    title.textContent = compareEntry
+      ? `5-Axis Profile: ${entry.metadata.name} vs. Peer`
+      : `5-Axis Profile — ${entry.metadata.name}`;
 
-    const slices = entry.slices || [];
-    const avgAxis = (k) => slices.reduce((acc, s) => acc + s.axes[k], 0) / Math.max(1, slices.length);
-    const axes = [
-      { label: "Skill", val: avgAxis("skill") },
-      { label: "Calibration", val: avgAxis("calibration") },
-      { label: "Stress/Trans", val: avgAxis("stress_transition") },
-      { label: "Causal CF", val: avgAxis("causal_robustness") },
-      { label: "Epistemic", val: avgAxis("epistemic_honesty") },
-    ];
+    const axisValues = (ent) => {
+      const slices = matchingSlices(ent);
+      const useSlices = slices.length ? slices : ent.slices || [];
+      const avgAxis = (k) =>
+        useSlices.reduce((acc, s) => acc + s.axes[k], 0) / Math.max(1, useSlices.length);
+      return [
+        { label: "Skill", val: avgAxis("skill") },
+        { label: "Calibration", val: avgAxis("calibration") },
+        { label: "Stress/Trans", val: avgAxis("stress_transition") },
+        { label: "Causal CF", val: avgAxis("causal_robustness") },
+        { label: "Epistemic", val: avgAxis("epistemic_honesty") },
+      ];
+    };
 
-    const cx = 175, cy = 145, rMax = 95;
-    const n = axes.length;
-    const rings = [25, 50, 75, 100].map((pct) => {
-      const r = (pct / 100) * rMax;
-      const pts = axes.map((_, i) => {
+    const primaryAxes = axisValues(entry);
+    const compareAxes = compareEntry ? axisValues(compareEntry) : null;
+    const cx = 185, cy = 135, rMax = 88;
+    const n = primaryAxes.length;
+
+    const rings = [25, 50, 75, 100]
+      .map((pct) => {
+        const r = (pct / 100) * rMax;
+        const pts = primaryAxes
+          .map((_, i) => {
+            const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+            return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+          })
+          .join(" ");
+        return `<polygon points="${pts}" fill="none" stroke="var(--border-strong)" stroke-width="1" />`;
+      })
+      .join("");
+
+    const spokes = primaryAxes
+      .map((ax, i) => {
         const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
-        return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
-      }).join(" ");
-      return `<polygon points="${pts}" fill="none" stroke="#243044" stroke-width="1" />`;
-    }).join("");
+        const x2 = cx + rMax * Math.cos(a);
+        const y2 = cy + rMax * Math.sin(a);
+        const lx = cx + (rMax + 24) * Math.cos(a);
+        const ly = cy + (rMax + 16) * Math.sin(a);
+        return `
+          <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1" />
+          <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="var(--text-soft)" font-size="11" text-anchor="middle">${ax.label} (${ax.val.toFixed(0)})</text>`;
+      })
+      .join("");
 
-    const spokes = axes.map((ax, i) => {
-      const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
-      const x2 = cx + rMax * Math.cos(a);
-      const y2 = cy + rMax * Math.sin(a);
-      const lx = cx + (rMax + 24) * Math.cos(a);
-      const ly = cy + (rMax + 18) * Math.sin(a);
-      return `
-        <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#243044" stroke-width="1" />
-        <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#cbd5e1" font-size="11" text-anchor="middle">${ax.label} (${ax.val.toFixed(0)})</text>
-      `;
-    }).join("");
+    const toPoly = (axesList) =>
+      axesList
+        .map((ax, i) => {
+          const r = (Math.max(0, Math.min(100, ax.val)) / 100) * rMax;
+          const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+          return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+        })
+        .join(" ");
 
-    const dataPts = axes.map((ax, i) => {
-      const r = (Math.max(0, Math.min(100, ax.val)) / 100) * rMax;
-      const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
-      return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
-    }).join(" ");
+    const cmpPoly = compareAxes
+      ? `<polygon points="${toPoly(compareAxes)}" fill="rgba(79,70,229,0.14)" stroke="var(--accent-2)" stroke-width="2" stroke-dasharray="4 3" />`
+      : "";
 
     container.innerHTML = `
-      <svg viewBox="0 0 360 285" width="100%" style="max-height:280px;">
+      <svg viewBox="0 0 370 265" width="100%" style="max-height:245px;">
         ${rings}
         ${spokes}
-        <polygon points="${dataPts}" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2" />
+        ${cmpPoly}
+        <polygon points="${toPoly(primaryAxes)}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2" />
       </svg>
-    `;
+      <div class="viz-legend" style="margin-top:6px;padding-top:6px;">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span>${entry.metadata.name}</span>
+        ${compareEntry ? `<span class="legend-item"><span class="legend-dot" style="background:var(--accent-2)"></span>${compareEntry.metadata.name}</span>` : ""}
+      </div>`;
   }
 
-  function renderPareto(entries) {
-    const container = document.getElementById("pareto-container");
-    if (!container || !entries.length) return;
-    const w = 420, h = 250, pad = 42;
-    const scores = entries.map((e) => sliceValue(e).index);
-    const minS = Math.min(40, ...scores) - 2;
-    const maxS = Math.max(70, ...scores) + 2;
-    const maxCost = Math.max(1.0, ...entries.map((e) => e.pareto.cost_per_1k_usd));
+  function reliabilityCurvePoints(entry) {
+    const slices = matchingSlices(entry);
+    const useSlices = slices.length ? slices : entry.slices || [];
+    const byBin = Array.from({ length: 10 }, () => ({ cnt: 0, predSum: 0, hitSum: 0 }));
+    for (const s of useSlices) {
+      for (const b of (s.ece_top1 && s.ece_top1.bins) || []) {
+        if (!b.count) continue;
+        const idx = Math.max(0, Math.min(9, b.bin_index));
+        byBin[idx].cnt += b.count;
+        byBin[idx].predSum += b.mean_pred * b.count;
+        byBin[idx].hitSum += b.empirical_rate * b.count;
+      }
+    }
+    return byBin
+      .filter((b) => b.cnt >= 3)
+      .map((b) => ({
+        x: b.predSum / b.cnt,
+        y: b.hitSum / b.cnt,
+        cnt: b.cnt,
+      }));
+  }
 
-    const dots = entries.map((e) => {
-      const cost = e.pareto.cost_per_1k_usd;
-      const sc = sliceValue(e).index;
-      const x = pad + (cost / maxCost) * (w - 2 * pad);
-      const y = h - pad - ((sc - minS) / Math.max(1, maxS - minS)) * (h - 2 * pad);
-      const fill = e.metadata.category === "agent_harness" ? "#818cf8" : "#34d399";
-      const ring = e.is_pareto_optimal ? 'stroke="#fbbf24" stroke-width="2.5"' : "";
-      return `
-        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${fill}" ${ring}>
-          <title>${e.metadata.name}: Index ${sc.toFixed(2)}, $${cost.toFixed(2)}/1k</title>
-        </circle>
-        <text x="${(x + 8).toFixed(1)}" y="${(y + 3).toFixed(1)}" fill="#cbd5e1" font-size="10">${e.metadata.submission_id.slice(0, 18)}</text>
-      `;
-    }).join("");
+  function renderReliability(entry, compareEntry) {
+    const container = document.getElementById("reliability-container");
+    if (!container || !entry) return;
+    const w = 390, h = 235, padL = 44, padR = 16, padT = 16, padB = 36;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const mapX = (v) => padL + v * pw;
+    const mapY = (v) => padT + ph - v * ph;
+
+    const ptsA = reliabilityCurvePoints(entry);
+    const ptsB = compareEntry ? reliabilityCurvePoints(compareEntry) : [];
+
+    const drawSeries = (pts, stroke, dashed) => {
+      if (!pts.length) return "";
+      const poly =
+        pts.length >= 2
+          ? `<polyline points="${pts.map((p) => `${mapX(p.x).toFixed(1)},${mapY(p.y).toFixed(1)}`).join(" ")}" fill="none" stroke="${stroke}" stroke-width="2" ${dashed ? 'stroke-dasharray="4 3"' : ""} />`
+          : "";
+      const circles = pts
+        .map(
+          (p) =>
+            `<circle cx="${mapX(p.x).toFixed(1)}" cy="${mapY(p.y).toFixed(1)}" r="${Math.min(7, 3 + Math.sqrt(p.cnt) * 0.22).toFixed(1)}" fill="${stroke}" opacity="0.92"><title>Pred ${(p.x * 100).toFixed(1)}% vs Hit ${(p.y * 100).toFixed(1)}% (n=${p.cnt})</title></circle>`
+        )
+        .join("");
+      return poly + circles;
+    };
+
+    const grid = [0.2, 0.4, 0.6, 0.8]
+      .map(
+        (v) => `
+        <line x1="${padL}" y1="${mapY(v).toFixed(1)}" x2="${w - padR}" y2="${mapY(v).toFixed(1)}" stroke="var(--border)" />
+        <line x1="${mapX(v).toFixed(1)}" y1="${padT}" x2="${mapX(v).toFixed(1)}" y2="${h - padB}" stroke="var(--border)" />
+        <text x="${padL - 6}" y="${(mapY(v) + 3).toFixed(1)}" fill="var(--subtle)" font-size="10" text-anchor="end">${v.toFixed(1)}</text>
+        <text x="${mapX(v).toFixed(1)}" y="${h - padB + 14}" fill="var(--subtle)" font-size="10" text-anchor="middle">${v.toFixed(1)}</text>`
+      )
+      .join("");
 
     container.innerHTML = `
-      <svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:265px;">
-        <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h - pad}" stroke="#243044" />
-        <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#243044" />
-        <text x="${w / 2}" y="${h - 10}" fill="#93a3b8" font-size="11" text-anchor="middle">Inference Cost ($ / 1k Windows)</text>
-        <text x="14" y="${h / 2}" fill="#93a3b8" font-size="11" text-anchor="middle" transform="rotate(-90 14 ${h / 2})">Regime Index</text>
-        ${dots}
+      <svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:245px;">
+        <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="var(--border-strong)" />
+        ${grid}
+        <line x1="${mapX(0)}" y1="${mapY(0)}" x2="${mapX(1)}" y2="${mapY(1)}" stroke="var(--subtle)" stroke-dasharray="4 4" />
+        ${drawSeries(ptsB, "var(--accent-2)", true)}
+        ${drawSeries(ptsA, "var(--accent)", false)}
+        <text x="${padL + pw / 2}" y="${h - 6}" fill="var(--muted)" font-size="10.5" text-anchor="middle">Predicted Top-1 Probability</text>
+        <text x="13" y="${padT + ph / 2}" fill="var(--muted)" font-size="10.5" text-anchor="middle" transform="rotate(-90 13 ${padT + ph / 2})">Realized Frequency</text>
       </svg>
-    `;
+      <div class="viz-legend" style="margin-top:6px;padding-top:6px;">
+        <span class="legend-item">ECE ↓: <strong>${entry.mean_ece.toFixed(4)}</strong></span>
+        ${compareEntry ? `<span class="legend-item">Peer ECE: <strong>${compareEntry.mean_ece.toFixed(4)}</strong></span>` : ""}
+      </div>`;
   }
 
   function renderDetails(entry) {
     const el = document.getElementById("detail-content");
+    const titleEl = document.getElementById("drawer-title");
     if (!el || !entry) return;
     const m = entry.metadata;
-    const slicesRows = entry.slices.map((s) => {
-      const ci = s.bootstrap_vs_session_clim;
-      const ec = entry.economic_utility[`${s.track_id}:${s.horizon}`];
-      const cf = s.counterfactual_audit ? `${(s.counterfactual_audit.pass_rate * 100).toFixed(1)}%` : "—";
-      return `
-        <tr>
-          <td>${s.track_id}</td>
-          <td>${s.horizon}</td>
-          <td class="num">${s.regime_index.toFixed(2)}</td>
-          <td class="num">${s.brier_report.multiclass_brier.toFixed(4)}</td>
-          <td class="num">${s.brier_report.bss_vs_session_clim >= 0 ? "+" : ""}${s.brier_report.bss_vs_session_clim.toFixed(4)}</td>
-          <td class="num">[${ci.ci_low.toFixed(4)}, ${ci.ci_high.toFixed(4)}] (p=${ci.p_value.toFixed(3)})</td>
-          <td class="num">${s.ece_top1.ece.toFixed(4)}</td>
-          <td class="num">${cf}</td>
-          <td class="num">${ec ? ec.drawdown_reduction_pct.toFixed(1) + "%" : "—"}</td>
-          <td class="num">${ec ? ec.tail_loss_avoidance_pct.toFixed(1) + "%" : "—"}</td>
-        </tr>
-      `;
-    }).join("");
+    if (titleEl) {
+      titleEl.innerHTML = `${m.name} <span class="badge mt-${m.method_type}" style="margin-left:8px;">${m.method_label}</span>`;
+    }
+
+    const dd = meanEconDD(entry);
+    const coh = cohScore(entry);
+    const sv = sliceValue(entry);
+
+    const slicesRows = (entry.slices || [])
+      .map((s) => {
+        const ci = s.bootstrap_vs_session_clim;
+        const denom = Math.max(1e-6, s.brier_report.session_clim_brier);
+        const idxLow = 50 + (100 * ci.ci_low) / denom;
+        const idxHigh = 50 + (100 * ci.ci_high) / denom;
+        const ec = entry.economic_utility[`${s.track_id}:${s.horizon}`];
+        const cf = s.counterfactual_audit ? `${(s.counterfactual_audit.pass_rate * 100).toFixed(1)}%` : "—";
+        return `
+          <tr>
+            <td><code>${s.track_id}</code></td>
+            <td><code>${s.horizon}</code></td>
+            <td class="num"><strong>${s.regime_index.toFixed(2)}</strong></td>
+            <td class="num">${s.brier_report.multiclass_brier.toFixed(4)}</td>
+            <td class="num ${s.brier_report.bss_vs_session_clim >= 0 ? "good" : "bad"}">${s.brier_report.bss_vs_session_clim >= 0 ? "+" : ""}${s.brier_report.bss_vs_session_clim.toFixed(4)}</td>
+            <td class="num">[${idxLow.toFixed(2)}, ${idxHigh.toFixed(2)}] (p=${ci.p_value.toFixed(3)})</td>
+            <td class="num">${s.ece_top1.ece.toFixed(4)}</td>
+            <td class="num ${s.brier_report.stress_murphy.bss_vs_base >= 0 ? "good" : "bad"}">${s.brier_report.stress_murphy.bss_vs_base >= 0 ? "+" : ""}${s.brier_report.stress_murphy.bss_vs_base.toFixed(4)}</td>
+            <td class="num">${cf}</td>
+            <td class="num">${ec ? (ec.drawdown_reduction_pct >= 0 ? "+" : "") + ec.drawdown_reduction_pct.toFixed(1) + "%" : "—"}</td>
+            <td class="num">${ec ? ec.tail_loss_avoidance_pct.toFixed(1) + "%" : "—"}</td>
+          </tr>`;
+      })
+      .join("");
 
     el.innerHTML = `
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
-        <div>
-          <strong>${m.name}</strong>
-          <span class="badge mt-${m.method_type}" style="margin-left:8px;">${m.method_label}</span>
-          <div class="muted" style="font-size:13px;margin-top:4px;">
-            ID: <code>${m.submission_id}</code> · Authors: ${m.authors.join(", ")} · Provider: <code>${m.provider}/${m.model_id}</code> ·
-            Verification: <code>${m.verification_status}</code> · Gate A: <code>${(entry.gate_a_pass_rate * 100).toFixed(1)}%</code>
-          </div>
+      <div class="slice-metrics-grid">
+        <div class="mini-stat">
+          <div class="mini-stat-label">Active View Index</div>
+          <div class="mini-stat-val">${sv.index.toFixed(2)} <span class="ci-sub">±${sv.ciHalf.toFixed(2)}</span></div>
         </div>
-        <div class="mono" style="font-size:12px;">
-          Dataset SHA-256: ${m.dataset_sha256.slice(0, 16)}...
+        <div class="mini-stat">
+          <div class="mini-stat-label">Uncertainty Spearman</div>
+          <div class="mini-stat-val">${entry.uncertainty_spearman !== null ? (entry.uncertainty_spearman >= 0 ? "+" : "") + entry.uncertainty_spearman.toFixed(4) : "—"}</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">Econ DD Reduction</div>
+          <div class="mini-stat-val">${dd >= 0 ? "+" : ""}${dd.toFixed(1)}%</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">Coherence / Gate A</div>
+          <div class="mini-stat-val">${coh !== null ? coh.toFixed(1) : "—"} · ${(entry.gate_a_pass_rate * 100).toFixed(0)}%</div>
         </div>
       </div>
+
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:12px;" class="muted">
+        <div>
+          <code>${m.submission_id}</code> · <code>${m.provider}/${m.model_id}</code> · ${m.verification_status} · ${m.authors.join(", ")}
+        </div>
+        <div class="mono">SHA-256: ${m.dataset_sha256.slice(0, 16)}...</div>
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Track</th><th>Horizon</th><th class="num">Index</th><th class="num">Brier ↓</th><th class="num">BSS</th>
-              <th class="num">95% Block-Boot Diff CI</th><th class="num">ECE ↓</th><th class="num">CF Pass</th>
-              <th class="num">Econ DD Red</th><th class="num">Stress Tail Avoid</th>
+              <th>Track</th><th>Horizon</th><th class="num">Index</th><th class="num">Brier ↓</th>
+              <th class="num">BSS</th><th class="num">95% Index CI (p-val)</th><th class="num">ECE ↓</th>
+              <th class="num">Stress BSS</th><th class="num">CF Pass</th><th class="num">Econ DD Red</th>
+              <th class="num">Tail Avoid</th>
             </tr>
           </thead>
           <tbody>${slicesRows}</tbody>
         </table>
-      </div>
-    `;
+      </div>`;
   }
 
   function render() {
     if (!state.data) return;
+    renderHeroAndSuites(state.data);
+
     const replayPanel = document.getElementById("replay-panel");
     const livePanel = document.getElementById("live-panel");
     if (state.mode === "live") {
@@ -212,62 +648,113 @@
     replayPanel.classList.remove("hidden");
     livePanel.classList.add("hidden");
 
+    const q = state.search.trim().toLowerCase();
     const filtered = (state.data.entries || []).filter((e) => {
       if (state.cat !== "all" && e.metadata.category !== state.cat) return false;
       if (state.mt !== "all" && e.metadata.method_type !== state.mt) return false;
+      if (q) {
+        const hay = `${e.metadata.name} ${e.metadata.submission_id} ${e.metadata.provider} ${e.metadata.model_id} ${e.metadata.method_label}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     });
 
+    const dir = state.sortAsc ? 1 : -1;
     filtered.sort((a, b) => {
       const va = sliceValue(a), vb = sliceValue(b);
-      if (state.sortKey === "ece") return va.ece - vb.ece;
-      if (state.sortKey === "cost") return a.pareto.cost_per_1k_usd - b.pareto.cost_per_1k_usd;
-      if (state.sortKey === "lat") return a.pareto.p50_latency_ms - b.pareto.p50_latency_ms;
-      if (state.sortKey === "floor") return b.worst_track_index - a.worst_track_index;
-      if (state.sortKey === "crypto") return (b.track_indices["crypto-24x7"] || 0) - (a.track_indices["crypto-24x7"] || 0);
-      if (state.sortKey === "stocks") return (b.track_indices["tokenized-stocks"] || 0) - (a.track_indices["tokenized-stocks"] || 0);
-      if (state.sortKey === "bss") return vb.bss - va.bss;
-      if (state.sortKey === "cf") return (vb.cf || 0) - (va.cf || 0);
-      if (state.sortKey === "econ") return meanEconDD(b) - meanEconDD(a);
-      if (state.sortKey === "coh") return (cohScore(b) || 0) - (cohScore(a) || 0);
-      return vb.index - va.index;
+      if (state.sortKey === "ece") return (va.ece - vb.ece) * (state.sortAsc ? -1 : 1);
+      if (state.sortKey === "cost") return (a.pareto.cost_per_1k_usd - b.pareto.cost_per_1k_usd) * (state.sortAsc ? -1 : 1);
+      if (state.sortKey === "lat") return (a.pareto.p50_latency_ms - b.pareto.p50_latency_ms) * (state.sortAsc ? -1 : 1);
+      if (state.sortKey === "floor") return (b.worst_track_index - a.worst_track_index) * -dir;
+      if (state.sortKey === "crypto") return ((b.track_indices["crypto-24x7"] || 0) - (a.track_indices["crypto-24x7"] || 0)) * -dir;
+      if (state.sortKey === "stocks") return ((b.track_indices["tokenized-stocks"] || 0) - (a.track_indices["tokenized-stocks"] || 0)) * -dir;
+      if (state.sortKey === "bss") return (vb.bss - va.bss) * -dir;
+      if (state.sortKey === "cf") return ((vb.cf || 0) - (va.cf || 0)) * -dir;
+      if (state.sortKey === "econ") return (meanEconDD(b) - meanEconDD(a)) * -dir;
+      if (state.sortKey === "coh") return ((cohScore(b) || 0) - (cohScore(a) || 0)) * -dir;
+      return (vb.index - va.index) * -dir;
     });
 
     if (!state.selectedId && filtered.length) {
       state.selectedId = filtered[0].metadata.submission_id;
     }
-    const selectedEntry = filtered.find((e) => e.metadata.submission_id === state.selectedId) || filtered[0];
+    const selectedEntry =
+      filtered.find((e) => e.metadata.submission_id === state.selectedId) || filtered[0];
+
+    const allEntries = state.data.entries || [];
+    const compareSelect = document.getElementById("compare-select");
+    if (compareSelect && selectedEntry) {
+      if (!state.compareId || state.compareId === selectedEntry.metadata.submission_id) {
+        const peer = allEntries.find((e) => e.metadata.submission_id !== selectedEntry.metadata.submission_id);
+        state.compareId = peer ? peer.metadata.submission_id : "";
+      }
+      compareSelect.innerHTML =
+        `<option value="">— None —</option>` +
+        allEntries
+          .filter((e) => e.metadata.submission_id !== selectedEntry.metadata.submission_id)
+          .map(
+            (e) =>
+              `<option value="${e.metadata.submission_id}" ${e.metadata.submission_id === state.compareId ? "selected" : ""}>${e.metadata.name} (${e.composite_regime_index.toFixed(2)})</option>`
+          )
+          .join("");
+    }
+    const compareEntry =
+      allEntries.find((e) => e.metadata.submission_id === state.compareId) || null;
+
+    document.querySelectorAll("th[data-sort]").forEach((th) => {
+      th.classList.toggle("sorted-active", th.dataset.sort === state.sortKey);
+    });
 
     const tbody = document.getElementById("leaderboard-body");
     if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="15" class="muted">No submissions match current division &amp; method-type filters. Open a PR under <code>submissions/</code> to add entries!</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="15" class="muted">No matching submissions.</td></tr>`;
     } else {
-      tbody.innerHTML = filtered.map((e, i) => {
-        const sv = sliceValue(e);
-        const m = e.metadata;
-        const dd = meanEconDD(e);
-        const coh = cohScore(e);
-        const isSel = selectedEntry && m.submission_id === selectedEntry.metadata.submission_id;
-        return `
-          <tr class="${isSel ? "selected-row" : ""}" data-id="${m.submission_id}">
-            <td>${i + 1}</td>
-            <td><strong>${m.name}</strong>${e.is_pareto_optimal ? ' <span title="Pareto Optimal" style="color:#fbbf24;">★</span>' : ""}</td>
-            <td><span class="badge mt-${m.method_type}">${m.method_label}</span></td>
-            <td>${m.category === "agent_harness" ? "Agent / Harness" : "Models & ML"}</td>
-            <td class="num"><strong>${sv.index.toFixed(2)}</strong></td>
-            <td class="num">${e.worst_track_index.toFixed(2)}</td>
-            <td class="num">${(e.track_indices["crypto-24x7"] || 0).toFixed(2)}</td>
-            <td class="num">${(e.track_indices["tokenized-stocks"] || 0).toFixed(2)}</td>
-            <td class="num ${sv.bss >= 0 ? "good" : "bad"}">${sv.bss >= 0 ? "+" : ""}${sv.bss.toFixed(4)}</td>
-            <td class="num">${sv.ece.toFixed(4)}</td>
-            <td class="num">${sv.cf !== null ? (sv.cf * 100).toFixed(1) + "%" : "—"}</td>
-            <td class="num">${dd >= 0 ? "+" : ""}${dd.toFixed(1)}%</td>
-            <td class="num">${coh !== null ? coh.toFixed(1) : "—"}</td>
-            <td class="num">$${e.pareto.cost_per_1k_usd.toFixed(2)}</td>
-            <td class="num">${e.pareto.p50_latency_ms.toFixed(2)}</td>
-          </tr>
-        `;
-      }).join("");
+      tbody.innerHTML = filtered
+        .map((e, i) => {
+          const sv = sliceValue(e);
+          const m = e.metadata;
+          const dd = meanEconDD(e);
+          const coh = cohScore(e);
+          const isSel = selectedEntry && m.submission_id === selectedEntry.metadata.submission_id;
+          const rankCls = i < 3 ? `rank-${i + 1}` : "";
+          const isFrontierNew = m.provider.includes("cli") || m.method_type === "zero_shot_model";
+          const fillColor = METHOD_COLORS[m.method_type] || "#0284c7";
+          const barPct = Math.max(4, Math.min(100, ((sv.index - 40) / 24) * 100)).toFixed(1);
+          return `
+            <tr class="${isSel ? "selected-row" : ""}" data-id="${m.submission_id}">
+              <td><span class="rank-badge ${rankCls}">${i + 1}</span></td>
+              <td>
+                <div class="sys-cell">
+                  <div class="sys-name-row">
+                    <span>${m.name}</span>
+                    ${e.is_pareto_optimal ? '<span title="Pareto Optimal" style="color:var(--warn);">★</span>' : ""}
+                    ${isFrontierNew ? '<span class="new-pill">NEW</span>' : ""}
+                  </div>
+                  <div class="sys-sub">${m.provider} · ${m.model_id}</div>
+                </div>
+              </td>
+              <td><span class="badge mt-${m.method_type}">${m.method_label}</span></td>
+              <td>${m.category === "agent_harness" ? "Agent / Harness" : "Models & ML"}</td>
+              <td class="num">
+                <div class="micro-score">
+                  <span><strong>${sv.index.toFixed(2)}</strong><span class="ci-sub">±${sv.ciHalf.toFixed(1)}</span></span>
+                  <div class="micro-bar-wrap"><div class="micro-bar-fill" style="width:${barPct}%;background:${fillColor};"></div></div>
+                </div>
+              </td>
+              <td class="num">${e.worst_track_index.toFixed(2)}</td>
+              <td class="num">${(e.track_indices["crypto-24x7"] || 0).toFixed(2)}</td>
+              <td class="num">${(e.track_indices["tokenized-stocks"] || 0).toFixed(2)}</td>
+              <td class="num ${sv.bss >= 0 ? "good" : "bad"}">${sv.bss >= 0 ? "+" : ""}${sv.bss.toFixed(4)}</td>
+              <td class="num">${sv.ece.toFixed(4)}</td>
+              <td class="num">${sv.cf !== null ? (sv.cf * 100).toFixed(1) + "%" : "—"}</td>
+              <td class="num">${dd >= 0 ? "+" : ""}${dd.toFixed(1)}%</td>
+              <td class="num">${coh !== null ? coh.toFixed(1) : "—"}</td>
+              <td class="num">$${e.pareto.cost_per_1k_usd.toFixed(2)}</td>
+              <td class="num">${e.pareto.p50_latency_ms.toFixed(2)}</td>
+            </tr>`;
+        })
+        .join("");
+
       tbody.querySelectorAll("tr[data-id]").forEach((tr) => {
         tr.addEventListener("click", () => {
           state.selectedId = tr.getAttribute("data-id");
@@ -275,11 +762,13 @@
         });
       });
     }
+
+    renderPrimaryViz(filtered, selectedEntry);
     if (selectedEntry) {
-      renderRadar(selectedEntry);
+      renderRadar(selectedEntry, compareEntry);
+      renderReliability(selectedEntry, compareEntry);
       renderDetails(selectedEntry);
     }
-    renderPareto(filtered);
   }
 
   function renderLive(live) {
@@ -288,22 +777,23 @@
     const pkts = live.latest_packets || [];
     const entries = live.entries || [];
     el.innerHTML = `
-      <div class="pill-row" style="margin-bottom:16px;">
+      <div class="pill-row" style="margin-top:0;margin-bottom:14px;">
         <span class="stat-chip">Status: ${live.status || "initialized"}</span>
         <span class="stat-chip">Live Packets: ${live.n_live_packets || 0}</span>
-        <span class="stat-chip">Settled Windows: ${live.n_settled || 0}</span>
+        <span class="stat-chip">Settled: ${live.n_settled || 0}</span>
+        <span class="stat-chip">Updated: ${live.updated_utc || "—"}</span>
       </div>
       <h3>Recent Commit-Before-Close Packets</h3>
-      <div class="table-wrap" style="margin-bottom:18px;">
+      <div class="table-wrap" style="margin-bottom:16px;">
         <table>
-          <thead><tr><th>Track</th><th>Horizon</th><th>As-Of UTC</th><th>Settles After UTC</th><th>Status</th><th>Packet Digest</th></tr></thead>
+          <thead><tr><th>Track</th><th>Horizon</th><th>As-Of UTC</th><th>Settles After UTC</th><th>Status</th><th>Digest</th></tr></thead>
           <tbody>
             ${pkts.length ? pkts.map((p) => `
               <tr>
-                <td>${p.track_id}</td><td>${p.horizon}</td><td>${p.as_of_utc}</td><td>${p.settles_after_utc}</td>
-                <td>${p.settled ? '<span class="good">Settled</span>' : '<span class="warn">Open / Awaiting Close</span>'}</td>
+                <td><code>${p.track_id}</code></td><td><code>${p.horizon}</code></td><td>${p.as_of_utc}</td><td>${p.settles_after_utc}</td>
+                <td>${p.settled ? '<span class="good">Settled</span>' : '<span class="warn">Open</span>'}</td>
                 <td class="mono">${p.packet_id.slice(0, 14)}...</td>
-              </tr>`).join("") : '<tr><td colspan="6" class="muted">No live packets snapshotted yet. Run <code>regimebench live snapshot</code> or trigger GitHub Actions.</td></tr>'}
+              </tr>`).join("") : '<tr><td colspan="6" class="muted">No live packets yet.</td></tr>'}
           </tbody>
         </table>
       </div>
@@ -316,11 +806,37 @@
               <tr>
                 <td><code>${r.submission_id}</code></td><td class="num">${r.n_valid_commits}</td><td class="num">${r.n_settled}</td>
                 <td class="num">${r.mean_brier.toFixed(4)}</td><td class="num">${r.regime_index_approx.toFixed(2)}</td>
-              </tr>`).join("") : '<tr><td colspan="5" class="muted">Awaiting first settled live windows (4h / 24h after initial snapshot).</td></tr>'}
+              </tr>`).join("") : '<tr><td colspan="5" class="muted">Awaiting first settled live commitments (GitHub Actions runs every 4h).</td></tr>'}
           </tbody>
         </table>
-      </div>
-    `;
+      </div>`;
+  }
+
+  function renderHomePosts(postsData) {
+    const grid = document.getElementById("home-posts-grid");
+    if (!grid) return;
+    const published = (postsData.posts || []).filter((p) => p.status === "published").slice(0, 3);
+    if (!published.length) {
+      grid.innerHTML = `<div class="card muted">No published posts found.</div>`;
+      return;
+    }
+    grid.innerHTML = published
+      .map(
+        (p) => `
+        <a href="${p.href}" class="post-card" style="text-decoration:none;color:inherit;">
+          <div>
+            <div class="post-meta-row">
+              <span class="post-cat">${p.category}</span>
+              <span>${p.date}</span>
+              <span>· ${p.read_time}</span>
+            </div>
+            <h3>${p.title}</h3>
+            <p class="muted" style="font-size:13px;margin:0 0 10px;">${p.summary}</p>
+          </div>
+          <div style="font-size:12.5px;font-weight:600;color:var(--accent);">Read →</div>
+        </a>`
+      )
+      .join("");
   }
 
   function wireControls() {
@@ -366,12 +882,39 @@
         render();
       })
     );
-    document.querySelectorAll("th[data-sort]").forEach((th) =>
-      th.addEventListener("click", () => {
-        state.sortKey = th.dataset.sort;
+    document.querySelectorAll("#chart-tabs .chart-tab").forEach((b) =>
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#chart-tabs .chart-tab").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        state.chartTab = b.dataset.chart;
         render();
       })
     );
+    document.querySelectorAll("th[data-sort]").forEach((th) =>
+      th.addEventListener("click", () => {
+        if (state.sortKey === th.dataset.sort) {
+          state.sortAsc = !state.sortAsc;
+        } else {
+          state.sortKey = th.dataset.sort;
+          state.sortAsc = false;
+        }
+        render();
+      })
+    );
+    const searchInput = document.getElementById("search-input");
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        state.search = searchInput.value;
+        render();
+      });
+    }
+    const compareSelect = document.getElementById("compare-select");
+    if (compareSelect) {
+      compareSelect.addEventListener("change", () => {
+        state.compareId = compareSelect.value;
+        render();
+      });
+    }
   }
 
   wireControls();
@@ -379,14 +922,14 @@
     .then((r) => r.json())
     .then((data) => {
       state.data = data;
-      const ds = data.dataset || {};
-      const pill = document.getElementById("pill-dataset");
-      if (pill) {
-        pill.textContent = `Dataset: ${ds.dataset_version || "replay-v1"} (${(ds.counts || {}).test_windows || 0} OOS + ${(ds.counts || {}).counterfactual_cases || 0} CF)`;
-      }
       render();
     })
     .catch((err) => {
       document.getElementById("leaderboard-body").innerHTML = `<tr><td colspan="15" class="bad">Failed to load data/leaderboard.json: ${err}</td></tr>`;
     });
+
+  fetch("data/posts.json")
+    .then((r) => r.json())
+    .then((postsData) => renderHomePosts(postsData))
+    .catch(() => {});
 })();

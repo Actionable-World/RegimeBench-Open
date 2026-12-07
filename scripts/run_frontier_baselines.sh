@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-AUTHORS="${REGIMEBENCH_SUBMITTER:-wenqingyu,Sean}"
+AUTHORS="${REGIMEBENCH_SUBMITTER:-Thomas,Sean}"
 
 if [[ -n "${ANTHROPIC_API_KEY:-}" ]]; then
   uv run regimebench eval --dataset datasets/replay-v1 --submission-id claude_sonnet_fair --adapter anthropic --model claude-sonnet-4-20250514 --prompt-mode fair --authors "$AUTHORS" --out submissions/frontier/claude_sonnet_fair

@@ -1,9 +1,9 @@
 # RegimeBench-Open: A Contamination-Resistant Benchmark for Probabilistic Market Regime Forecasting Across Crypto and Tokenized Equities
 
-**Authors:** wenqingyu, Sean (Actionable-World)  
+**Authors:** Thomas & Sean (Actionable-World)  
 **Version:** v0.1 (`Replay-v1` + `Live-Commit`)  
 **Repository:** `Actionable-World/RegimeBench-Open`  
-**Licenses:** Apache-2.0 (Code) · CC-BY-4.0 (Datasets & Ledgers)
+**Portal:** `https://actionable-world.github.io/RegimeBench-Open/` · **Licenses:** Apache-2.0 (Code) · CC-BY-4.0 (Datasets & Ledgers)
 
 ---
 
@@ -16,7 +16,7 @@ Our verified `Replay-v1` benchmark (`960` held-out out-of-sample test windows + 
 1. **Market-Structure Stratification Matters (`+4.83` Index Gap):** A strictly past-only **Session Climatology** baseline (`Index = 50.00`) beats **Global Climatology** (`Index = 47.52`) primarily on **`tokenized-stocks`** (`50.00` vs. `45.17`), whereas **`crypto-24x7`** shows near-identical unconditional priors (`50.00` vs. `49.86`). Pooling crypto and tokenized equities under a single unstratified score obscures real structural differences.
 2. **Tabular ML Beats Unassisted Heuristics on Calibration — But Fails Causal Stress Tests:** **Walk-Forward GBDT (HistGBM)** (`Non-LLM Algorithm`) leads the `Replay-v1` table at **`55.33` Regime Index** (`BSS = +0.0533`, `Floor = 53.07`, best `ECE = 0.0646`, `$0.00/1k`), beating `Session Climatology` across every track and horizon (`Crypto 55.77`, `Tokenized Stocks 54.89`, `4h 56.23`, `24h 54.44`). Yet it scores only **`23.0%`** on the **`RegimeBench-CF`** counterfactual monotonicity suite because decision-tree leaf boundaries saturate outside training support.
 3. **Open Agent Scaffolds Show Strong Causal Sensitivity & Risk Control:** Our transparent 2-stage **Open Starter Harness** (`Open Agent Harness`) achieves **`52.53` Regime Index** (`BSS = +0.0253`) while reaching **`84.0%` CF Pass** and **`+68.7%` zero-parameter drawdown reduction**.
-4. **Frontier `Fair-Prompt LLM` Runs Reveal a Sharp Calibration-vs-Physics Divide:** Evaluated via isolated non-overlapping batches (`Claude Code CLI`), **Claude Sonnet 5.5 (Fair-Prompt)** scores **`51.19` Regime Index** (`Floor = 46.83`, `Crypto 51.69`, `Stocks 50.70`, `4h 54.25`, `24h 48.14`, `BSS = +0.0119`, `$7.94/1k`, `p50 = 2058.45ms`), outperforming `Session Climatology` (`50.00`) and posting leaderboard-best **Economic DD Reduction (`+71.3%`)** and **Horizon Coherence (`82.1`)** plus **`80.0%` CF Pass**. By contrast, **Claude Opus 5.5 (Fair-Prompt)** shows strong causal sensitivity (**`79.0%` CF Pass**, `81.6` Coherence, `+68.5%` DD Red) yet drops to **`47.84` Regime Index** (`BSS = -0.0216`, `$16.25/1k`, `p50 = 2895.70ms`) due to higher calibration error (`ECE = 0.1444` vs. `0.1181`) and over-confident `24h` (`44.39`) calls. Larger model scale alone does not replace explicit probabilistic calibration or agent/harness critique.
+4. **Cross-Lab `Fair-Prompt LLM` Runs Expose a Calibration-vs-Physics Divide:** Evaluated via isolated non-overlapping batches (`Claude Code CLI` & `Codex CLI`), **Claude Sonnet 5.5** scores **`51.19` Regime Index** (`$7.94/1k`, `p50=2058.45ms`), topping `Session Climatology` (`50.00`) and posting leaderboard-best **`+71.3%` Econ DD Reduction** & **`82.1` Horizon Coherence** with **`80.0%` CF Pass**. **Claude Opus 5.5** slips to **`47.84`** (`79.0%` CF Pass, `ECE 0.1444`, `$16.25/1k`), while OpenAI's **Codex GPT-6 Luna** achieves leaderboard-best **`85.0%` CF Pass** (`80.7` Coherence, `+63.7%` DD Red, `$12.31/1k`, `p50=5215.51ms`) yet finishes at **`41.85` Index** (`Crypto 38.59`, `Stocks 45.12`) due to heavy probability overconfidence (`ECE 0.2030`). Raw scale improves causal stress intuition but does not replace explicit calibration or harness critique.
 
 ---
 
@@ -38,10 +38,11 @@ Our verified `Replay-v1` benchmark (`960` held-out out-of-sample test windows + 
 | 5 | **Session Climatology (Anchor)** | Models & ML | `Non-LLM Baseline` | **50.00** | 50.00 | 50.00 | 50.00 | 50.00 | 50.00 | +0.0000 | 0.1218 | 6.0% | +60.8% | 50.0 | $0.00 |
 | 6 | **Claude Opus 5.5 (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **47.84** | 43.44 | 47.11 | 48.57 | 51.29 | 44.39 | -0.0216 | 0.1444 | 79.0% | +68.5% | 81.6 | $16.25 |
 | 7 | **Global Climatology (Past-Only)** | Models & ML | `Non-LLM Baseline` | **47.52** | 42.98 | 49.86 | 45.17 | 46.35 | 48.68 | -0.0248 | 0.1092 | 0.0% | +63.4% | 48.8 | $0.00 |
+| 8 | **Codex GPT-6 Luna (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **41.85** | 37.74 | 38.59 | 45.12 | 43.85 | 39.86 | -0.0815 | 0.2030 | 85.0% | +63.7% | 80.7 | $12.31 |
 
 ### Frontier & Open-Weights Evaluation Status
-- `Fair-Prompt LLM` (**Verified**): `Claude Sonnet 5.5` (`51.19`, `$7.94/1k`, `p50=2058.45ms`) and `Claude Opus 5.5` (`47.84`, `$16.25/1k`, `p50=2895.70ms`) evaluated across all `1,060` items (`960` OOS + `100` CF, `100.0%` Gate A). Additional frontier models (`Codex`, `Gemini`, `GPT`, `DeepSeek`, `Qwen`) can be added via `scripts/run_frontier_cli_baselines.sh` or `scripts/run_frontier_baselines.sh`.
-- `Zero-Shot Model` & `Fine-Tuned / Distilled Model`: Open for community runs via `regimebench eval --prompt-mode zero-shot` and community PRs under `submissions/community/`.
+- `Fair-Prompt LLM` (**Verified Cross-Lab**): `Claude Sonnet 5.5` (`51.19`, `80.0%` CF, `$7.94/1k`, `p50=2058.45ms`), `Claude Opus 5.5` (`47.84`, `79.0%` CF, `$16.25/1k`, `p50=2895.70ms`), and `Codex GPT-6 Luna` (`41.85`, leaderboard-best **`85.0%` CF**, `ECE 0.2030`, `$12.31/1k`, `p50=5215.51ms`) across all `1,060` items.
+- `Zero-Shot Model` & `Fine-Tuned / Distilled Model`: Open via `regimebench eval --prompt-mode raw --method-type zero_shot_model` and community PRs under `submissions/community/`.
 
 ---
 

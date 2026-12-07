@@ -27,7 +27,7 @@ configs:
 
 # RegimeBench-Open (`Replay-v1`) Dataset Card
 
-**Creators:** wenqingyu, Sean (`Actionable-World`)  
+**Creators:** Thomas & Sean (`Actionable-World`)  
 **Repository:** https://github.com/Actionable-World/RegimeBench-Open  
 **Dataset License:** CC-BY-4.0  
 **Code License:** Apache-2.0  
@@ -54,9 +54,9 @@ Every window in `train.parquet`, `test.parquet`, and `counterfactuals.json`:
 ## Citation
 
 ```bibtex
-@software{wenqingyu_sean_2026_regimebench_open,
+@software{thomas_sean_2026_regimebench_open,
   title   = {RegimeBench-Open: A Contamination-Resistant Benchmark for Probabilistic Market Regime Forecasting Across Crypto and Tokenized Equities},
-  author  = {wenqingyu and Sean},
+  author  = {Thomas and Sean},
   year    = {2026},
   url     = {https://github.com/Actionable-World/RegimeBench-Open},
   license = {CC-BY-4.0}

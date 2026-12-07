@@ -1,6 +1,6 @@
 # Show HN / Reddit Announcement Draft (`r/MachineLearning`, `r/algotrading`, `Show HN`)
 
-**Authors:** wenqingyu, Sean (Actionable-World)
+**Authors:** Thomas & Sean (Actionable-World)
 
 ---
 
@@ -12,7 +12,7 @@
 
 ### Post Body
 
-Hey everyone — **wenqingyu** and **Sean** here. We just put together **RegimeBench-Open** (`Actionable-World/RegimeBench-Open`, Apache-2.0 code, CC-BY-4.0 datasets), an open-source evaluation suite inspired by `LiveBench` and `ForecastBench` but tailored specifically for **probabilistic market regime forecasting** across **24/7 crypto (`BTC/ETH/SOL`)** and **24/7 on-chain tokenized US equities (`HIP-3 xyz:XYZ100, NVDA, TSLA, AAPL, META, AMZN`)**.
+Hey everyone — **Thomas & Sean** here. We just put together **RegimeBench-Open** (`Actionable-World/RegimeBench-Open`, Apache-2.0 code, CC-BY-4.0 datasets), an open-source evaluation suite inspired by `LiveBench` and `ForecastBench` but tailored specifically for **probabilistic market regime forecasting** across **24/7 crypto (`BTC/ETH/SOL`)** and **24/7 on-chain tokenized US equities (`HIP-3 xyz:XYZ100, NVDA, TSLA, AAPL, META, AMZN`)**.
 
 #### Why we built it
 1. **Short-horizon PnL contests are mostly luck; static finance benchmarks are contaminated.** Instead of predicting noisy 4h candle direction, systems predict calibrated probability distributions over 5 deterministic forward market-physics states (`STRESS_LIQUIDITY`, `QUIET_ILLIQUID`, `DISPERSION_IDIO`, `TREND_ORDERLY`, `RANGE_ACTIVE`) across both **4h** and **24h** horizons, plus transition hazard and epistemic uncertainty.
@@ -21,7 +21,8 @@ Hey everyone — **wenqingyu** and **Sean** here. We just put together **RegimeB
 
 #### What makes the evaluation hard to game & early Frontier findings
 - **`Replay-v1` (De-Identified OOS):** `960` test windows + `100` counterfactual probes (`205` days of keyless public Hyperliquid + Deribit data). Timestamps shifted to `2000-01-01`, raw prices removed, entities scrubbed (`BTC -> CRYPTO_ASSET_01`, `FOMC -> CENTRAL_BANK_ALPHA`), 24h train/test purge gap enforced, verified by programmatic leakage audits.
-- **`RegimeBench-CF` Counterfactual Stress Suite & Frontier `Fair-Prompt LLM` Contrast:** Our best tabular baseline (**`Walk-Forward GBDT`**, `55.33` Index) passes only **23.0%** of controlled perturbation probes (spiking vol/liquidity stress, compression, dispersion, trend persistence, macro shocks), whereas our deterministic 2-stage **`Open Starter Harness`** hits **84.0% CF Pass** (`52.53` Index, `+68.7%` drawdown reduction). On the Frontier side under `Fair-Prompt LLM`, **`Claude Sonnet 5.5`** scores **`51.19` Index** (`80.0%` CF Pass, leaderboard-best **`+71.3%` drawdown reduction** and **`82.1` Horizon Coherence**, `$7.94/1k`, `p50=2058.45ms`), outperforming flagship **`Claude Opus 5.5`** (`47.84` Index, `79.0%` CF Pass, `ECE 0.1444`, `$16.25/1k`) — showing that raw flagship scale improves causal stress awareness (`79–80%`) over GBDT (`23%`) yet still struggles on Brier calibration without harness calibration loops.
+- **`RegimeBench-CF` Counterfactual Stress Suite & Cross-Lab `Fair-Prompt LLM` Contrast:** Our best tabular baseline (**`Walk-Forward GBDT`**, `55.33` Index) passes only **23.0%** of controlled perturbation probes, whereas our deterministic 2-stage **`Open Starter Harness`** hits **84.0% CF Pass** (`52.53` Index). Across Frontier `Fair-Prompt LLM` models, OpenAI's **`Codex GPT-6 Luna`** tops the entire table at **85.0% CF Pass** yet drops to **`41.85` Index** (`ECE 0.2030`, `$12.31/1k`), Anthropic's **`Claude Sonnet 5.5`** reaches **`51.19` Index** (`80.0%` CF Pass, leaderboard-best **`+71.3%` drawdown reduction** and **`82.1` Horizon Coherence**, `$7.94/1k`), and flagship **`Claude Opus 5.5`** scores **`47.84` Index** (`79.0%` CF Pass, `ECE 0.1444`, `$16.25/1k`) — showing frontier models excel at causal shock physics (`79–85%` CF) while losing to regularized GBDT on Brier calibration.
+- **Interactive Portal & Live Ledger:** Live leaderboard, 5-axis comparisons, 10-bin calibration curves, and research blog at `https://actionable-world.github.io/RegimeBench-Open/` with automated 4h GitHub Actions `Live-Commit` settlements.
 - **`RegimeBench-Live`:** Automated 4h GitHub Actions snapshot & deterministic post-horizon settlement using SHA-256 commit-before-close ledgers.
 - **Zero-Parameter Economic Utility Overlay & Pareto Frontier:** Measures fee-adjusted drawdown reduction, stress tail-loss avoidance, `4h` vs `24h` coherence, and `$/1k windows` vs `p50` latency.
 

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Use Scenarios — RegimeBench-Open Research Blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body data-page="research" data-base="../">
+  <header id="site-header"></header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="article-header">
+        <div style="margin-bottom:8px;"><a href="../research.html" class="muted" style="font-size:13px;">← Research &amp; Posts</a></div>
+        <div class="post-meta-row">
+          <span class="post-cat">Use Scenarios</span>
+          <span>December 8, 2026</span>
+          <span>· 4 min read</span>
+        </div>
+        <h1 class="article-title">RegimeBench-Open in Practice: Four Evaluation Scenarios</h1>
+        <p class="article-subtitle">Practical R&amp;D loops for quant risk teams, foundation labs, agent scaffold builders, and distillation engineers.</p>
+        <div class="byline-bar">
+          <span><strong>Authors:</strong> Thomas & Sean (Actionable-World)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container section">
+    <div class="article-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">On This Page</div>
+        <a class="toc-link" href="#quant">1. Quant Risk Overlays</a>
+        <a class="toc-link" href="#labs">2. Calibration Audits</a>
+        <a class="toc-link" href="#harnesses">3. Harness Lift (ΔBSS)</a>
+        <a class="toc-link" href="#distill">4. Edge Distillation</a>
+      </aside>
+
+      <article class="article-prose">
+        <h2 id="quant">1. Systematic Quant &amp; DeFi Risk Governors</h2>
+        <p>
+          Hold execution fixed with the zero-parameter overlay (<code>1 - P(STRESS) - 0.5*P(QUIET)</code> net of <code>4/6 bps</code> friction) to measure pure regime risk value. On <code>Replay-v1</code>, <strong>Claude Sonnet 5.5</strong> delivers <code>+71.3%</code> drawdown reduction (<code>+92.8%</code> on <code>tokenized-stocks:4h</code>), while fast <strong>EWMA-Markov</strong> retains <code>+70.1%</code> at zero inference cost.
+        </p>
+
+        <h2 id="labs">2. Foundation Model Calibration Audits</h2>
+        <p>
+          Comparing tiers under identical <code>Fair-Prompt</code> rubrics exposes calibration pathologies invisible on accuracy-only benches: flagship <strong>Claude Opus 5.5</strong> keeps strong counterfactual awareness (<code>79.0%</code> vs. Sonnet's <code>80.0%</code>) yet lags on Composite Index due to over-confident <code>24h</code> calls (<code>ECE 0.1444</code> vs. <code>0.1181</code>). Use the interactive <a href="../index.html">10-bin reliability curve</a> to inspect calibration slopes directly.
+        </p>
+
+        <h2 id="harnesses">3. Agent &amp; Harness Engineers Measuring Uplift</h2>
+        <p>
+          Measure genuine <strong>Harness Lift</strong> by fixing base weights and scoring custom multi-step workflows via Python adapters, guarding against rigid static rules tuned on narrow dev subsets that fail out-of-sample <code>24h</code> volatility shifts:
+        </p>
+<pre>uv run regimebench eval \
+  --dataset datasets/replay-v1 --submission-id my_harness \
+  --adapter python --model my_pkg.agent:predict \
+  --method-type open_harness --out submissions/community/my_harness</pre>
+
+        <h2 id="distill">4. Open-Weights Distillation &amp; Pareto Budgets</h2>
+        <p>
+          Fine-tune 7B–32B weights on the purged <code>3,384</code>-window <code>train.parquet</code> split, serve via Ollama/vLLM (<code>--adapter ollama</code>), and track progress toward sub-200ms latency and <code>$0</code> marginal cost on the Skill vs. Cost Pareto view.
+        </p>
+
+        <div class="post-nav">
+          <a class="card" href="methodology-tracks-and-physics-labels.html" style="text-decoration:none;color:inherit;">
+            <div class="kpi-label">Previous</div>
+            <div style="font-weight:600;margin-top:4px;">← Tracks, Labels &amp; Verification</div>
+          </a>
+          <a class="card" href="frontier-sweep-v01-claude-and-codex.html" style="text-decoration:none;color:inherit;">
+            <div class="kpi-label">Next</div>
+            <div style="font-weight:600;margin-top:4px;">Frontier Sweep v0.1 Results →</div>
+          </a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="../nav.js"></script>
+</body>
+</html>

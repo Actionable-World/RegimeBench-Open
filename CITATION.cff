@@ -3,7 +3,7 @@ message: "If you use RegimeBench-Open datasets, scoring engine, or leaderboard r
 title: "RegimeBench-Open: A Contamination-Resistant Benchmark for Probabilistic Market Regime Forecasting Across Crypto and Tokenized Equities"
 type: software
 authors:
-  - name: "wenqingyu"
+  - name: "Thomas"
   - name: "Sean"
 repository-code: "https://github.com/Actionable-World/RegimeBench-Open"
 url: "https://github.com/Actionable-World/RegimeBench-Open"

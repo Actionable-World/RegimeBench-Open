@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "submission_id": "claude_sonnet_5_5_zero_shot",
+  "name": "Claude Sonnet 5.5 (Zero-Shot)",
+  "category": "models_ml",
+  "method_type": "zero_shot_model",
+  "method_label": "Zero-Shot Model",
+  "verification_status": "reproducible_open",
+  "mode": "replay",
+  "dataset_version": "replay-v1",
+  "dataset_sha256": "e96380c904846b18e1abc16f617db037d62484f06e2b86fab876840568f2d56e",
+  "provider": "claude-cli",
+  "model_id": "sonnet",
+  "open_weights": false,
+  "open_harness": true,
+  "authors": [
+    "Thomas",
+    "Sean"
+  ],
+  "repo_or_url": "https://github.com/Actionable-World/RegimeBench-Open",
+  "notes": "",
+  "created_utc": "2026-12-07T20:35:00.036631Z"
+}

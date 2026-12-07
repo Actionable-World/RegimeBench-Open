@@ -11,6 +11,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from regimebench.adapters.batching import run_resumable_batched_eval
 from regimebench.adapters.llm import PROMPT_MODE_TO_METHOD_TYPE, PromptMode, build_adapter
 from regimebench.baselines.climatology import ClimatologyBaseline, SessionClimatologyBaseline
 from regimebench.baselines.ewma_markov import EwmaMarkovBaseline
@@ -137,7 +138,7 @@ def evaluate_cmd(
     adapter: Annotated[
         str | None,
         typer.Option(
-            help="Model adapter: anthropic | openai | openrouter | google | ollama | python"
+            help="Model adapter: anthropic | openai | openrouter | google | ollama | python | claude-cli | codex-cli"
         ),
     ] = None,
     model: Annotated[
@@ -160,6 +161,22 @@ def evaluate_cmd(
     ),
     skip_cf: Annotated[bool, typer.Option(help="Skip counterfactual evaluation.")] = False,
     n_boot: Annotated[int, typer.Option(help="Block-bootstrap resamples.")] = 1000,
+    batch_size: Annotated[
+        int | None,
+        typer.Option(help="Packets per prompt call (default: 10 for CLIs, 1 for HTTP/Python)."),
+    ] = None,
+    concurrency: Annotated[
+        int | None,
+        typer.Option(
+            help="Parallel worker count for adapter eval (default: 4 for CLIs, 6 for HTTP)."
+        ),
+    ] = None,
+    effort: Annotated[
+        str, typer.Option(help="CLI reasoning effort (`low` | `medium` | `high`).")
+    ] = "low",
+    resume: Annotated[
+        bool, typer.Option(help="Resume from `<out>/checkpoint.jsonl` if present.")
+    ] = True,
 ) -> None:
     """Evaluate a baseline, LLM adapter, or starter harness on a sealed dataset."""
     if baseline is None and adapter is None:
@@ -215,8 +232,14 @@ def evaluate_cmd(
         provider_str = adapter
         model_str = model
         open_weights = adapter == "ollama"
+        is_cli = adapter in ("claude-cli", "codex-cli")
+        eff_batch = batch_size if batch_size is not None else (10 if is_cli else 1)
+        eff_conc = concurrency if concurrency is not None else (4 if is_cli else 6)
+        ckpt_path = out / "checkpoint.jsonl"
+
+        batch_fn = None
         if prompt_mode == "starter-harness":
-            if adapter == "python":
+            if adapter in ("python", "claude-cli", "codex-cli"):
                 raise typer.BadParameter("`starter-harness` mode requires an HTTP LLM adapter.")
             http_adp = build_adapter(adapter, model_id=model, prompt_mode="fair")
             harness = OpenStarterHarness(adapter=http_adp)  # type: ignore[arg-type]
@@ -226,21 +249,36 @@ def evaluate_cmd(
             predictor = harness.predict
         else:
             pm: PromptMode = "raw" if prompt_mode == "raw" else "fair"
-            adp = build_adapter(adapter, model_id=model, prompt_mode=pm)
+            adp = build_adapter(adapter, model_id=model, prompt_mode=pm, effort=effort)
             resolved_mt = method_type or (
                 "open_harness" if adapter == "python" else PROMPT_MODE_TO_METHOD_TYPE[pm]
             )
             resolved_name = resolved_name or f"{model} ({METHOD_TYPE_LABELS[resolved_mt]})"
             open_harness = adapter != "python"
             predictor = adp.predict
+            batch_fn = getattr(adp, "predict_batch", None)
 
-        for tr in tracks:
-            for hz in horizons:
-                for w in corpus.slice_windows(tr, hz, "test"):
-                    forecasts[w.packet.packet_id] = predictor(w.packet)
-                if not skip_cf:
-                    for case in corpus.counterfactual_cases(tr, hz):
-                        cf_forecasts[case.case_id] = predictor(case.perturbed_packet)
+        last_pct = [-10]
+
+        def _on_progress(done: int, total: int) -> None:
+            pct = int((done / max(1, total)) * 100)
+            if done == 0 or done == total or pct >= last_pct[0] + 10:
+                last_pct[0] = pct
+                console.print(f"[cyan]Progress `{submission_id}`: {done}/{total} ({pct}%)[/cyan]")
+
+        forecasts, cf_forecasts = run_resumable_batched_eval(
+            corpus=corpus,
+            tracks=tracks,
+            horizons=horizons,
+            checkpoint_path=ckpt_path,
+            predict_single=predictor,
+            predict_batch=batch_fn,
+            batch_size=eff_batch,
+            concurrency=eff_conc,
+            include_cf=not skip_cf,
+            resume=resume,
+            progress_cb=_on_progress,
+        )
 
     author_tuple = tuple(a.strip() for a in authors.split(",") if a.strip()) or ("anonymous",)
     mode: EvalMode = "replay"

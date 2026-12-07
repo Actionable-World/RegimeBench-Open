@@ -11,5 +11,6 @@ build/
 .coverage
 htmlcov/
 .cache/regimebench/
+checkpoint.jsonl
 *.local.json
 .DS_Store

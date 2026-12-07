@@ -30,16 +30,18 @@ Existing financial AI benchmarks usually fall into two traps:
 Anchor: **`50.00` = Expanding Past-Only Session Climatology** (`> 50` indicates genuine probabilistic skill).  
 Dataset SHA-256: `e96380c904846b18e1abc16f617db037d62484f06e2b86fab876840568f2d56e`
 
-| Rank | System | Division | Method Type | Regime Index | Floor | Crypto | Tokenized Stocks | 4h | 24h | BSS | ECE ↓ | CF Pass | Econ DD Red | Coherence |
-|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | **Walk-Forward GBDT (HistGBM)** ★ | Models & ML | `Non-LLM Algorithm` | **55.33** | 53.07 | 55.77 | 54.89 | 56.23 | 54.44 | +0.0533 | 0.0646 | 23.0% | +57.2% | 49.1 |
-| 2 | **EWMA-Markov Filter** ★ | Models & ML | `Non-LLM Baseline` | **53.90** | 50.82 | 54.14 | 53.67 | 56.43 | 51.37 | +0.0390 | 0.1036 | 67.0% | +70.1% | 71.4 |
-| 3 | **Open Starter Harness (2-Stage)** ★ | Agent / Harness | `Open Agent Harness` | **52.53** | 49.04 | 53.35 | 51.72 | 55.52 | 49.54 | +0.0253 | 0.1204 | 84.0% | +68.7% | 52.4 |
-| 4 | **Session Climatology (Anchor)** | Models & ML | `Non-LLM Baseline` | **50.00** | 50.00 | 50.00 | 50.00 | 50.00 | 50.00 | +0.0000 | 0.1218 | 6.0% | +60.8% | 50.0 |
-| 5 | **Global Climatology (Past-Only)** | Models & ML | `Non-LLM Baseline` | **47.52** | 42.98 | 49.86 | 45.17 | 46.35 | 48.68 | -0.0248 | 0.1092 | 0.0% | +63.4% | 48.8 |
+| Rank | System | Division | Method Type | Regime Index | Floor | Crypto | Tokenized Stocks | 4h | 24h | BSS | ECE ↓ | CF Pass | Econ DD Red | Coherence | $/1k |
+|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | **Walk-Forward GBDT (HistGBM)** ★ | Models & ML | `Non-LLM Algorithm` | **55.33** | 53.07 | 55.77 | 54.89 | 56.23 | 54.44 | +0.0533 | 0.0646 | 23.0% | +57.2% | 49.1 | $0.00 |
+| 2 | **EWMA-Markov Filter** ★ | Models & ML | `Non-LLM Baseline` | **53.90** | 50.82 | 54.14 | 53.67 | 56.43 | 51.37 | +0.0390 | 0.1036 | 67.0% | +70.1% | 71.4 | $0.00 |
+| 3 | **Open Starter Harness (2-Stage)** ★ | Agent / Harness | `Open Agent Harness` | **52.53** | 49.04 | 53.35 | 51.72 | 55.52 | 49.54 | +0.0253 | 0.1204 | 84.0% | +68.7% | 52.4 | $0.00 |
+| 4 | **Claude Sonnet 5.5 (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **51.19** | 46.83 | 51.69 | 50.70 | 54.25 | 48.14 | +0.0119 | 0.1181 | 80.0% | +71.3% | 82.1 | $7.94 |
+| 5 | **Session Climatology (Anchor)** | Models & ML | `Non-LLM Baseline` | **50.00** | 50.00 | 50.00 | 50.00 | 50.00 | 50.00 | +0.0000 | 0.1218 | 6.0% | +60.8% | 50.0 | $0.00 |
+| 6 | **Claude Opus 5.5 (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **47.84** | 43.44 | 47.11 | 48.57 | 51.29 | 44.39 | -0.0216 | 0.1444 | 79.0% | +68.5% | 81.6 | $16.25 |
+| 7 | **Global Climatology (Past-Only)** | Models & ML | `Non-LLM Baseline` | **47.52** | 42.98 | 49.86 | 45.17 | 46.35 | 48.68 | -0.0248 | 0.1092 | 0.0% | +63.4% | 48.8 | $0.00 |
 
-> **Key Challenge:** Can Frontier LLMs or open-weights agent harnesses beat `Walk-Forward GBDT` (**55.33** Index, **0.0646** ECE) **while** preserving causal stress robustness (`RegimeBench-CF` >= 85%)?  
-> Run `scripts/run_frontier_baselines.sh` with your API keys to test `Zero-Shot Model`, `Fair-Prompt LLM`, and `Open Agent Harness` configurations directly on `Replay-v1`.
+> **Key Empirical Contrast:** `Claude Sonnet 5.5` (**51.19** Index, `80.0%` CF Pass, leaderboard-best **`+71.3%` DD Red** & **`82.1` Coherence**) beats `Session Climatology` and outperforms flagship `Claude Opus 5.5` (**47.84** Index, `79.0%` CF Pass, `ECE 0.1444`) in raw single-pass `Fair-Prompt LLM` mode — yet both trail `Walk-Forward GBDT` (**55.33** Index, `ECE 0.0646`, `23.0%` CF Pass) on overall Brier calibration.  
+> Run `scripts/run_frontier_cli_baselines.sh` (local authenticated `claude` / `codex` CLIs with spaced batches + checkpoints) or `scripts/run_frontier_baselines.sh` (API keys) to add more `Zero-Shot Model`, `Fair-Prompt LLM`, or `Open Agent Harness` evaluations on `Replay-v1`.
 
 ---
 
@@ -51,9 +53,21 @@ uv sync --extra dev
 bash scripts/check.sh
 ```
 
-### 2. Evaluate an LLM, Local Ollama Model, or Custom Python Agent
+### 2. Evaluate an LLM, Authenticated Local CLI, Ollama Model, or Custom Python Agent
 ```bash
-# Single-pass Fair-Prompt LLM via OpenRouter
+# Option A: Resumable spaced-batch evaluation via local authenticated CLI (`claude` / `codex`)
+uv run regimebench eval \
+  --dataset datasets/replay-v1 \
+  --submission-id my_cli_fair \
+  --adapter claude-cli \
+  --model sonnet \
+  --prompt-mode fair \
+  --batch-size 10 \
+  --concurrency 4 \
+  --authors "YourName" \
+  --out submissions/community/my_cli_fair
+
+# Option B: Single-pass Fair-Prompt LLM via OpenRouter API key
 export OPENROUTER_API_KEY="sk-or-..."
 uv run regimebench eval \
   --dataset datasets/replay-v1 \

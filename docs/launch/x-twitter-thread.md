@@ -35,12 +35,14 @@ Pooling them into one score hides structural blind spots!
 Our anti-strawman rule: put real Quant/ML models right on the main leaderboard with explicit method-type badges (`Non-LLM Algorithm`, `Non-LLM Baseline`, `Zero-Shot Model`, `Fair-Prompt LLM`, `Open Agent Harness`, `Proprietary Harness`) and separate **Models & ML** from **Agent / Harness** divisions.
 
 **6/**
-Initial verified `Replay-v1` baseline scoreboard (50.0 = Session Climatology):
+Verified `Replay-v1` scoreboard (`50.00` = Session Climatology, all `1,060` windows & CF probes):
 🥇 `Walk-Forward GBDT` [`Non-LLM Algorithm`]: **55.33 Index** (`BSS +0.0533`, `ECE 0.0646`) — **but only 23.0% on Counterfactual Stress Tests!**
 🥈 `EWMA-Markov Filter` [`Non-LLM Baseline`]: **53.90 Index** (`67.0%` CF, `+70.1%` DD reduction)
 🥉 `Open Starter Harness` [`Open Agent Harness`]: **52.53 Index** (`84.0%` CF, `+68.7%` DD reduction)
+4️⃣ `Claude Sonnet 5.5` [`Fair-Prompt LLM`]: **51.19 Index** (`80.0%` CF, top **`+71.3%` DD reduction** & **82.1 Coherence**, `$7.94/1k`)
+6️⃣ `Claude Opus 5.5` [`Fair-Prompt LLM`]: **47.84 Index** (`79.0%` CF, `ECE 0.1444`, `$16.25/1k`)
 
-Notice the core challenge: GBDT wins raw calibration today, yet fails 77% of extreme counterfactual perturbations! Can Frontier LLMs or open harnesses beat `55.33` AND stay robust under stress?
+Look at that surprise: single-pass Frontier LLMs nail counterfactual stress (`79–80%` CF) & horizon coherence (`82.1`), yet still trail regularized GBDT on raw Brier calibration — and Sonnet 5.5 beats flagship Opus 5.5 by `+3.35` Index at half the cost!
 
 **7/**
 Every entry is scored across 6 pillars:
@@ -52,12 +54,12 @@ Every entry is scored across 6 pillars:
 - Cost (`$/1k windows`) & `p50` Latency Pareto frontier
 
 **8/**
-Try your own model or Python agent in 3 commands (Apache-2.0 code · CC-BY-4.0 datasets):
+Try your own model, authenticated CLI, or Python agent in 3 commands (Apache-2.0 code · CC-BY-4.0 datasets):
 ```bash
 uv tool install regimebench
 regimebench eval --dataset datasets/replay-v1 --submission-id my_model \
-  --adapter openrouter --model anthropic/claude-sonnet-4 --prompt-mode fair \
+  --adapter claude-cli --model sonnet --prompt-mode fair --batch-size 10 \
   --out submissions/community/my_model
 regimebench verify submissions/community/my_model
 ```
-Built by **wenqingyu** & **Sean** (`Actionable-World/RegimeBench-Open`). PRs & frontier runs welcome! 🚀
+(Also supports `openrouter`, `openai`, `anthropic`, `ollama`, and `codex-cli`.) Built by **wenqingyu** & **Sean** (`Actionable-World/RegimeBench-Open`). PRs & frontier runs welcome! 🚀

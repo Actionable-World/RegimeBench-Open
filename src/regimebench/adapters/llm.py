@@ -32,11 +32,18 @@ PROMPT_MODE_TO_METHOD_TYPE: dict[PromptMode, MethodType] = {
 
 # Approximate public USD pricing per 1M tokens (input, output) for cost estimates.
 MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
+    "claude-sonnet-5-5": (3.0, 15.0),
+    "claude-opus-5-5": (15.0, 75.0),
+    "claude-haiku-5-5": (0.8, 4.0),
     "claude-sonnet-4": (3.0, 15.0),
     "claude-opus-4": (15.0, 75.0),
     "claude-haiku": (0.8, 4.0),
+    "gemini-4-neon": (1.25, 10.0),
+    "gemini-4-hydrogen": (0.25, 1.0),
+    "gemini-4-carbon": (1.25, 10.0),
     "gemini-2.5-pro": (1.25, 10.0),
     "gemini-2.5-flash": (0.15, 0.60),
+    "gpt-6-luna": (2.5, 10.0),
     "gpt-4o": (2.5, 10.0),
     "gpt-5": (2.5, 10.0),
     "o3": (10.0, 40.0),
@@ -44,6 +51,10 @@ MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "deepseek-chat": (0.27, 1.10),
     "qwen": (0.40, 1.20),
 }
+
+
+class RateLimitError(RuntimeError):
+    """Raised when an upstream API or local CLI reports a quota or rate limit."""
 
 
 class ForecastAdapter(Protocol):
@@ -57,7 +68,8 @@ class ForecastAdapter(Protocol):
         """Produce one validated `RegimeForecast` for `packet`."""
 
 
-def _estimate_cost(model_id: str, prompt_tokens: int, completion_tokens: int) -> float:
+def estimate_cost(model_id: str, prompt_tokens: int, completion_tokens: int) -> float:
+    """Estimate USD inference cost from public token rates."""
     low = model_id.lower()
     for prefix, (in_rate, out_rate) in MODEL_PRICING_PER_1M.items():
         if prefix in low:
@@ -343,7 +355,7 @@ class HTTPForecastAdapter:
                 comp_tok = int(usage.get("completion_tokens", 0))
 
         latency_ms = (time.perf_counter() - t0) * 1000.0
-        cost = _estimate_cost(self.model_id, prompt_tok, comp_tok)
+        cost = estimate_cost(self.model_id, prompt_tok, comp_tok)
         telemetry = TelemetryRecord(
             prompt_tokens=prompt_tok,
             completion_tokens=comp_tok,
@@ -402,10 +414,19 @@ def build_adapter(
     model_id: str,
     prompt_mode: PromptMode = "fair",
     base_url: str | None = None,
+    effort: str = "low",
 ) -> ForecastAdapter:
     """Factory constructing a `ForecastAdapter` from CLI options."""
     if provider == "python":
         return PythonCallableAdapter(model_id)
+    if provider == "claude-cli":
+        from regimebench.adapters.cli_adapters import ClaudeCLIAdapter
+
+        return ClaudeCLIAdapter(model_id=model_id, prompt_mode=prompt_mode, effort=effort)
+    if provider == "codex-cli":
+        from regimebench.adapters.cli_adapters import CodexCLIAdapter
+
+        return CodexCLIAdapter(model_id=model_id, prompt_mode=prompt_mode, effort=effort)
     if provider in ("anthropic", "openai", "openrouter", "google", "ollama"):
         return HTTPForecastAdapter(
             provider=provider,  # type: ignore[arg-type]

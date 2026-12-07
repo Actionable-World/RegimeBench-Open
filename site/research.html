@@ -28,29 +28,16 @@
         <span>Editorial &amp; Release Notes</span>
       </div>
       <h1 style="font-size:38px;">Research &amp; Posts</h1>
-      <p>Concise technical articles on benchmark design, empirical model sweeps, evaluation playbooks, and upcoming breakthrough release plans.</p>
+      <p>Two core technical posts covering RegimeBench-Open architecture, leaderboard player implementations, and 24/7 market-climate strategy fitting.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="index.html">Leaderboard →</a>
+        <a class="btn" href="https://github.com/Actionable-World/RegimeBench-Open/blob/main/docs/editorial/editorial-plan-and-post-templates.md" target="_blank" rel="noopener">Editorial Templates ↗</a>
+      </div>
     </div>
   </section>
 
   <main class="container section">
-    <div class="controls-panel" style="margin-bottom:18px;">
-      <div class="controls-top">
-        <div class="control-row">
-          <span class="control-label">Category</span>
-          <div class="btn-group" id="post-cat-tabs">
-            <button type="button" class="filter-btn active" data-cat="all">All</button>
-            <button type="button" class="filter-btn" data-cat="Announcement">Announcement</button>
-            <button type="button" class="filter-btn" data-cat="Methodology">Methodology</button>
-            <button type="button" class="filter-btn" data-cat="Use Scenarios">Use Scenarios</button>
-            <button type="button" class="filter-btn" data-cat="Model &amp; Harness Releases">Model &amp; Harness Releases</button>
-          </div>
-        </div>
-        <a class="btn" href="https://github.com/Actionable-World/RegimeBench-Open/blob/main/docs/editorial/editorial-plan-and-post-templates.md" target="_blank" rel="noopener">Editorial Templates ↗</a>
-      </div>
-    </div>
-
-    <div id="featured-post-slot"></div>
-    <div class="blog-grid" id="posts-grid">
+    <div class="cards-2" id="posts-grid" style="margin-top:0;">
       <div class="card muted">Loading articles...</div>
     </div>
 
@@ -70,87 +57,36 @@
   <script src="nav.js"></script>
   <script>
     (function initResearchHub() {
-      let activeCat = "all";
-      let allPosts = [];
-
-      function renderPosts() {
-        const featEl = document.getElementById("featured-post-slot");
-        const gridEl = document.getElementById("posts-grid");
-        const filtered = allPosts.filter((p) => activeCat === "all" || p.category === activeCat);
-        const feat = activeCat === "all" ? filtered.find((p) => p.featured) : null;
-        const rest = filtered.filter((p) => p !== feat);
-
-        if (featEl) {
-          if (feat) {
-            featEl.innerHTML = `
-              <a href="${feat.href}" class="blog-featured" style="text-decoration:none;color:inherit;">
-                <div>
-                  <div class="post-meta-row">
-                    <span class="post-cat">Featured · ${feat.category}</span>
-                    <span>${feat.date}</span>
-                    <span>· ${feat.read_time}</span>
-                    <span>· By ${feat.authors.join(" &amp; ")}</span>
-                  </div>
-                  <h2 class="blog-featured-title">${feat.title}</h2>
-                  <p class="muted" style="font-size:14.5px;margin:0 0 12px;">${feat.subtitle}</p>
-                  <div class="post-tags">${(feat.tags || []).map((t) => `<span class="tag-chip">#${t}</span>`).join("")}</div>
-                </div>
-                <div class="card" style="background:var(--bg-card);display:flex;flex-direction:column;justify-content:space-between;">
-                  <div>
-                    <div class="kpi-label">Key Result</div>
-                    <div class="kpi-value" style="font-size:18px;margin-top:4px;color:var(--accent);">${feat.key_stat}</div>
-                    <p class="muted" style="font-size:13px;margin-top:8px;">${feat.summary}</p>
-                  </div>
-                  <div style="font-weight:600;color:var(--accent);font-size:13px;">Read Full Post →</div>
-                </div>
-              </a>`;
-          } else {
-            featEl.innerHTML = "";
-          }
-        }
-
-        if (gridEl) {
-          gridEl.innerHTML = rest
-            .map((p) => {
-              const isPlanned = p.status === "planned";
-              return `
-                <a href="${p.href}" class="post-card" style="text-decoration:none;color:inherit;">
-                  <div>
-                    <div class="post-meta-row">
-                      <span class="post-cat ${isPlanned ? "post-cat-planned" : ""}">${isPlanned ? "Planned · " : ""}${p.category}</span>
-                      <span>${p.date}</span>
-                      <span>· ${p.read_time}</span>
-                    </div>
-                    <h3>${p.title}</h3>
-                    <p class="muted" style="font-size:13px;margin:0 0 10px;">${p.summary}</p>
-                  </div>
-                  <div>
-                    <div class="post-tags" style="margin-bottom:10px;">${(p.tags || []).map((t) => `<span class="tag-chip">#${t}</span>`).join("")}</div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border);font-size:12px;">
-                      <span class="mono" style="color:${isPlanned ? "var(--muted)" : "var(--accent)"};">${p.key_stat}</span>
-                      <span>${isPlanned ? "Blueprint →" : "Read →"}</span>
-                    </div>
-                  </div>
-                </a>`;
-            })
-            .join("");
-        }
-      }
-
-      document.querySelectorAll("#post-cat-tabs .filter-btn").forEach((b) => {
-        b.addEventListener("click", () => {
-          document.querySelectorAll("#post-cat-tabs .filter-btn").forEach((x) => x.classList.remove("active"));
-          b.classList.add("active");
-          activeCat = b.dataset.cat;
-          renderPosts();
-        });
-      });
-
+      const gridEl = document.getElementById("posts-grid");
       fetch("data/posts.json")
         .then((r) => r.json())
         .then((d) => {
-          allPosts = d.posts || [];
-          renderPosts();
+          const posts = (d.posts || []).filter((p) => p.status === "published");
+          if (!gridEl) return;
+          gridEl.innerHTML = posts
+            .map(
+              (p) => `
+              <a href="${p.href}" class="post-card" style="text-decoration:none;color:inherit;">
+                <div>
+                  <div class="post-meta-row">
+                    <span class="post-cat">${p.category}</span>
+                    <span>${p.date}</span>
+                    <span>· ${p.read_time}</span>
+                    <span>· ${(p.authors || []).join(" &amp; ")}</span>
+                  </div>
+                  <h3>${p.title}</h3>
+                  <p class="muted" style="font-size:13.5px;margin:0 0 12px;">${p.summary}</p>
+                </div>
+                <div>
+                  <div class="post-tags" style="margin-bottom:12px;">${(p.tags || []).map((t) => `<span class="tag-chip">#${t}</span>`).join("")}</div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;">
+                    <span class="mono" style="color:var(--accent);font-weight:600;">${p.key_stat}</span>
+                    <span style="font-weight:600;color:var(--accent);">Read Post →</span>
+                  </div>
+                </div>
+              </a>`
+            )
+            .join("");
         });
     })();
   </script>

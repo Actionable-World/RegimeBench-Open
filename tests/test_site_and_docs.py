@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from regimebench.schemas import METHOD_TYPE_LABELS, METHOD_TYPES
@@ -64,7 +65,8 @@ def test_site_pages_assets_and_leaderboard_schema() -> None:
     assert posts_json.exists(), f"missing posts manifest: {posts_json}"
     posts_payload = json.loads(posts_json.read_text(encoding="utf-8"))
     published_posts = [p for p in posts_payload.get("posts", []) if p.get("status") == "published"]
-    assert len(published_posts) >= 4
+    assert len(published_posts) == 2
+    assert len(posts_payload.get("posts", [])) == 2
     for post in published_posts:
         post_path = site_dir / str(post["href"])
         assert post_path.exists(), f"missing published post page: {post_path}"
@@ -72,8 +74,16 @@ def test_site_pages_assets_and_leaderboard_schema() -> None:
         assert 'href="../styles.css"' in post_html
         assert 'src="../nav.js"' in post_html
         assert 'data-base="../"' in post_html
+        assert "`" not in post_html, f"raw backtick leaked in {post_path}"
         assert "Thomas" in post_html
         assert "Sean" in post_html
+
+    post_ref_re = re.compile(r'href="((?:posts/)?[a-z0-9-]+\.html)"')
+    for html_path in (*[site_dir / p for p in expected_html], *(site_dir / "posts").glob("*.html")):
+        txt = html_path.read_text(encoding="utf-8")
+        for rel_href in post_ref_re.findall(txt):
+            target = (html_path.parent / rel_href).resolve()
+            assert target.exists(), f"broken HTML link {rel_href!r} in {html_path}"
 
     lb_json = site_dir / "data" / "leaderboard.json"
     if lb_json.exists():

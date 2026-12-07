@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market Climate for AI Traders — RegimeBench-Open Research Blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" />
+  <link rel="icon" type="image/svg+xml" href="../assets/brand/regimebench-favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/favicon-16x16.png" />
+  <link rel="shortcut icon" href="../favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/brand/apple-touch-icon-180x180.png" />
+  <meta name="theme-color" content="#F8FAFC" />
+  <meta property="og:image" content="https://actionable-world.github.io/RegimeBench-Open/assets/brand/regimebench-social-card-1280x640.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://actionable-world.github.io/RegimeBench-Open/assets/brand/regimebench-social-card-1280x640.png" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body data-page="research" data-base="../">
+  <header id="site-header"></header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="article-header">
+        <div style="margin-bottom:8px;"><a href="../research.html" class="muted" style="font-size:13px;">← Research &amp; Posts</a></div>
+        <div class="post-meta-row">
+          <span class="post-cat">Vision &amp; Playbooks</span>
+          <span>December 8, 2026</span>
+          <span>· 4 min read</span>
+        </div>
+        <h1 class="article-title">Market Climate for AI Traders: From Hyperliquid &amp; Tokenized Stocks to Strategy Fit</h1>
+        <p class="article-subtitle">Why 24/7 crypto and stock perpetuals need a continuously growing regime climate layer — and how regime classification upgrades real trading strategies.</p>
+        <div class="byline-bar">
+          <span><strong>Authors:</strong> Thomas &amp; Sean (Actionable-World)</span>
+          <span>·</span>
+          <span>Coverage: Crypto Perps · HIP-3 Stock Perps · QQQ &amp; Commodities Next</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container section">
+    <div class="article-layout">
+      <aside class="toc-sidebar">
+        <div class="toc-title">On This Page</div>
+        <a class="toc-link" href="#multi-asset-shift">1. 24/7 Multi-Asset Rails</a>
+        <a class="toc-link" href="#living-climate-taxonomy">2. A Living Climate Layer</a>
+        <a class="toc-link" href="#real-scenarios">3. Real Strategy Scenarios</a>
+        <a class="toc-link" href="#expansion-roadmap">4. Taxonomy Expansion</a>
+      </aside>
+
+      <article class="article-prose">
+        <h2 id="multi-asset-shift">1. Starting From Hyperliquid &amp; Top-CEX 24/7 Tokenized Markets</h2>
+        <p>
+          Hyperliquid and leading centralized venues now list <strong>24/7 Crypto perpetuals</strong> alongside <strong>24/7 Tokenized US Stocks / Stock Perps</strong> (such as HIP-3 <code>NVDA</code>, <code>TSLA</code>, <code>AAPL</code>, <code>META</code>, <code>AMZN</code>, and <code>XYZ100</code>), with <strong>index perpetuals (<code>QQQ</code>)</strong> and <strong>tokenized commodities (<code>GOLD</code>, <code>OIL</code>)</strong> expanding across the same unified collateral rails.
+        </p>
+        <p>
+          For AI trading agents sharing one margin book across asset classes, the market physics differ sharply. Tokenized equities remain anchored to 8:30 ET macro prints, US RTH equity hours, and weekend order-book closures, whereas Crypto perpetuals respond continuously to funding cycles and DVOL shifts. On <code>Replay-v1</code>, conditioning strictly on session structure adds <strong>+4.83 Index points on Tokenized Stocks</strong> vs. <code>+0.14</code> on Crypto 24/7.
+        </p>
+
+        <h2 id="living-climate-taxonomy">2. A Continuously Growing Market-Climate Layer</h2>
+        <p>
+          Most strategies lose money not because their execution logic is flawed, but because they run in the wrong weather: momentum models bleed in sideways chop, while passive grids get run over before scheduled macro shocks. <strong>RegimeBench-Open</strong> builds a continuously updated, standardized <strong>market-climate taxonomy and benchmark</strong> so AI trading systems can classify upcoming conditions and route each strategy sleeve into the climate where it has genuine edge.
+        </p>
+
+        <div class="figure-card">
+          <svg viewBox="0 0 760 128" width="100%">
+            <rect x="10" y="14" width="220" height="96" rx="8" fill="rgba(2,132,199,0.08)" stroke="#0284C7" />
+            <text x="120" y="42" fill="var(--text)" font-size="13" font-weight="700" text-anchor="middle">Unified Market Feeds</text>
+            <text x="120" y="63" fill="var(--muted)" font-size="11" text-anchor="middle">Crypto · HIP-3 Stock Perps</text>
+            <text x="120" y="81" fill="var(--muted)" font-size="11" text-anchor="middle">QQQ Indices · Commodities</text>
+            <text x="120" y="99" fill="var(--muted)" font-size="11" text-anchor="middle">Microstructure + Macro Cal</text>
+
+            <line x1="230" y1="62" x2="270" y2="62" stroke="var(--subtle)" stroke-width="2" />
+            <rect x="270" y="14" width="220" height="96" rx="8" fill="rgba(79,70,229,0.08)" stroke="#4F46E5" />
+            <text x="380" y="42" fill="var(--text)" font-size="13" font-weight="700" text-anchor="middle">Regime Classifier</text>
+            <text x="380" y="63" fill="var(--muted)" font-size="11" text-anchor="middle">Calibrated 5-State Probs</text>
+            <text x="380" y="81" fill="var(--muted)" font-size="11" text-anchor="middle">4h Tactical + 24h Carry</text>
+            <text x="380" y="99" fill="var(--muted)" font-size="11" text-anchor="middle">Verified ECE &amp; Shock Sensitivity</text>
+
+            <line x1="490" y1="62" x2="530" y2="62" stroke="var(--subtle)" stroke-width="2" />
+            <rect x="530" y="14" width="220" height="96" rx="8" fill="rgba(5,150,105,0.08)" stroke="#059669" />
+            <text x="640" y="42" fill="var(--text)" font-size="13" font-weight="700" text-anchor="middle">Strategy &amp; Exec Router</text>
+            <text x="640" y="63" fill="var(--muted)" font-size="11" text-anchor="middle">TWAP / Passive Grid (Range)</text>
+            <text x="640" y="81" fill="var(--muted)" font-size="11" text-anchor="middle">Trend Sleeve / Pairs RelVal</text>
+            <text x="640" y="99" fill="var(--muted)" font-size="11" text-anchor="middle">Pre-Shock De-Risking</text>
+          </svg>
+          <div class="figure-caption">
+            <strong>Figure 1:</strong> Decoupling market-climate inference from trade execution lets agent builders benchmark classifiers independently before wiring them into live capital allocators and execution algos.
+          </div>
+        </div>
+
+        <h2 id="real-scenarios">3. Real Strategy Scenarios: Matching Execution &amp; Alpha to Climate</h2>
+
+        <h3>Scenario A — Sideways &amp; Compressed Markets: Passive TWAP and Fee Preservation</h3>
+        <p>
+          <strong>Climate:</strong> Overnight or weekend sessions on <code>BTC</code> and HIP-3 <code>xyz:NVDA</code> frequently enter two-way oscillation (<code>RANGE_ACTIVE</code>) or fall below <code>2×</code> round-trip fee friction (<code>QUIET_ILLIQUID</code>).
+        </p>
+        <p>
+          <strong>Without classification:</strong> Breakout agents chase shallow intraday swings and pay repeated <code>4–6 bps</code> taker fees plus slippage, while large inventory rebalances cross the spread unnecessarily.
+        </p>
+        <p>
+          <strong>With regime probabilities:</strong> When <code>P(RANGE_ACTIVE)</code> dominates, an agent switches rebalance orders to <strong>passive TWAP / limit-pegged slicing</strong> inside the range and enables bounded grid market-making. When <code>P(QUIET_ILLIQUID)</code> rises, it <strong>throttles turnover to zero</strong> so spread friction never erodes edge.
+        </p>
+
+        <h3>Scenario B — Macro 8:30 Print vs. Single-Name Earnings: De-Risking vs. Pairs Switching</h3>
+        <p>
+          <strong>Climate:</strong> A multi-asset agent holding Crypto + <code>NVDA</code> / <code>QQQ</code> stock perps faces two high-volatility situations that look similar on naive realized-volatility filters:
+        </p>
+        <ul>
+          <li><strong>Scheduled CPI / FOMC shock (<code>STRESS_LIQUIDITY</code>):</strong> Rising <code>P(STRESS_LIQUIDITY)</code> ahead of an 8:30 ET release scales leverage down via <code>clip(1 - P(STRESS) - 0.5*P(QUIET), 0, 1)</code>, cancels resting grids, and avoids thin-book liquidation cascades. On <code>Replay-v1</code>, this zero-parameter governor achieved <strong><code>+71.3%</code> drawdown reduction</strong> (<code>Claude Sonnet 5.5</code>, peaking at <code>+92.8%</code> on <code>tokenized-stocks:4h</code>) and <strong><code>+70.1%</code></strong> (<code>EWMA-Markov</code>) net of fees.</li>
+          <li><strong>Idiosyncratic earnings catalyst (<code>DISPERSION_IDIO</code>):</strong> When high cross-sectional dispersion coincides with low cross-asset synchronization (<code>disp &gt;= Q75</code>, <code>sync &lt;= Q35</code> — e.g., <code>NVDA</code> repricing cleanly while <code>BTC</code> and <code>AAPL</code> stay range-bound), a climate-aware agent avoids shutting down altogether and shifts risk into <strong>beta-neutral pairs / relative-value spreads</strong> (long catalyst leader vs. short <code>QQQ</code> or index perp).</li>
+        </ul>
+
+        <div class="table-wrap" style="margin:16px 0;">
+          <table>
+            <thead>
+              <tr><th>Regime State</th><th>Market Climate</th><th>Strategy Fit</th><th>Execution Fit</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>RANGE_ACTIVE</code></td><td>Active two-way sideways chop</td><td>Mean-reversion · Grid MM</td><td>Passive TWAP · Post-only limits</td></tr>
+              <tr><td><code>QUIET_ILLIQUID</code></td><td>Compressed below 2× fees</td><td>Stand down / flat inventory</td><td>Throttle order rate</td></tr>
+              <tr><td><code>TREND_ORDERLY</code></td><td>Persistent directional flow</td><td>Momentum / breakout sleeve</td><td>Participation (POV) · Trailing stops</td></tr>
+              <tr><td><code>DISPERSION_IDIO</code></td><td>Single-name decoupling</td><td>Market-neutral pairs / RelVal</td><td>Spread-leg execution vs. index</td></tr>
+              <tr><td><code>STRESS_LIQUIDITY</code></td><td>Macro jump / liquidity vacuum</td><td>De-lever &amp; delta hedges</td><td>Cancel grids · Priority risk exits</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="expansion-roadmap">4. Expanding the Taxonomy (v0.1 → v0.4)</h2>
+        <ul>
+          <li><strong>v0.1 (Live):</strong> <code>crypto-24x7</code> + Hyperliquid HIP-3 <code>tokenized-stocks</code> over <code>4h</code> &amp; <code>24h</code>, audited every 4 hours by <code>RegimeBench-Live</code>.</li>
+          <li><strong>v0.2:</strong> Equity index perpetuals (<code>QQQ</code> / Nasdaq-100), weekend gap &amp; cross-asset contagion tracks, plus expanded multi-lab sweeps.</li>
+          <li><strong>v0.3:</strong> Tokenized commodities (<code>GOLD</code>, <code>OIL</code>), FX perpetuals, and 90-day live season settlement audits.</li>
+          <li><strong>v0.4:</strong> Head-to-head multi-agent harness arena tracking transition lead-time and execution slippage overlays.</li>
+        </ul>
+
+        <div class="post-nav">
+          <a class="card" href="introducing-regimebench-open.html" style="text-decoration:none;color:inherit;">
+            <div class="kpi-label">Post 1</div>
+            <div style="font-weight:600;margin-top:4px;">← Introducing RegimeBench-Open: Design &amp; Players</div>
+          </a>
+          <a class="card" href="../index.html" style="text-decoration:none;color:inherit;">
+            <div class="kpi-label">Live Portal</div>
+            <div style="font-weight:600;margin-top:4px;">Explore Interactive Leaderboard →</div>
+          </a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="../nav.js"></script>
+</body>
+</html>

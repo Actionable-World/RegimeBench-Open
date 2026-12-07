@@ -12,8 +12,8 @@ RegimeBench-Open separates communications into four recurring series so announce
 
 | Series | Trigger Condition | Primary Audience | Published Artifact Path |
 |---|---|---|---|
-| **Wave 1: Core Design & Launch** | Initial v0.1 release & major benchmark upgrades (`v0.2` tracks, new probes) | Quant Researchers, AI Eval Labs | `site/posts/introducing-regimebench-open.html`, `methodology-tracks-and-physics-labels.html`, `use-scenarios-quant-and-agent-harnesses.html` |
-| **Series A: Model Releases & Sweeps** | New foundation model or distilled open-weights submission completes full `1,060`-item `Replay-v1` + `regimebench verify` | Foundation Model Teams, Distillation Teams | `site/posts/frontier-sweep-v01-claude-and-codex.html` (and subsequent `v0.x` sweeps) |
+| **Wave 1: Core Introduction & Vision** | Initial v0.1 release & foundational taxonomy / climate guides | Quant Researchers, AI Traders, Eval Labs | `site/posts/introducing-regimebench-open.html`, `site/posts/market-climate-for-ai-traders.html` |
+| **Series A: Model Releases & Sweeps** | New foundation model or distilled open-weights submission completes full `1,060`-item `Replay-v1` + `regimebench verify` | Foundation Model Teams, Distillation Teams | `site/posts/model-sweep-<release>.html` (use Template B below) |
 | **Series B: Agentic Harness Breakthroughs** | Any `Open Agent Harness` or `Proprietary Harness` beats **`Walk-Forward GBDT` (`> 55.33` Index)** *while* keeping **`RegimeBench-CF >= 85%`** and `Gate A = 100%` | Agent Architects, Autonomous Systems Researchers | `site/posts/harness-breakthrough-<name>.html` (use Template A below) |
 | **Series C: Prospective Live Season Audits** | Every 90 days (Q1/Q2/Q3/Q4 `RegimeBench-Live` settlement) | All Stakeholders (Drift & Contamination Verification) | `site/posts/live-season-<quarter>.html` (use Template C below) |
 

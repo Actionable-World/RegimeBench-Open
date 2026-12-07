@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_utc": "2026-12-07T18:03:45.605184+00:00",
+  "generated_utc": "2026-12-07T18:18:56.923426+00:00",
   "authors": [
     "Thomas",
     "Sean"
@@ -117,7 +117,7 @@
         "notes": "",
         "created_utc": "2026-12-07T14:52:25.079435Z"
       },
-      "evaluated_utc": "2026-12-07T18:03:44.759150Z",
+      "evaluated_utc": "2026-12-07T18:18:56.421624Z",
       "composite_regime_index": 55.33252487816056,
       "worst_track_index": 53.07257170849239,
       "track_indices": {
@@ -2179,7 +2179,7 @@
         "notes": "",
         "created_utc": "2026-12-07T14:52:04.326202Z"
       },
-      "evaluated_utc": "2026-12-07T18:03:44.021437Z",
+      "evaluated_utc": "2026-12-07T18:18:56.023373Z",
       "composite_regime_index": 53.90214730196985,
       "worst_track_index": 50.8170567181917,
       "track_indices": {
@@ -4197,7 +4197,7 @@
         "notes": "",
         "created_utc": "2026-12-07T14:52:25.852435Z"
       },
-      "evaluated_utc": "2026-12-07T18:03:44.511230Z",
+      "evaluated_utc": "2026-12-07T18:18:56.284431Z",
       "composite_regime_index": 52.53211264305568,
       "worst_track_index": 49.04430975998031,
       "track_indices": {
@@ -6197,7 +6197,7 @@
         "notes": "",
         "created_utc": "2026-12-07T16:07:23.149185Z"
       },
-      "evaluated_utc": "2026-12-07T18:03:45.261581Z",
+      "evaluated_utc": "2026-12-07T18:18:56.685780Z",
       "composite_regime_index": 51.19293240279187,
       "worst_track_index": 46.833034186365886,
       "track_indices": {
@@ -8202,7 +8202,7 @@
         "notes": "",
         "created_utc": "2026-12-07T14:47:07.723081Z"
       },
-      "evaluated_utc": "2026-12-07T18:03:44.263789Z",
+      "evaluated_utc": "2026-12-07T18:18:56.150767Z",
       "composite_regime_index": 50.0,
       "worst_track_index": 50.0,
       "track_indices": {
@@ -10281,7 +10281,7 @@
         "notes": "",
         "created_utc": "2026-12-07T16:25:29.311209Z"
       },
-      "evaluated_utc": "2026-12-07T18:03:45.006336Z",
+      "evaluated_utc": "2026-12-07T18:18:56.551586Z",
       "composite_regime_index": 47.839887375699405,
       "worst_track_index": 43.44048645650969,
       "track_indices": {
@@ -12287,7 +12287,7 @@
         "notes": "",
         "created_utc": "2026-12-07T14:47:06.982489Z"
       },
-      "evaluated_utc": "2026-12-07T18:03:43.777028Z",
+      "evaluated_utc": "2026-12-07T18:18:55.896781Z",
       "composite_regime_index": 47.51533090439947,
       "worst_track_index": 42.97527301777746,
       "track_indices": {
@@ -14372,7 +14372,7 @@
         "notes": "",
         "created_utc": "2026-12-07T17:57:14.846981Z"
       },
-      "evaluated_utc": "2026-12-07T18:03:45.601432Z",
+      "evaluated_utc": "2026-12-07T18:18:56.920308Z",
       "composite_regime_index": 41.85332979131613,
       "worst_track_index": 37.73713136590096,
       "track_indices": {
@@ -16350,7 +16350,7 @@
   ],
   "live": {
     "status": "active",
-    "updated_utc": "2026-12-07T18:03:42.018470+00:00",
+    "updated_utc": "2026-12-07T18:18:54.737619+00:00",
     "n_live_packets": 8,
     "n_settled": 2,
     "latest_packets": [

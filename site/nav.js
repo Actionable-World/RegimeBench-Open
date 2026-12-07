@@ -2,10 +2,6 @@
   const base = document.body.dataset.base || "";
   const page = document.body.dataset.page || "leaderboard";
 
-  const savedTheme = localStorage.getItem("rb_theme_v2");
-  const initialTheme = savedTheme === "dark" ? "dark" : "light";
-  document.documentElement.setAttribute("data-theme", initialTheme);
-
   const navItems = [
     { id: "leaderboard", label: "Leaderboard", href: `${base}index.html` },
     { id: "methodology", label: "Methodology", href: `${base}methodology.html` },
@@ -25,10 +21,10 @@
     header.innerHTML = `
       <div class="topbar">
         <div class="container topbar-inner">
-          <a href="${base}index.html" class="brand">
-            <span class="brand-mark">RB</span>
-            <span>RegimeBench-Open</span>
-            <span class="brand-sub">v0.1</span>
+          <a href="${base}index.html" class="brand" aria-label="RegimeBench-Open Home">
+            <img class="brand-logo" src="${base}assets/brand/regimebench-icon-transparent-light.svg" alt="RegimeBench logo" width="36" height="36" />
+            <span class="brand-wordmark"><span class="brand-word-regime">Regime</span><span class="brand-word-bench">Bench</span></span>
+            <span class="brand-sub">Open · v0.1</span>
           </a>
           <nav class="nav-links" aria-label="Primary Navigation">
             ${linksHtml}
@@ -37,9 +33,6 @@
             <button type="button" class="cmdk-trigger" id="cmdk-open-btn" aria-label="Search leaderboard and posts">
               <span>Search…</span>
               <span class="cmdk-kbd">⌘K</span>
-            </button>
-            <button type="button" class="theme-toggle" id="theme-toggle-btn" title="Switch Light / Dark theme">
-              <span id="theme-icon">${initialTheme === "dark" ? "☀ Light" : "☾ Dark"}</span>
             </button>
             <a class="gh-pill" href="https://github.com/Actionable-World/RegimeBench-Open" target="_blank" rel="noopener">GitHub ↗</a>
           </div>
@@ -54,7 +47,7 @@
       <div class="footer">
         <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div>
-            <strong>RegimeBench-Open</strong> · Created by <strong>Thomas &amp; Sean</strong> (Actionable-World) ·
+            <span class="brand-wordmark" style="font-size:14.5px;"><span class="brand-word-regime">Regime</span><span class="brand-word-bench">Bench</span></span><span style="font-weight:600;">-Open</span> · Created by <strong>Thomas &amp; Sean</strong> (Actionable-World) ·
             Apache-2.0 (Code) · CC-BY-4.0 (Datasets)
           </div>
           <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;">
@@ -66,18 +59,6 @@
         </div>
       </div>
     `;
-  }
-
-  const themeBtn = document.getElementById("theme-toggle-btn");
-  const themeIcon = document.getElementById("theme-icon");
-  if (themeBtn && themeIcon) {
-    themeBtn.addEventListener("click", () => {
-      const next =
-        document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("rb_theme_v2", next);
-      themeIcon.textContent = next === "dark" ? "☀ Light" : "☾ Dark";
-    });
   }
 
   const backdrop = document.createElement("div");

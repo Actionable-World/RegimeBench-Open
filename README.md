@@ -1,3 +1,5 @@
+<p><img src="site/assets/brand/regimebench-lockup-horizontal-light-2x.png" alt="RegimeBench" width="280" /></p>
+
 # RegimeBench-Open
 
 **An open-source, contamination-resistant benchmark for probabilistic market regime forecasting across 24/7 crypto and tokenized US stocks.**

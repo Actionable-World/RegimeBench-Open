@@ -1,12 +1,12 @@
 (function initLeaderboard() {
   const METHOD_COLORS = {
     non_llm_algorithm: "#059669",
-    non_llm_baseline: "#64748b",
-    open_harness: "#4f46e5",
-    closed_harness: "#db2777",
-    fair_prompt_model: "#0284c7",
-    zero_shot_model: "#d97706",
-    fine_tuned_model: "#7c3aed",
+    non_llm_baseline: "#64748B",
+    open_harness: "#4F46E5",
+    closed_harness: "#E11D48",
+    fair_prompt_model: "#0284C7",
+    zero_shot_model: "#D97706",
+    fine_tuned_model: "#7C3AED",
   };
 
   const params = new URLSearchParams(window.location.search);

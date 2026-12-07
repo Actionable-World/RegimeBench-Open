@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" fill="none">
+  <title>RegimeBench Logomark (light)</title>
+  <!-- Back dimensional lattice & bottom state-space floor -->
+  <line x1="64.0" y1="64.0" x2="64.0" y2="14.0" stroke="#CBD5E1" stroke-width="1.51" stroke-linecap="round" opacity="0.595"/>
+  <line x1="64.0" y1="64.0" x2="20.7" y2="89.0" stroke="#CBD5E1" stroke-width="1.93" stroke-linecap="round" opacity="0.92"/>
+  <line x1="64.0" y1="64.0" x2="107.3" y2="89.0" stroke="#CBD5E1" stroke-width="1.93" stroke-linecap="round" opacity="0.92"/>
+  <line x1="74.83" y1="70.25" x2="31.52" y2="95.25" stroke="#CBD5E1" stroke-width="1.51" stroke-linecap="round" opacity="0.85"/>
+  <line x1="53.17" y1="70.25" x2="96.48" y2="95.25" stroke="#CBD5E1" stroke-width="1.51" stroke-linecap="round" opacity="0.85"/>
+  <line x1="85.65" y1="76.5" x2="42.35" y2="101.5" stroke="#CBD5E1" stroke-width="1.51" stroke-linecap="round" opacity="0.85"/>
+  <line x1="42.35" y1="76.5" x2="85.65" y2="101.5" stroke="#CBD5E1" stroke-width="1.51" stroke-linecap="round" opacity="0.85"/>
+  <line x1="96.48" y1="82.75" x2="53.17" y2="107.75" stroke="#CBD5E1" stroke-width="1.51" stroke-linecap="round" opacity="0.85"/>
+  <line x1="31.52" y1="82.75" x2="74.83" y2="107.75" stroke="#CBD5E1" stroke-width="1.51" stroke-linecap="round" opacity="0.85"/>
+  <line x1="107.3" y1="89.0" x2="64.0" y2="114.0" stroke="#CBD5E1" stroke-width="1.93" stroke-linecap="round" opacity="0.92"/>
+  <line x1="20.7" y1="89.0" x2="64.0" y2="114.0" stroke="#CBD5E1" stroke-width="1.93" stroke-linecap="round" opacity="0.92"/>
+  <!-- Mid-plane dimensional layer -->
+  <line x1="64.0" y1="39.0" x2="107.3" y2="64.0" stroke="#94A3B8" stroke-width="1.51" stroke-linecap="round" opacity="0.92"/>
+  <line x1="64.0" y1="39.0" x2="20.7" y2="64.0" stroke="#94A3B8" stroke-width="1.51" stroke-linecap="round" opacity="0.92"/>
+  <line x1="20.7" y1="64.0" x2="64.0" y2="89.0" stroke="#94A3B8" stroke-width="1.51" stroke-linecap="round" opacity="0.92"/>
+  <line x1="107.3" y1="64.0" x2="64.0" y2="89.0" stroke="#94A3B8" stroke-width="1.51" stroke-linecap="round" opacity="0.92"/>
+  <!-- Outer vertical frame pillars -->
+  <line x1="20.7" y1="89.0" x2="20.7" y2="39.0" stroke="#94A3B8" stroke-width="1.93" stroke-linecap="round" opacity="0.92"/>
+  <line x1="107.3" y1="89.0" x2="107.3" y2="39.0" stroke="#94A3B8" stroke-width="1.93" stroke-linecap="round" opacity="0.92"/>
+  <line x1="42.35" y1="101.5" x2="42.35" y2="76.5" stroke="#CBD5E1" stroke-width="1.51" stroke-linecap="round" opacity="0.85"/>
+  <line x1="85.65" y1="101.5" x2="85.65" y2="76.5" stroke="#CBD5E1" stroke-width="1.51" stroke-linecap="round" opacity="0.85"/>
+  <!-- Classified Regime Voxel (active taxonomy state) -->
+  <polygon points="42.35,51.5 64.0,64.0 64.0,89.0 42.35,76.5" fill="#0284C7"/>
+  <polygon points="64.0,64.0 85.65,51.5 85.65,76.5 64.0,89.0" fill="#4F46E5"/>
+  <polygon points="64.0,39.0 85.65,51.5 64.0,64.0 42.35,51.5" fill="#38BDF8"/>
+  <!-- Top taxonomy lattice plane -->
+  <line x1="64.0" y1="14.0" x2="20.7" y2="39.0" stroke="#0F172A" stroke-width="2.34" stroke-linecap="round"/>
+  <line x1="64.0" y1="14.0" x2="107.3" y2="39.0" stroke="#0F172A" stroke-width="2.34" stroke-linecap="round"/>
+  <line x1="74.83" y1="20.25" x2="31.52" y2="45.25" stroke="#0F172A" stroke-width="1.51" stroke-linecap="round"/>
+  <line x1="53.17" y1="20.25" x2="96.48" y2="45.25" stroke="#0F172A" stroke-width="1.51" stroke-linecap="round"/>
+  <line x1="85.65" y1="26.5" x2="42.35" y2="51.5" stroke="#0F172A" stroke-width="1.51" stroke-linecap="round"/>
+  <line x1="42.35" y1="26.5" x2="85.65" y2="51.5" stroke="#0F172A" stroke-width="1.51" stroke-linecap="round"/>
+  <line x1="96.48" y1="32.75" x2="74.83" y2="45.25" stroke="#0F172A" stroke-width="1.51" stroke-linecap="round"/>
+  <line x1="31.52" y1="32.75" x2="53.17" y2="45.25" stroke="#0F172A" stroke-width="1.51" stroke-linecap="round"/>
+  <line x1="107.3" y1="39.0" x2="64.0" y2="64.0" stroke="#0F172A" stroke-width="2.34" stroke-linecap="round"/>
+  <line x1="20.7" y1="39.0" x2="64.0" y2="64.0" stroke="#0F172A" stroke-width="2.34" stroke-linecap="round"/>
+  <!-- Central vertical axis spine -->
+  <line x1="64.0" y1="64.0" x2="64.0" y2="114.0" stroke="#0F172A" stroke-width="2.34" stroke-linecap="round"/>
+  <!-- Precision lattice vertex nodes -->
+  <circle cx="20.7" cy="89.0" r="2.86" fill="#64748B"/>
+  <circle cx="107.3" cy="89.0" r="2.86" fill="#64748B"/>
+  <circle cx="64.0" cy="114.0" r="2.86" fill="#64748B"/>
+  <circle cx="64.0" cy="14.0" r="3.28" fill="#0F172A"/>
+  <circle cx="107.3" cy="39.0" r="3.28" fill="#0F172A"/>
+  <circle cx="20.7" cy="39.0" r="3.28" fill="#0F172A"/>
+  <circle cx="64.0" cy="64.0" r="3.28" fill="#0F172A"/>
+</svg>

@@ -1,0 +1,67 @@
+{
+  "brand": "RegimeBench",
+  "version": "1.0.0",
+  "concept": "Multi-Dimensional Isometric Lattice (4x4x4 State Space + Classified Voxel)",
+  "colors": {
+    "accent": {
+      "signalCyan": { "hex": "#38BDF8", "rgb": [56, 189, 248], "role": "Classified voxel top facet, primary highlight" },
+      "quantAzure": { "hex": "#0EA5E9", "rgb": [14, 165, 233], "role": "Classified voxel left facet, primary interactive action" },
+      "quantAzureLight": { "hex": "#0284C7", "rgb": [2, 132, 199], "role": "Light-mode high-contrast azure facet & links" },
+      "regimeIndigo": { "hex": "#6366F1", "rgb": [99, 102, 241], "role": "Classified voxel right facet, AI model depth accent" },
+      "regimeIndigoLight": { "hex": "#4F46E5", "rgb": [79, 70, 229], "role": "Light-mode high-contrast indigo facet" }
+    },
+    "dark": {
+      "canvas": "#090D16",
+      "surface": "#111827",
+      "elevated": "#1A2333",
+      "borderSubtle": "#1E293B",
+      "borderDefault": "#273549",
+      "wireBack": "#334155",
+      "wireMid": "#475569",
+      "wireFront": "#E2E8F0",
+      "textPrimary": "#F8FAFC",
+      "textSecondary": "#94A3B8",
+      "textMuted": "#64748B"
+    },
+    "light": {
+      "canvas": "#F8FAFC",
+      "surface": "#FFFFFF",
+      "elevated": "#F1F5F9",
+      "borderSubtle": "#E2E8F0",
+      "borderDefault": "#CBD5E1",
+      "wireBack": "#CBD5E1",
+      "wireMid": "#94A3B8",
+      "wireFront": "#0F172A",
+      "textPrimary": "#0F172A",
+      "textSecondary": "#475569",
+      "textMuted": "#64748B"
+    },
+    "regimes": {
+      "trendExpansion": { "dark": "#10B981", "light": "#059669", "code": "R1" },
+      "meanReverting": { "dark": "#38BDF8", "light": "#0284C7", "code": "R2" },
+      "lowVolCompression": { "dark": "#6366F1", "light": "#4F46E5", "code": "R3" },
+      "highVolTransition": { "dark": "#F59E0B", "light": "#D97706", "code": "R4" },
+      "crisisShock": { "dark": "#F43F5E", "light": "#E11D48", "code": "R5" },
+      "unclassified": { "dark": "#64748B", "light": "#64748B", "code": "R0" }
+    }
+  },
+  "typography": {
+    "wordmark": {
+      "family": "Plus Jakarta Sans",
+      "fallbacks": ["Inter", "Avenir Next", "system-ui", "sans-serif"],
+      "primarySegment": { "text": "Regime", "weight": 600, "tracking": "-0.025em" },
+      "secondarySegment": { "text": "Bench", "weight": 500, "tracking": "-0.025em" }
+    },
+    "ui": {
+      "family": "Inter",
+      "weights": [400, 500, 600],
+      "features": ["cv02", "cv03", "cv04", "tnum"]
+    },
+    "mono": {
+      "family": "JetBrains Mono",
+      "fallbacks": ["SF Mono", "Menlo", "monospace"],
+      "weights": [400, 500],
+      "useFor": ["benchmark scores", "confusion matrices", "regime IDs", "latency", "CLI"]
+    }
+  }
+}

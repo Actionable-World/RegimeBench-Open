@@ -26,12 +26,39 @@ def test_site_pages_assets_and_leaderboard_schema() -> None:
         assert 'href="styles.css"' in content
         assert 'src="nav.js"' in content
 
-    for asset in ("styles.css", "nav.js", "app.js"):
+    for asset in ("styles.css", "nav.js", "app.js", "favicon.ico"):
         assert (site_dir / asset).exists()
 
+    expected_brand_files = (
+        site_dir / "assets" / "brand" / "regimebench-icon-transparent-light.svg",
+        site_dir / "assets" / "brand" / "regimebench-favicon.svg",
+        site_dir / "assets" / "brand" / "favicon-32x32.png",
+        site_dir / "assets" / "brand" / "apple-touch-icon-180x180.png",
+        site_dir / "assets" / "brand" / "regimebench-social-card-1280x640.png",
+        REPO_ROOT / "docs" / "brand" / "brand-tokens.json",
+        REPO_ROOT / "docs" / "brand" / "BRAND_GUIDELINES.md",
+    )
+    for bf in expected_brand_files:
+        assert bf.exists(), f"missing brand asset: {bf}"
+
+    styles_css = (site_dir / "styles.css").read_text(encoding="utf-8")
+    assert "--rb-bg-canvas: #F8FAFC" in styles_css
+    assert "--rb-signal-cyan: #0284C7" in styles_css
+    assert "--rb-regime-indigo: #4F46E5" in styles_css
+    assert "--rb-font-display" in styles_css
+    assert '[data-theme="dark"]' not in styles_css
+
     nav_js = (site_dir / "nav.js").read_text(encoding="utf-8")
+    assert "assets/brand/regimebench-icon-transparent-light.svg" in nav_js
+    assert "theme-toggle" not in nav_js
+    assert "rb_theme_v2" not in nav_js
     assert "Thomas" in nav_js
     assert "Sean" in nav_js
+
+    for html_path in (*[site_dir / p for p in expected_html], *(site_dir / "posts").glob("*.html")):
+        html_txt = html_path.read_text(encoding="utf-8")
+        assert "Plus+Jakarta+Sans" in html_txt, f"missing Plus Jakarta Sans in {html_path}"
+        assert "regimebench-favicon.svg" in html_txt, f"missing brand favicon in {html_path}"
 
     posts_json = site_dir / "data" / "posts.json"
     assert posts_json.exists(), f"missing posts manifest: {posts_json}"

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <title>RegimeBench Favicon</title>
+  <rect width="64" height="64" rx="14" fill="#090D16"/>
+  <!-- Back dimensional lattice & bottom state-space floor -->
+  <line x1="32.0" y1="32.0" x2="32.0" y2="9.0" stroke="#334155" stroke-width="1.01" stroke-linecap="round" opacity="0.595"/>
+  <line x1="32.0" y1="32.0" x2="12.08" y2="43.5" stroke="#334155" stroke-width="1.2" stroke-linecap="round" opacity="0.92"/>
+  <line x1="32.0" y1="32.0" x2="51.92" y2="43.5" stroke="#334155" stroke-width="1.2" stroke-linecap="round" opacity="0.92"/>
+  <line x1="41.96" y1="37.75" x2="22.04" y2="49.25" stroke="#334155" stroke-width="1.01" stroke-linecap="round" opacity="0.85"/>
+  <line x1="22.04" y1="37.75" x2="41.96" y2="49.25" stroke="#334155" stroke-width="1.01" stroke-linecap="round" opacity="0.85"/>
+  <line x1="51.92" y1="43.5" x2="32.0" y2="55.0" stroke="#334155" stroke-width="1.2" stroke-linecap="round" opacity="0.92"/>
+  <line x1="12.08" y1="43.5" x2="32.0" y2="55.0" stroke="#334155" stroke-width="1.2" stroke-linecap="round" opacity="0.92"/>
+  <!-- Mid-plane dimensional layer -->
+  <line x1="32.0" y1="20.5" x2="51.92" y2="32.0" stroke="#475569" stroke-width="1.01" stroke-linecap="round" opacity="0.92"/>
+  <line x1="32.0" y1="20.5" x2="12.08" y2="32.0" stroke="#475569" stroke-width="1.01" stroke-linecap="round" opacity="0.92"/>
+  <line x1="12.08" y1="32.0" x2="32.0" y2="43.5" stroke="#475569" stroke-width="1.01" stroke-linecap="round" opacity="0.92"/>
+  <line x1="51.92" y1="32.0" x2="32.0" y2="43.5" stroke="#475569" stroke-width="1.01" stroke-linecap="round" opacity="0.92"/>
+  <!-- Outer vertical frame pillars -->
+  <line x1="12.08" y1="43.5" x2="12.08" y2="20.5" stroke="#475569" stroke-width="1.2" stroke-linecap="round" opacity="0.92"/>
+  <line x1="51.92" y1="43.5" x2="51.92" y2="20.5" stroke="#475569" stroke-width="1.2" stroke-linecap="round" opacity="0.92"/>
+  <!-- Classified Regime Voxel (active taxonomy state) -->
+  <polygon points="22.04,26.25 32.0,32.0 32.0,43.5 22.04,37.75" fill="#0EA5E9"/>
+  <polygon points="32.0,32.0 41.96,26.25 41.96,37.75 32.0,43.5" fill="#6366F1"/>
+  <polygon points="32.0,20.5 41.96,26.25 32.0,32.0 22.04,26.25" fill="#38BDF8"/>
+  <!-- Top taxonomy lattice plane -->
+  <line x1="32.0" y1="9.0" x2="12.08" y2="20.5" stroke="#E2E8F0" stroke-width="1.44" stroke-linecap="round"/>
+  <line x1="32.0" y1="9.0" x2="51.92" y2="20.5" stroke="#E2E8F0" stroke-width="1.44" stroke-linecap="round"/>
+  <line x1="41.96" y1="14.75" x2="22.04" y2="26.25" stroke="#E2E8F0" stroke-width="1.01" stroke-linecap="round"/>
+  <line x1="22.04" y1="14.75" x2="41.96" y2="26.25" stroke="#E2E8F0" stroke-width="1.01" stroke-linecap="round"/>
+  <line x1="51.92" y1="20.5" x2="32.0" y2="32.0" stroke="#E2E8F0" stroke-width="1.44" stroke-linecap="round"/>
+  <line x1="12.08" y1="20.5" x2="32.0" y2="32.0" stroke="#E2E8F0" stroke-width="1.44" stroke-linecap="round"/>
+  <!-- Central vertical axis spine -->
+  <line x1="32.0" y1="32.0" x2="32.0" y2="55.0" stroke="#E2E8F0" stroke-width="1.44" stroke-linecap="round"/>
+  <!-- Precision lattice vertex nodes -->
+  <circle cx="12.08" cy="43.5" r="1.44" fill="#64748B"/>
+  <circle cx="51.92" cy="43.5" r="1.44" fill="#64748B"/>
+  <circle cx="32.0" cy="55.0" r="1.44" fill="#64748B"/>
+  <circle cx="32.0" cy="9.0" r="1.73" fill="#F8FAFC"/>
+  <circle cx="51.92" cy="20.5" r="1.73" fill="#F8FAFC"/>
+  <circle cx="12.08" cy="20.5" r="1.73" fill="#F8FAFC"/>
+  <circle cx="32.0" cy="32.0" r="1.73" fill="#F8FAFC"/>
+</svg>

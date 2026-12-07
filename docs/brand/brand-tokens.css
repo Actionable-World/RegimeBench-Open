@@ -1,0 +1,50 @@
+/* ==========================================================================
+   RegimeBench Design System — Light-Only Color & Typography Tokens
+   Multi-dimensional Market Regime Taxonomy & AI Benchmark
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  /* Core Brand Accents (High-contrast Light Adjustments) */
+  --rb-signal-cyan: #0284C7;
+  --rb-quant-azure: #0EA5E9;
+  --rb-regime-indigo: #4F46E5;
+  --rb-accent-hover: #0369A1;
+  --rb-accent-ring: rgba(2, 132, 199, 0.25);
+
+  /* Surfaces (Light Docs / Academic Reports) */
+  --rb-bg-canvas: #F8FAFC;
+  --rb-bg-surface: #FFFFFF;
+  --rb-bg-elevated: #F1F5F9;
+  --rb-bg-subtle: #E2E8F0;
+
+  /* Lattice Hairlines & Borders */
+  --rb-border-subtle: #E2E8F0;
+  --rb-border-default: #CBD5E1;
+  --rb-border-strong: #94A3B8;
+
+  /* Typography Ink */
+  --rb-text-primary: #0F172A;
+  --rb-text-secondary: #475569;
+  --rb-text-muted: #64748B;
+  --rb-text-inverse: #F8FAFC;
+
+  /* Semantic Market Regime Taxonomy Palette (Print / Light Adjusted) */
+  --rb-regime-trend: #059669;
+  --rb-regime-mean-revert: #0284C7;
+  --rb-regime-low-vol: #4F46E5;
+  --rb-regime-high-vol: #D97706;
+  --rb-regime-crisis: #E11D48;
+  --rb-regime-neutral: #64748B;
+
+  /* Typography Families */
+  --rb-font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --rb-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --rb-font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Recommended numeric formatting for quant leaderboards & tables */
+.rb-metric {
+  font-family: var(--rb-font-mono);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,96 @@
+# RegimeBench-Open
+
+**An open-source, contamination-resistant benchmark for probabilistic market regime forecasting across 24/7 crypto and tokenized US stocks.**
+
+Created by **wenqingyu** and **Sean** ([Actionable-World](https://github.com/Actionable-World)).  
+**Code License:** Apache-2.0 · **Datasets & Ledgers:** CC-BY-4.0
+
+---
+
+## Why RegimeBench-Open?
+
+Existing financial AI benchmarks usually fall into two traps:
+1. **Static QA memorization:** Fixed historical questions already sitting inside LLM pre-training corpora.
+2. **Short-window PnL casinos:** 4-hour price direction is ~95% noise; short PnL arenas mostly measure who got lucky on leverage.
+
+**RegimeBench-Open** combines `LiveBench` / `ForecastBench` anti-contamination rigor with deterministic quantitative market physics:
+- **Dual-Mode Contamination Immunity:**
+  - **`Replay-DeID` (`datasets/replay-v1`):** Historical out-of-sample evaluation (`960` OOS windows + `100` causal stress probes) scrubbed of calendar years, tickers, venues, and raw prices (`audit_no_leakage` enforced), separated from `3,384` training windows by a strict 24h purge gap.
+  - **`Live-Commit` (`datasets/live`):** Scheduled 4h GitHub Actions snapshotting SHA-256 commit-before-close forecasts and deterministically settling completed `4h` & `24h` horizons against keyless public market feeds.
+- **Two Distinct Real-World Asset Tracks (v1):**
+  - **`crypto-24x7`:** `BTC`, `ETH`, `SOL` + perpetual funding + Deribit DVOL (`4.0 bps` friction).
+  - **`tokenized-stocks`:** 24/7 Hyperliquid HIP-3 `xyz:XYZ100`, `xyz:NVDA`, `xyz:TSLA`, `xyz:AAPL`, `xyz:META`, `xyz:AMZN` + US equity session structure + public FOMC/CPI/NFP schedules (`6.0 bps` friction).
+- **Strict Division & Method-Type Separation:** Never hides weak baselines or blurs bare models vs. multi-agent harnesses. Every submission declares an explicit verified type (`Non-LLM Baseline`, `Non-LLM Algorithm`, `Zero-Shot Model`, `Fair-Prompt LLM`, `Fine-Tuned / Distilled Model`, `Open Agent Harness`, `Proprietary Harness`).
+- **Six Evaluation Pillars:** Normalized **0–100 Regime Index** + **Worst-Track Floor**, **Murphy Decomposition & Top-1 ECE**, **RegimeBench-CF Counterfactual Stress Probes**, **Zero-Parameter Economic Utility Overlay**, **4h vs 24h Horizon Coherence**, and **Cost / Latency Pareto Frontier**.
+
+---
+
+## Verified `Replay-v1` Baseline Scoreboard
+
+Anchor: **`50.00` = Expanding Past-Only Session Climatology** (`> 50` indicates genuine probabilistic skill).  
+Dataset SHA-256: `e96380c904846b18e1abc16f617db037d62484f06e2b86fab876840568f2d56e`
+
+| Rank | System | Division | Method Type | Regime Index | Floor | Crypto | Tokenized Stocks | 4h | 24h | BSS | ECE ↓ | CF Pass | Econ DD Red | Coherence |
+|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | **Walk-Forward GBDT (HistGBM)** ★ | Models & ML | `Non-LLM Algorithm` | **55.33** | 53.07 | 55.77 | 54.89 | 56.23 | 54.44 | +0.0533 | 0.0646 | 23.0% | +57.2% | 49.1 |
+| 2 | **EWMA-Markov Filter** ★ | Models & ML | `Non-LLM Baseline` | **53.90** | 50.82 | 54.14 | 53.67 | 56.43 | 51.37 | +0.0390 | 0.1036 | 67.0% | +70.1% | 71.4 |
+| 3 | **Open Starter Harness (2-Stage)** ★ | Agent / Harness | `Open Agent Harness` | **52.53** | 49.04 | 53.35 | 51.72 | 55.52 | 49.54 | +0.0253 | 0.1204 | 84.0% | +68.7% | 52.4 |
+| 4 | **Session Climatology (Anchor)** | Models & ML | `Non-LLM Baseline` | **50.00** | 50.00 | 50.00 | 50.00 | 50.00 | 50.00 | +0.0000 | 0.1218 | 6.0% | +60.8% | 50.0 |
+| 5 | **Global Climatology (Past-Only)** | Models & ML | `Non-LLM Baseline` | **47.52** | 42.98 | 49.86 | 45.17 | 46.35 | 48.68 | -0.0248 | 0.1092 | 0.0% | +63.4% | 48.8 |
+
+> **Key Challenge:** Can Frontier LLMs or open-weights agent harnesses beat `Walk-Forward GBDT` (**55.33** Index, **0.0646** ECE) **while** preserving causal stress robustness (`RegimeBench-CF` >= 85%)?  
+> Run `scripts/run_frontier_baselines.sh` with your API keys to test `Zero-Shot Model`, `Fair-Prompt LLM`, and `Open Agent Harness` configurations directly on `Replay-v1`.
+
+---
+
+## Quickstart
+
+### 1. Install & Check Locally
+```bash
+uv sync --extra dev
+bash scripts/check.sh
+```
+
+### 2. Evaluate an LLM, Local Ollama Model, or Custom Python Agent
+```bash
+# Single-pass Fair-Prompt LLM via OpenRouter
+export OPENROUTER_API_KEY="sk-or-..."
+uv run regimebench eval \
+  --dataset datasets/replay-v1 \
+  --submission-id my_model_fair \
+  --adapter openrouter \
+  --model anthropic/claude-sonnet-4 \
+  --prompt-mode fair \
+  --authors "YourName" \
+  --out submissions/community/my_model_fair
+
+# Independently verify checksums, Gate A citations & recomputed scores
+uv run regimebench verify submissions/community/my_model_fair
+
+# Rebuild static portal JSON & Markdown leaderboard
+uv run regimebench leaderboard build --submissions submissions --dataset datasets/replay-v1
+```
+
+### 3. Preview the 5-Page Interactive Public Research Portal
+```bash
+python3 -m http.server 8080 --directory site
+# Open http://localhost:8080/ (Leaderboard, Methodology, Use Cases, Roadmap, Research Report)
+```
+
+---
+
+## Documentation & Launch Materials
+- Interactive Web Portal (`site/`): [`index.html`](site/index.html) · [`methodology.html`](site/methodology.html) · [`use-cases.html`](site/use-cases.html) · [`roadmap.html`](site/roadmap.html) · [`research.html`](site/research.html)
+- Technical Specs: [`docs/methodology.md`](docs/methodology.md) · [`docs/tracks.md`](docs/tracks.md) · [`docs/submissions.md`](docs/submissions.md)
+- Launch Kit: [`docs/launch/flagship-technical-report.md`](docs/launch/flagship-technical-report.md) · [`docs/launch/x-twitter-thread.md`](docs/launch/x-twitter-thread.md) · [`docs/launch/hn-reddit-announcement.md`](docs/launch/hn-reddit-announcement.md) · [`docs/launch/hf-dataset-card.md`](docs/launch/hf-dataset-card.md)
+
+## Citation
+```bibtex
+@software{wenqingyu_sean_2026_regimebench_open,
+  title   = {RegimeBench-Open: A Contamination-Resistant Benchmark for Probabilistic Market Regime Forecasting Across Crypto and Tokenized Equities},
+  author  = {wenqingyu and Sean},
+  year    = {2026},
+  url     = {https://github.com/Actionable-World/RegimeBench-Open},
+  license = {Apache-2.0}
+}
+```

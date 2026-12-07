@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Use Cases — RegimeBench-Open</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="use-cases">
+  <header id="site-header"></header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Purpose &amp; Real-World Use Cases</h1>
+      <p>Designed for quantitative researchers, foundation model labs, agent scaffold builders, and open-weights distillation teams.</p>
+    </div>
+  </section>
+
+  <main class="container section">
+    <div class="cards-2">
+      <div class="card">
+        <h3>1. Systematic Quant &amp; DeFi Trading Desks</h3>
+        <p class="muted">Benchmark whether an LLM, tabular GBDT, or hybrid regime governor improves capital allocation over session-aware climatology and reduces realized drawdowns during <code>STRESS_LIQUIDITY</code> and sub-cost weekend regimes.</p>
+        <ul>
+          <li>Tests 24/7 crypto + HIP-3 tokenized US stocks side by side</li>
+          <li>Audits stress tail-loss avoidance net of realistic taker fees</li>
+          <li>Zero proprietary data dependencies — 100% reproducible</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>2. Foundation Model Labs</h3>
+        <p class="muted">Measure genuine probabilistic calibration and temporal reasoning without training-corpus memorization using both de-identified replay packets and cryptographic commit-before-close live settlement.</p>
+        <ul>
+          <li>Strict separation between <code>Zero-Shot Model</code> and <code>Fair-Prompt LLM</code></li>
+          <li>Exposes memorized heuristics via <code>RegimeBench-CF</code> stress probes</li>
+          <li>Tracks calibration reliability curves &amp; epistemic uncertainty</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>3. Agent &amp; Harness Engineers</h3>
+        <p class="muted">Quantify exact <strong>Harness Lift (&Delta;BSS)</strong> in the isolated <code>Agent / Harness</code> division — showing whether multi-stage critique, citation grounding (Gate A), and post-calibration beat single-pass prompting.</p>
+        <ul>
+          <li>Plug any Python callable via <code>--adapter python module:fn</code></li>
+          <li>Programmatic Gate A citation verification on every rationale bullet</li>
+          <li>Compare cost per 1,000 windows and p50 latency on the Pareto chart</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>4. Open-Weights Distillation &amp; Edge Teams</h3>
+        <p class="muted">Track how fine-tuned or distilled 7B–32B open models close the accuracy gap against slow frontier APIs while operating within sub-second production latency budgets.</p>
+        <ul>
+          <li>Supports local Ollama / vLLM endpoints out of the box</li>
+          <li>Full HuggingFace Parquet splits (<code>train</code> / <code>test</code> with 24h embargo)</li>
+          <li>Verified local Pareto frontier badge (★)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:24px;">
+      <h2>Quickstart Evaluation in 3 Commands</h2>
+      <pre>uv tool install regimebench   # or: uv sync --extra dev
+regimebench eval --dataset datasets/replay-v1 --submission-id my_agent \
+  --adapter openrouter --model anthropic/claude-sonnet-4 --prompt-mode fair \
+  --out submissions/community/my_agent
+regimebench verify submissions/community/my_agent</pre>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="nav.js"></script>
+</body>
+</html>

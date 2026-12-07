@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research Report — RegimeBench-Open</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="research">
+  <header id="site-header"></header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>RegimeBench-Open: Contamination-Resistant Regime Evaluation Across Crypto &amp; Tokenized Equities</h1>
+      <p><strong>Authors:</strong> wenqingyu, Sean (Actionable-World) · Initial Technical Report (v0.1)</p>
+    </div>
+  </section>
+
+  <main class="container section prose">
+    <h2>Abstract</h2>
+    <p>
+      Existing financial AI benchmarks focus either on static QA memorization or noisy short-window PnL contests. We introduce <strong>RegimeBench-Open</strong>, an open-source dual-mode benchmark measuring calibrated 5-state market regime forecasting over <strong>24/7 Crypto</strong> and <strong>Tokenized US Stocks (Hyperliquid HIP-3)</strong> across both <code>4h</code> and <code>24h</code> horizons.
+    </p>
+
+    <h2>1. Key Structural Findings</h2>
+    <ul>
+      <li><strong>Market-Structure Divergence:</strong> Pooling 24/7 crypto and 24/7 tokenized equities into a single undifferentiated score hides critical behavioral regressions. Tokenized US stocks remain heavily anchored by 08:30 ET macro repricing and weekend underlying closures, whereas crypto majors respond continuously to leverage crowding and implied-vs-realized volatility spreads.</li>
+      <li><strong>Why Tabular Baselines Must Sit on the Same Table:</strong> Before claiming reasoning advantage for frontier LLMs or agent scaffolds, any system must surpass a strictly embargoed Walk-Forward GBDT and a domain-calibrated EWMA-Markov filter — and do so without sacrificing <code>RegimeBench-CF</code> counterfactual monotonicity.</li>
+    </ul>
+
+    <h2>2. Live Verified Replay-v1 Baseline Table</h2>
+    <p class="muted">Populated directly from <code>data/leaderboard.json</code> (independently verified against SHA-256 dataset manifests):</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>System</th><th>Method Type</th><th class="num">Regime Index</th><th class="num">Floor</th>
+            <th class="num">Crypto</th><th class="num">Stocks</th><th class="num">BSS</th>
+            <th class="num">ECE ↓</th><th class="num">CF Pass</th><th class="num">Econ DD Red</th><th class="num">Coherence</th>
+          </tr>
+        </thead>
+        <tbody id="research-tbody">
+          <tr><td colspan="11" class="muted">Loading verified baseline table...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Citation</h2>
+    <pre>@software{wenqingyu_sean_2026_regimebench_open,
+  title   = {RegimeBench-Open: A Contamination-Resistant Benchmark for Probabilistic Market Regime Forecasting Across Crypto and Tokenized Equities},
+  author  = {wenqingyu and Sean},
+  year    = {2026},
+  url     = {https://github.com/Actionable-World/RegimeBench-Open},
+  license = {Apache-2.0}
+}</pre>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="nav.js"></script>
+  <script>
+    fetch("data/leaderboard.json")
+      .then((r) => r.json())
+      .then((d) => {
+        const tbody = document.getElementById("research-tbody");
+        tbody.innerHTML = (d.entries || []).map((e) => {
+          const m = e.metadata;
+          const ddVals = Object.values(e.economic_utility || {}).map((x) => x.drawdown_reduction_pct);
+          const dd = ddVals.length ? ddVals.reduce((a, b) => a + b, 0) / ddVals.length : 0;
+          const coh = ((e.horizon_coherence || {}).overall || {}).coherence_score;
+          const cf = e.cf_pass_rate !== null ? (e.cf_pass_rate * 100).toFixed(1) + "%" : "—";
+          return `<tr>
+            <td><strong>${m.name}</strong></td>
+            <td><span class="badge mt-${m.method_type}">${m.method_label}</span></td>
+            <td class="num"><strong>${e.composite_regime_index.toFixed(2)}</strong></td>
+            <td class="num">${e.worst_track_index.toFixed(2)}</td>
+            <td class="num">${(e.track_indices["crypto-24x7"] || 0).toFixed(2)}</td>
+            <td class="num">${(e.track_indices["tokenized-stocks"] || 0).toFixed(2)}</td>
+            <td class="num">${e.mean_bss >= 0 ? "+" : ""}${e.mean_bss.toFixed(4)}</td>
+            <td class="num">${e.mean_ece.toFixed(4)}</td>
+            <td class="num">${cf}</td>
+            <td class="num">${dd >= 0 ? "+" : ""}${dd.toFixed(1)}%</td>
+            <td class="num">${coh !== undefined ? coh.toFixed(1) : "—"}</td>
+          </tr>`;
+        }).join("");
+      });
+  </script>
+</body>
+</html>

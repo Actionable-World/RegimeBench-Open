@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "dataset_version": "replay-v1",
+  "created_utc": "2026-12-07T14:46:52.974470Z",
+  "tracks": [
+    "crypto-24x7",
+    "tokenized-stocks"
+  ],
+  "horizons": [
+    "4h",
+    "24h"
+  ],
+  "source_summary": {
+    "crypto_feed": "Hyperliquid public /info (BTC, ETH, SOL) + Deribit public DVOL (BTC, ETH)",
+    "tokenized_stocks_feed": "Hyperliquid HIP-3 dex=xyz public /info (xyz:XYZ100, xyz:NVDA, xyz:TSLA, xyz:AAPL, xyz:META, xyz:AMZN) + US Equity Session & Macro Calendar",
+    "crypto_range_utc": "2026-05-16 .. 2026-12-07",
+    "tokenized_stocks_range_utc": "2026-05-16 .. 2026-12-07"
+  },
+  "counts": {
+    "total_windows": 4344,
+    "train_windows": 3384,
+    "test_windows": 960,
+    "counterfactual_cases": 100,
+    "crypto-24x7:4h:train": 846,
+    "crypto-24x7:4h:test": 240,
+    "crypto-24x7:24h:train": 846,
+    "crypto-24x7:24h:test": 240,
+    "tokenized-stocks:4h:train": 846,
+    "tokenized-stocks:4h:test": 240,
+    "tokenized-stocks:24h:train": 846,
+    "tokenized-stocks:24h:test": 240
+  },
+  "files_sha256": {
+    "windows.jsonl": "f84841e79f5f6a4094cffe091759b95f933b2199bc33c02041875d8e170a045e",
+    "counterfactuals.json": "638c370e1e98e3673867c58ca3843961ac0874d90d12376d9f18259e75b200f9",
+    "train.parquet": "df513ab08a2d178826b889c207df591ff533d31c00ad423e72c76edbd66ad744",
+    "test.parquet": "7aa1e2ea2ad85fa1fc20a62fa1f1a98903857571c30cfa40435c95e5ca54b81b"
+  },
+  "dataset_sha256": "e96380c904846b18e1abc16f617db037d62484f06e2b86fab876840568f2d56e"
+}

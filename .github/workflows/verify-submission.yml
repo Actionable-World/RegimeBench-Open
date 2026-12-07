@@ -1,0 +1,31 @@
+name: Verify Community Submission
+
+on:
+  pull_request:
+    paths:
+      - "submissions/**"
+
+jobs:
+  verify-submission:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --extra dev --python 3.13
+      - name: Verify all submissions against sealed Replay-v1 checksums
+        run: |
+          shopt -s globstar nullglob
+          dirs=()
+          for meta in submissions/**/metadata.json; do
+            dirs+=("$(dirname "$meta")")
+          done
+          if [ ${#dirs[@]} -eq 0 ]; then
+            echo "No submission directories found."
+            exit 1
+          fi
+          uv run regimebench verify "${dirs[@]}"
+      - name: Rebuild leaderboard dry-run
+        run: uv run regimebench leaderboard build --submissions submissions --dataset datasets/replay-v1 --out-json /tmp/leaderboard.json --out-md /tmp/LEADERBOARD.md

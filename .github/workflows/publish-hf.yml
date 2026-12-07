@@ -1,0 +1,53 @@
+name: Mirror Dataset to HuggingFace
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo_id:
+        description: "Target HuggingFace Dataset repository ID"
+        required: true
+        default: "Actionable-World/RegimeBench-Open"
+  release:
+    types: [published]
+
+jobs:
+  publish-hf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Install with huggingface-hub extra
+        run: uv sync --extra hf --python 3.13
+      - name: Upload sealed Replay-v1 & Live artifacts to HuggingFace Datasets
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_REPO_ID: ${{ github.event.inputs.repo_id || 'Actionable-World/RegimeBench-Open' }}
+        run: |
+          uv run python - <<'PY'
+          import os
+          from pathlib import Path
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          repo_id = os.environ["HF_REPO_ID"]
+          api.create_repo(repo_id=repo_id, repo_type="dataset", exist_ok=True)
+          api.upload_file(
+              path_or_fileobj="docs/launch/hf-dataset-card.md",
+              path_in_repo="README.md",
+              repo_id=repo_id,
+              repo_type="dataset",
+          )
+          api.upload_folder(
+              folder_path="datasets/replay-v1",
+              path_in_repo="data/replay-v1",
+              repo_id=repo_id,
+              repo_type="dataset",
+          )
+          if Path("datasets/live/live_summary.json").exists():
+              api.upload_folder(
+                  folder_path="datasets/live",
+                  path_in_repo="data/live",
+                  repo_id=repo_id,
+                  repo_type="dataset",
+              )
+          PY

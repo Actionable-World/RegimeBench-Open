@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RegimeBench-Open — Live Market Regime Leaderboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="leaderboard">
+  <header id="site-header"></header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Probabilistic Market Regime Forecasting Leaderboard</h1>
+      <p>
+        Contamination-resistant evaluation across <strong>24/7 Crypto</strong> and
+        <strong>Tokenized US Stocks (HIP-3)</strong> over dual horizons (<code>4h</code> &amp; <code>24h</code>).
+        Every score is independently verified from raw prediction ledgers using proper scoring rules,
+        counterfactual stress probes, and zero-parameter risk utility overlays.
+      </p>
+      <div class="pill-row" id="hero-pills">
+        <span class="stat-chip">Anchor: 50.0 = Session Climatology</span>
+        <span class="stat-chip">Taxonomy: regime-tax-v2 (5 States)</span>
+        <span class="stat-chip">Tracks: crypto-24x7 · tokenized-stocks</span>
+        <span class="stat-chip" id="pill-dataset">Loading dataset...</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="container section">
+    <div class="controls-grid">
+      <div class="control-row">
+        <span class="control-label">Eval Mode</span>
+        <div class="btn-group" id="mode-tabs">
+          <button class="filter-btn active" data-mode="replay">Replay-v1 (De-ID OOS)</button>
+          <button class="filter-btn" data-mode="live">Live (Commit-Before-Close)</button>
+        </div>
+      </div>
+      <div class="control-row">
+        <span class="control-label">Division</span>
+        <div class="btn-group" id="category-tabs">
+          <button class="filter-btn active" data-cat="all">All Divisions</button>
+          <button class="filter-btn" data-cat="models_ml">Models &amp; ML</button>
+          <button class="filter-btn" data-cat="agent_harness">Agent / Harness</button>
+        </div>
+      </div>
+      <div class="control-row">
+        <span class="control-label">Method Type</span>
+        <div class="btn-group" id="method-tabs">
+          <button class="filter-btn active" data-mt="all">All Types</button>
+          <button class="filter-btn" data-mt="non_llm_algorithm">Non-LLM Algorithm</button>
+          <button class="filter-btn" data-mt="non_llm_baseline">Non-LLM Baseline</button>
+          <button class="filter-btn" data-mt="zero_shot_model">Zero-Shot Model</button>
+          <button class="filter-btn" data-mt="fair_prompt_model">Fair-Prompt LLM</button>
+          <button class="filter-btn" data-mt="fine_tuned_model">Fine-Tuned / Distilled</button>
+          <button class="filter-btn" data-mt="open_harness">Open Agent Harness</button>
+          <button class="filter-btn" data-mt="closed_harness">Proprietary Harness</button>
+        </div>
+      </div>
+      <div class="control-row">
+        <span class="control-label">Track View</span>
+        <div class="btn-group" id="track-tabs">
+          <button class="filter-btn active" data-track="composite">Composite (Equal-Weight)</button>
+          <button class="filter-btn" data-track="crypto-24x7">Crypto 24/7</button>
+          <button class="filter-btn" data-track="tokenized-stocks">Tokenized Stocks 24/7</button>
+        </div>
+        <span class="control-label" style="margin-left:16px;">Horizon</span>
+        <div class="btn-group" id="horizon-tabs">
+          <button class="filter-btn active" data-hz="combined">Combined (4h + 24h)</button>
+          <button class="filter-btn" data-hz="4h">4h Tactical</button>
+          <button class="filter-btn" data-hz="24h">24h Multi-Session</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="replay-panel">
+      <div class="table-wrap">
+        <table id="leaderboard-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>System</th>
+              <th>Method Type</th>
+              <th>Division</th>
+              <th class="num" data-sort="index">Regime Index ↓</th>
+              <th class="num" data-sort="floor">Floor</th>
+              <th class="num" data-sort="crypto">Crypto</th>
+              <th class="num" data-sort="stocks">Stocks</th>
+              <th class="num" data-sort="bss">BSS</th>
+              <th class="num" data-sort="ece">ECE ↓</th>
+              <th class="num" data-sort="cf">CF Pass</th>
+              <th class="num" data-sort="econ">Econ DD Red</th>
+              <th class="num" data-sort="coh">Coherence</th>
+              <th class="num" data-sort="cost">$/1k</th>
+              <th class="num" data-sort="lat">p50 ms</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body">
+            <tr><td colspan="15" class="muted">Loading leaderboard.json...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cards-2">
+        <div class="card">
+          <h3 id="radar-title">5-Axis Diagnostic Profile</h3>
+          <p class="muted" style="font-size:13px;margin-top:0;">Click any leaderboard row to inspect Skill, Calibration, Stress &amp; Transition, Causal Robustness, and Epistemic Honesty.</p>
+          <div id="radar-container"></div>
+        </div>
+        <div class="card">
+          <h3>Skill vs. Cost &amp; Latency Pareto Frontier</h3>
+          <p class="muted" style="font-size:13px;margin-top:0;">Non-dominated systems within each division carry a ★ badge.</p>
+          <div id="pareto-container"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;" id="detail-drawer">
+        <h3 style="margin-top:0;">Audit &amp; Slice Breakdown</h3>
+        <div id="detail-content" class="muted">Select a row above to view 95% block-bootstrap confidence intervals, Murphy decomposition, horizon coherence, and economic utility metrics.</div>
+      </div>
+    </div>
+
+    <div id="live-panel" class="card hidden">
+      <h2 style="margin-top:0;">RegimeBench-Live: Cryptographic Commit-Before-Close Ledger</h2>
+      <p class="muted">
+        Every 4 hours (<code>00:00, 04:00, 08:00, 12:00, 16:00, 20:00 UTC</code>), GitHub Actions snapshots live public Hyperliquid &amp; Deribit market state, publishes SHA-256 packet commitments, and deterministically settles prior windows once horizons close.
+      </p>
+      <div id="live-content">Loading live status...</div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="nav.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

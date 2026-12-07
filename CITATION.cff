@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use RegimeBench-Open datasets, scoring engine, or leaderboard results in research or engineering, please cite this work."
+title: "RegimeBench-Open: A Contamination-Resistant Benchmark for Probabilistic Market Regime Forecasting Across Crypto and Tokenized Equities"
+type: software
+authors:
+  - name: "wenqingyu"
+  - name: "Sean"
+repository-code: "https://github.com/Actionable-World/RegimeBench-Open"
+url: "https://github.com/Actionable-World/RegimeBench-Open"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-12-07"
+keywords:
+  - market-regime-forecasting
+  - probabilistic-calibration
+  - crypto-markets
+  - tokenized-stocks
+  - benchmark
+  - counterfactual-evaluation
+  - live-benchmark

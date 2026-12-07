@@ -1,0 +1,45 @@
+# RegimeBench-Open Leaderboard
+
+- **Dataset:** `replay-v1` (`sha256:e96380c904846b18...`)  
+- **Tracks:** `crypto-24x7` (2026-05-16 .. 2026-12-07), `tokenized-stocks` (2026-05-16 .. 2026-12-07)  
+- **Horizons:** `4h` & `24h` (equal-weight composite; anchor `50.0 = Session Climatology`)  
+- **Authors:** `wenqingyu`, `Sean`  
+
+## Method-Type Classification Legend
+
+| Label | Category | Description |
+|---|---|---|
+| `Non-LLM Baseline` | Models & ML | Empirical climatology, session-bucket priors, EWMA-Markov filters |
+| `Non-LLM Algorithm` | Models & ML | Strictly walk-forward tabular ML (GBDT / HistGBM / LightGBM / CatBoost) |
+| `Zero-Shot Model` | Models & ML | Raw LLM evaluated with minimal schema-only prompt |
+| `Fair-Prompt LLM` | Models & ML | Single-pass LLM using the standardized open domain rubric |
+| `Fine-Tuned / Distilled Model` | Models & ML | Domain fine-tuned or distilled local model weights |
+| `Open Agent Harness` | Agent / Harness | Multi-step agentic/deliberation/calibration scaffold with public code & prompts |
+| `Proprietary Harness` | Agent / Harness | Closed-source scaffold verified via Live commit-before-close + trace audits |
+
+## All Verified Submissions (Composite Ranking)
+
+| Rank | System | Category | Method Type | Regime Index | Floor | Crypto | Tokenized Stocks | 4h | 24h | BSS | ECE | CF Pass | Econ DD Red | Coherence | $/1k |
+|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | **Walk-Forward GBDT (HistGBM)** ★ | Models & ML | `Non-LLM Algorithm` | **55.33** | 53.07 | 55.77 | 54.89 | 56.23 | 54.44 | +0.0533 | 0.0646 | 23.0% | +57.2% | 49.1 | $0.00 |
+| 2 | **EWMA-Markov Filter** ★ | Models & ML | `Non-LLM Baseline` | **53.90** | 50.82 | 54.14 | 53.67 | 56.43 | 51.37 | +0.0390 | 0.1036 | 67.0% | +70.1% | 71.4 | $0.00 |
+| 3 | **Open Starter Harness (2-Stage Reference)** ★ | Agent / Harness | `Open Agent Harness` | **52.53** | 49.04 | 53.35 | 51.72 | 55.52 | 49.54 | +0.0253 | 0.1204 | 84.0% | +68.7% | 52.4 | $0.00 |
+| 4 | **Session Climatology (Index 50.0 Anchor)** | Models & ML | `Non-LLM Baseline` | **50.00** | 50.00 | 50.00 | 50.00 | 50.00 | 50.00 | +0.0000 | 0.1218 | 6.0% | +60.8% | 50.0 | $0.00 |
+| 5 | **Global Climatology (Expanding Past-Only)** | Models & ML | `Non-LLM Baseline` | **47.52** | 42.98 | 49.86 | 45.17 | 46.35 | 48.68 | -0.0248 | 0.1092 | 0.0% | +63.4% | 48.8 | $0.00 |
+
+## Track A — Models & ML
+
+| Rank | System | Category | Method Type | Regime Index | Floor | Crypto | Tokenized Stocks | 4h | 24h | BSS | ECE | CF Pass | Econ DD Red | Coherence | $/1k |
+|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | **Walk-Forward GBDT (HistGBM)** ★ | Models & ML | `Non-LLM Algorithm` | **55.33** | 53.07 | 55.77 | 54.89 | 56.23 | 54.44 | +0.0533 | 0.0646 | 23.0% | +57.2% | 49.1 | $0.00 |
+| 2 | **EWMA-Markov Filter** ★ | Models & ML | `Non-LLM Baseline` | **53.90** | 50.82 | 54.14 | 53.67 | 56.43 | 51.37 | +0.0390 | 0.1036 | 67.0% | +70.1% | 71.4 | $0.00 |
+| 3 | **Session Climatology (Index 50.0 Anchor)** | Models & ML | `Non-LLM Baseline` | **50.00** | 50.00 | 50.00 | 50.00 | 50.00 | 50.00 | +0.0000 | 0.1218 | 6.0% | +60.8% | 50.0 | $0.00 |
+| 4 | **Global Climatology (Expanding Past-Only)** | Models & ML | `Non-LLM Baseline` | **47.52** | 42.98 | 49.86 | 45.17 | 46.35 | 48.68 | -0.0248 | 0.1092 | 0.0% | +63.4% | 48.8 | $0.00 |
+
+## Track B — Agent / Harness
+
+| Rank | System | Category | Method Type | Regime Index | Floor | Crypto | Tokenized Stocks | 4h | 24h | BSS | ECE | CF Pass | Econ DD Red | Coherence | $/1k |
+|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | **Open Starter Harness (2-Stage Reference)** ★ | Agent / Harness | `Open Agent Harness` | **52.53** | 49.04 | 53.35 | 51.72 | 55.52 | 49.54 | +0.0253 | 0.1204 | 84.0% | +68.7% | 52.4 | $0.00 |
+
+_★ marks non-dominated entries on the Skill / Cost / Latency Pareto frontier within their category._

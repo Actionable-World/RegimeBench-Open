@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+      - name: Install Python & dependencies
+        run: uv sync --extra dev --python ${{ matrix.python-version }}
+      - name: Format check
+        run: uv run ruff format --check .
+      - name: Lint check
+        run: uv run ruff check .
+      - name: Strict type check
+        run: uv run mypy src
+      - name: Run unit, causality, IP-hygiene & integration tests
+        run: uv run pytest -v
+      - name: Verify sealed submissions
+        run: uv run regimebench verify submissions/baselines/*

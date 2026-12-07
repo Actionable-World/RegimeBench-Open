@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "submission_id": "climatology",
+  "name": "Global Climatology (Expanding Past-Only)",
+  "category": "models_ml",
+  "method_type": "non_llm_baseline",
+  "method_label": "Non-LLM Baseline",
+  "verification_status": "reproducible_open",
+  "mode": "replay",
+  "dataset_version": "replay-v1",
+  "dataset_sha256": "e96380c904846b18e1abc16f617db037d62484f06e2b86fab876840568f2d56e",
+  "provider": "regimebench-builtin",
+  "model_id": "climatology",
+  "open_weights": true,
+  "open_harness": true,
+  "authors": [
+    "wenqingyu",
+    "Sean"
+  ],
+  "repo_or_url": "https://github.com/Actionable-World/RegimeBench-Open",
+  "notes": "",
+  "created_utc": "2026-12-07T14:47:06.982489Z"
+}

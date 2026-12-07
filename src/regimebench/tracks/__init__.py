@@ -1,0 +1,24 @@
+"""Pluggable asset-class benchmark track registry."""
+
+from regimebench.schemas import TrackId
+from regimebench.tracks.base import BuiltWindowSample, TrackSpec
+from regimebench.tracks.crypto_24x7 import CRYPTO_TRACK_SPEC, build_crypto_samples
+from regimebench.tracks.tokenized_equities import (
+    TOKENIZED_STOCKS_TRACK_SPEC,
+    build_tokenized_stock_samples,
+)
+
+TRACK_REGISTRY: dict[TrackId, TrackSpec] = {
+    "crypto-24x7": CRYPTO_TRACK_SPEC,
+    "tokenized-stocks": TOKENIZED_STOCKS_TRACK_SPEC,
+}
+
+__all__ = [
+    "CRYPTO_TRACK_SPEC",
+    "TOKENIZED_STOCKS_TRACK_SPEC",
+    "TRACK_REGISTRY",
+    "BuiltWindowSample",
+    "TrackSpec",
+    "build_crypto_samples",
+    "build_tokenized_stock_samples",
+]

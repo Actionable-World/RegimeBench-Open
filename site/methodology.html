@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Methodology — RegimeBench-Open</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="methodology">
+  <header id="site-header"></header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Benchmark Methodology (`regime-tax-v2`)</h1>
+      <p>Deterministic forward market physics, zero-leakage de-identification, cryptographic commit-before-close live settlement, and six rigorous evaluation axes.</p>
+    </div>
+  </section>
+
+  <main class="container section prose">
+    <h2>1. Architecture &amp; Contamination-Free Pipeline</h2>
+    <div class="card">
+      <svg viewBox="0 0 880 140" width="100%" style="max-height:140px;">
+        <rect x="10" y="25" width="180" height="86" rx="8" fill="#151e2e" stroke="#38bdf8" />
+        <text x="100" y="55" fill="#e5edf7" font-size="13" font-weight="700" text-anchor="middle">1. Public Feeds</text>
+        <text x="100" y="76" fill="#93a3b8" font-size="11" text-anchor="middle">Hyperliquid Native + HIP-3</text>
+        <text x="100" y="94" fill="#93a3b8" font-size="11" text-anchor="middle">Deribit DVOL + Macro Cal</text>
+
+        <line x1="190" y1="68" x2="230" y2="68" stroke="#38bdf8" stroke-width="2" />
+        <rect x="230" y="25" width="195" height="86" rx="8" fill="#151e2e" stroke="#818cf8" />
+        <text x="327" y="55" fill="#e5edf7" font-size="13" font-weight="700" text-anchor="middle">2. Causal Barrier</text>
+        <text x="327" y="76" fill="#93a3b8" font-size="11" text-anchor="middle">Replay-DeID (2000-01-01)</text>
+        <text x="327" y="94" fill="#93a3b8" font-size="11" text-anchor="middle">or Live-Commit (SHA-256)</text>
+
+        <line x1="425" y1="68" x2="465" y2="68" stroke="#38bdf8" stroke-width="2" />
+        <rect x="465" y="25" width="185" height="86" rx="8" fill="#151e2e" stroke="#34d399" />
+        <text x="557" y="55" fill="#e5edf7" font-size="13" font-weight="700" text-anchor="middle">3. 5-State Physics</text>
+        <text x="557" y="76" fill="#93a3b8" font-size="11" text-anchor="middle">Zero-Judge Quantile Labels</text>
+        <text x="557" y="94" fill="#93a3b8" font-size="11" text-anchor="middle">4h Tactical + 24h Carry</text>
+
+        <line x1="650" y1="68" x2="690" y2="68" stroke="#38bdf8" stroke-width="2" />
+        <rect x="690" y="25" width="180" height="86" rx="8" fill="#151e2e" stroke="#fbbf24" />
+        <text x="780" y="55" fill="#e5edf7" font-size="13" font-weight="700" text-anchor="middle">4. Verified Scoring</text>
+        <text x="780" y="76" fill="#93a3b8" font-size="11" text-anchor="middle">BSS · ECE · CF · Coherence</text>
+        <text x="780" y="94" fill="#93a3b8" font-size="11" text-anchor="middle">Econ Utility · Pareto Frontier</text>
+      </svg>
+    </div>
+
+    <h2>2. The Five Forward Physics Regimes</h2>
+    <p>Precedence runs strictly top-to-bottom over causal trailing 180-window quantile boundaries computed exclusively from past observations <code>&lt;= t0</code>:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Order</th><th>State</th><th>Deterministic Physical Rule</th><th>Trading Risk Implication</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>STRESS_LIQUIDITY</code></td><td>Fwd RV &ge; Q85 OR max 1h step &ge; 3.0&sigma; OR liquidity dislocation</td><td>Cut gross leverage immediately</td></tr>
+          <tr><td>2</td><td><code>QUIET_ILLIQUID</code></td><td>Fwd RV &lt; Q40 OR cumulative range &lt; 2&times; round-trip cost</td><td>Stand down / avoid spread bleed</td></tr>
+          <tr><td>3</td><td><code>DISPERSION_IDIO</code></td><td>Active vol AND cross-asset dispersion &ge; Q75 AND sync &le; Q35</td><td>Select relative-value / stock-picking</td></tr>
+          <tr><td>4</td><td><code>TREND_ORDERLY</code></td><td>Active vol AND path efficiency &ge; Q67 AND variance ratio &gt; 1.0</td><td>Deploy directional momentum sleeve</td></tr>
+          <tr><td>5</td><td><code>RANGE_ACTIVE</code></td><td>All remaining active two-way market windows</td><td>Deploy mean-reversion / market-making</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Why Method-Type Labels &amp; Divisions Are Strictly Enforced</h2>
+    <p>Financial benchmarks frequently blur the boundary between pure LLM zero-shot calls, tabular ML, and multi-agent systems. Every <code>RegimeBench-Open</code> submission declares a validated <code>method_type</code> enforcing division consistency:</p>
+    <ul>
+      <li><strong>Models &amp; ML Division:</strong> <code>Non-LLM Baseline</code>, <code>Non-LLM Algorithm</code>, <code>Zero-Shot Model</code>, <code>Fair-Prompt LLM</code>, <code>Fine-Tuned / Distilled Model</code>.</li>
+      <li><strong>Agent / Harness Division:</strong> <code>Open Agent Harness</code>, <code>Proprietary Harness</code>.</li>
+    </ul>
+
+    <h2>4. Scoring Equations</h2>
+    <pre>Regime Index = clip(50 + 100 * (1 - Brier_model / Brier_session_climatology), 0, 100)
+Composite    = mean(Index across [crypto-4h, crypto-24h, stocks-4h, stocks-24h])
+Track Floor  = min(Index across all 4 slices)
+Econ Utility = clip(1 - P(STRESS) - 0.5*P(QUIET), 0, 1) * sleeve_blend(mom, mr) - turnover * fee_bps</pre>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="nav.js"></script>
+</body>
+</html>

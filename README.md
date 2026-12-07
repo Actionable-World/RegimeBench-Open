@@ -1,4 +1,4 @@
-<p><img src="site/assets/brand/regimebench-lockup-horizontal-light-2x.png" alt="RegimeBench" width="280" /></p>
+<p align="center"><img src="site/assets/brand/regimebench-social-card-1280x640.png" alt="RegimeBench-Open" width="100%" /></p>
 
 # RegimeBench-Open
 

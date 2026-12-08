@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "commit_id": "c49ef3f0f818e7b9b31b4bea",
+  "submission_id": "starter_harness_deterministic",
+  "packet_id": "30f33a79e647ac14116dd36a4e9c06abe67024f7a409254b3265efc54e5953b3",
+  "track_id": "tokenized-stocks",
+  "horizon": "24h",
+  "as_of_utc": "2026-12-08T20:00:00Z",
+  "committed_at_utc": "2026-12-08T20:05:00Z",
+  "forecast_sha256": "e94d22dd493ce86bfe0233906cbe367617600401f42c82e768c76b303609876d",
+  "revealed_forecast": {
+    "schema_version": 1,
+    "taxonomy_version": "regime-tax-v2",
+    "packet_id": "30f33a79e647ac14116dd36a4e9c06abe67024f7a409254b3265efc54e5953b3",
+    "track_id": "tokenized-stocks",
+    "as_of_utc": "2026-12-08T20:00:00Z",
+    "emitted_at_utc": "2026-12-08T20:00:01Z",
+    "system_version": "starter-harness-deterministic-v1",
+    "horizon": "24h",
+    "regime_state": "QUIET_ILLIQUID",
+    "state_probabilities": {
+      "STRESS_LIQUIDITY": 0.14325928220002113,
+      "QUIET_ILLIQUID": 0.35160069788886217,
+      "DISPERSION_IDIO": 0.12708023399288776,
+      "TREND_ORDERLY": 0.128367038744494,
+      "RANGE_ACTIVE": 0.24969274717373494
+    },
+    "transition_hazard": 0.5501536264131326,
+    "directional_tilt": 0.24256,
+    "epistemic_uncertainty": 0.9274089601772391,
+    "semantic_factors": {
+      "macro_surprise_shock": 0.0,
+      "liquidity_stress": 0.14325928220002113,
+      "catalyst_repricing_risk": 0.15,
+      "cross_asset_contagion": 0.75,
+      "narrative_crowding": 0.0,
+      "catalyst_tag": "none"
+    },
+    "causal_rationale": [
+      "[sig:rv_z] Vol/liquidity signal rv_z=-0.89, novelty=1.00, range_cost=4.00.",
+      "[sig:disp_z] Cross-asset dispersion=-0.19, sync=0.75, path_eff=0.13.",
+      "[sig:scheduled_macro_catalyst] Track session & catalyst context (us_rth) with Markov anchor RANGE_ACTIVE."
+    ],
+    "skeptic_rebuttal": "Skeptic check: runner-up regime RANGE_ACTIVE (25.0%) could dominate if realized volatility or cross-asset correlation shifts past current trailing quantiles.",
+    "telemetry": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 0.25,
+      "cost_usd": 0.0
+    }
+  }
+}

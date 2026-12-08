@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "packet_id": "b0282f8ca21490921764d99cfb9b6613d88c2b4bda0323e73387d7eaff52c2be",
+  "track_id": "commodities-fx",
+  "horizon": "1h",
+  "as_of_utc": "2026-12-08T22:00:00Z",
+  "settles_after_utc": "2026-12-08T23:00:00Z",
+  "session_bucket": "us_afterhours",
+  "packet": {
+    "schema_version": 1,
+    "packet_id": "b0282f8ca21490921764d99cfb9b6613d88c2b4bda0323e73387d7eaff52c2be",
+    "track_id": "commodities-fx",
+    "horizon": "1h",
+    "as_of_utc": "2026-12-08T22:00:00Z",
+    "universe": [
+      "xyz:CL",
+      "xyz:EUR",
+      "xyz:GOLD",
+      "xyz:JPY",
+      "xyz:SILVER"
+    ],
+    "market_microstructure": {
+      "rv_z": -0.689,
+      "step_vol_bps": 19.933,
+      "path_efficiency": 0.3187,
+      "disp_z": -0.5075,
+      "sync": 0.6333,
+      "past_4h_ret_bps": -107.37,
+      "event_jump": false,
+      "prev_settled_state": "RANGE_ACTIVE"
+    },
+    "structured_exogenous": {
+      "round_trip_cost_bps": 6.0,
+      "session_bucket": "us_afterhours",
+      "session_rth": false,
+      "session_weekend": false,
+      "session_macro_830": false,
+      "hours_to_us_open": 16.5,
+      "hours_to_macro_event": 21.0,
+      "imminent_macro_4h": false,
+      "imminent_macro_24h": true
+    },
+    "semantic_events": [
+      {
+        "signal_id": "market_state_summary",
+        "source": "commodities-fx_live_snapshot",
+        "published_utc": "2026-12-08T22:00:00Z",
+        "ingested_utc": "2026-12-08T22:00:00Z",
+        "summary": "Live commodities-fx 1h state snapshot: rv_z=-0.69, disp_z=-0.51.",
+        "payload": {
+          "rv_z": -0.689,
+          "disp_z": -0.507
+        },
+        "sha256": "88b4c694f14a83276a75bb3521fda492c62672481e3d05f835964e0e681fc95e"
+      },
+      {
+        "signal_id": "scheduled_macro_catalyst",
+        "source": "macro_release_calendar",
+        "published_utc": "2026-12-08T22:00:00Z",
+        "ingested_utc": "2026-12-08T22:00:00Z",
+        "summary": "Scheduled Federal Reserve FOMC policy rate decision and statement. Scheduled in 21.0 hours.",
+        "payload": {
+          "hours_to_release": 21.0
+        },
+        "sha256": "9628c58ca2860d134d831001afba11b0ef19f304fa3094ebe3e6b91131a620f8"
+      }
+    ],
+    "missing_sources": [],
+    "is_deidentified": false
+  },
+  "thresholds_snapshot": {
+    "q_vol_stress": 0.0029136609073809644,
+    "q_vol_quiet": 0.0013482401425180587,
+    "q_disp_high": 0.0027251050595334474,
+    "q_sync_low": 0.65,
+    "q_er_high": 0.40794716692606703,
+    "step_return_sigma": 0.001993326169833633
+  },
+  "past_4h_return": -0.01073674355375093,
+  "packet_sha256": "b0282f8ca21490921764d99cfb9b6613d88c2b4bda0323e73387d7eaff52c2be"
+}

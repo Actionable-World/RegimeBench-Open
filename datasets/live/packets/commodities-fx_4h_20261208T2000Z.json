@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "packet_id": "cde981f376d2ab4aadf9d658857bb69fc2db4774df6d9e84ce519fdddec085c9",
+  "track_id": "commodities-fx",
+  "horizon": "4h",
+  "as_of_utc": "2026-12-08T20:00:00Z",
+  "settles_after_utc": "2026-12-09T00:00:00Z",
+  "session_bucket": "us_rth",
+  "packet": {
+    "schema_version": 1,
+    "packet_id": "cde981f376d2ab4aadf9d658857bb69fc2db4774df6d9e84ce519fdddec085c9",
+    "track_id": "commodities-fx",
+    "horizon": "4h",
+    "as_of_utc": "2026-12-08T20:00:00Z",
+    "universe": [
+      "xyz:CL",
+      "xyz:EUR",
+      "xyz:GOLD",
+      "xyz:JPY",
+      "xyz:SILVER"
+    ],
+    "market_microstructure": {
+      "rv_z": -0.7622,
+      "step_vol_bps": 20.193,
+      "path_efficiency": 0.9597,
+      "disp_z": -0.7331,
+      "sync": 0.65,
+      "past_4h_ret_bps": 19.75,
+      "event_jump": false,
+      "prev_settled_state": "RANGE_ACTIVE"
+    },
+    "structured_exogenous": {
+      "round_trip_cost_bps": 6.0,
+      "session_bucket": "us_rth",
+      "session_rth": true,
+      "session_weekend": false,
+      "session_macro_830": false,
+      "hours_to_us_open": 0.0,
+      "hours_to_macro_event": 23.0,
+      "imminent_macro_4h": false,
+      "imminent_macro_24h": true
+    },
+    "semantic_events": [
+      {
+        "signal_id": "market_state_summary",
+        "source": "commodities-fx_live_snapshot",
+        "published_utc": "2026-12-08T20:00:00Z",
+        "ingested_utc": "2026-12-08T20:00:00Z",
+        "summary": "Live commodities-fx 4h state snapshot: rv_z=-0.76, disp_z=-0.73.",
+        "payload": {
+          "rv_z": -0.762,
+          "disp_z": -0.733
+        },
+        "sha256": "c61d102e2bea5a74f9c486b31cdd66118c5916943ef5cae642cb983b659ce987"
+      },
+      {
+        "signal_id": "scheduled_macro_catalyst",
+        "source": "macro_release_calendar",
+        "published_utc": "2026-12-08T20:00:00Z",
+        "ingested_utc": "2026-12-08T20:00:00Z",
+        "summary": "Scheduled Federal Reserve FOMC policy rate decision and statement. Scheduled in 23.0 hours.",
+        "payload": {
+          "hours_to_release": 23.0
+        },
+        "sha256": "c00d7c0a10889ac714fe4e5de27722a307f19cd75b531a1ea375b25921617255"
+      }
+    ],
+    "missing_sources": [],
+    "is_deidentified": false
+  },
+  "thresholds_snapshot": {
+    "q_vol_stress": 0.002883801947546864,
+    "q_vol_quiet": 0.0012318340446974094,
+    "q_disp_high": 0.0031196161167254014,
+    "q_sync_low": 0.65,
+    "q_er_high": 0.6988575877953351,
+    "step_return_sigma": 0.002019336376074775
+  },
+  "past_4h_return": 0.0019748290989023256,
+  "packet_sha256": "cde981f376d2ab4aadf9d658857bb69fc2db4774df6d9e84ce519fdddec085c9"
+}

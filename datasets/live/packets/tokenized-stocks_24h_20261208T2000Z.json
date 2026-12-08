@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "packet_id": "30f33a79e647ac14116dd36a4e9c06abe67024f7a409254b3265efc54e5953b3",
+  "track_id": "tokenized-stocks",
+  "horizon": "24h",
+  "as_of_utc": "2026-12-08T20:00:00Z",
+  "settles_after_utc": "2026-12-09T20:00:00Z",
+  "session_bucket": "us_rth",
+  "packet": {
+    "schema_version": 1,
+    "packet_id": "30f33a79e647ac14116dd36a4e9c06abe67024f7a409254b3265efc54e5953b3",
+    "track_id": "tokenized-stocks",
+    "horizon": "24h",
+    "as_of_utc": "2026-12-08T20:00:00Z",
+    "universe": [
+      "xyz:AAPL",
+      "xyz:AMZN",
+      "xyz:META",
+      "xyz:NVDA",
+      "xyz:TSLA",
+      "xyz:XYZ100"
+    ],
+    "market_microstructure": {
+      "rv_z": -0.8895,
+      "step_vol_bps": 34.429,
+      "path_efficiency": 0.1282,
+      "disp_z": -0.1899,
+      "sync": 0.75,
+      "past_4h_ret_bps": 60.64,
+      "event_jump": false,
+      "prev_settled_state": "RANGE_ACTIVE"
+    },
+    "structured_exogenous": {
+      "round_trip_cost_bps": 6.0,
+      "session_bucket": "us_rth",
+      "session_rth": true,
+      "session_weekend": false,
+      "session_macro_830": false,
+      "hours_to_us_open": 0.0,
+      "hours_to_macro_event": 23.0,
+      "imminent_macro_4h": false,
+      "imminent_macro_24h": true
+    },
+    "semantic_events": [
+      {
+        "signal_id": "market_state_summary",
+        "source": "tokenized-stocks_live_snapshot",
+        "published_utc": "2026-12-08T20:00:00Z",
+        "ingested_utc": "2026-12-08T20:00:00Z",
+        "summary": "Live tokenized-stocks 24h state snapshot: rv_z=-0.89, disp_z=-0.19.",
+        "payload": {
+          "rv_z": -0.889,
+          "disp_z": -0.19
+        },
+        "sha256": "7fca1cf36ecb0add4bac496563d6339408987bb513abc8e2521b6fa01cd9dc3a"
+      },
+      {
+        "signal_id": "scheduled_macro_catalyst",
+        "source": "macro_release_calendar",
+        "published_utc": "2026-12-08T20:00:00Z",
+        "ingested_utc": "2026-12-08T20:00:00Z",
+        "summary": "Scheduled Federal Reserve FOMC policy rate decision and statement. Scheduled in 23.0 hours.",
+        "payload": {
+          "hours_to_release": 23.0
+        },
+        "sha256": "c00d7c0a10889ac714fe4e5de27722a307f19cd75b531a1ea375b25921617255"
+      }
+    ],
+    "missing_sources": [],
+    "is_deidentified": false
+  },
+  "thresholds_snapshot": {
+    "q_vol_stress": 0.005541725261461886,
+    "q_vol_quiet": 0.0032287026648961025,
+    "q_disp_high": 0.0033927235405487033,
+    "q_sync_low": 0.7916666666666666,
+    "q_er_high": 0.2961649944288523,
+    "step_return_sigma": 0.0034428726285444253
+  },
+  "past_4h_return": 0.006064471993459931,
+  "packet_sha256": "30f33a79e647ac14116dd36a4e9c06abe67024f7a409254b3265efc54e5953b3"
+}

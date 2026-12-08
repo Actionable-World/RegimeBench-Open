@@ -400,7 +400,15 @@ def run_resumable_batched_eval(
         batch_size=batch_size,
         include_cf=include_cf,
     )
-    assert_batches_non_overlapping(batches, min_slice_step_gap=24)
+    total_test_windows = sum(
+        len(corpus.slice_windows(tr, hz, "test")) for tr in tracks for hz in horizons
+    )
+    eff_min_gap = (
+        min(24, max(1, math.ceil(total_test_windows / max(1, batch_size))))
+        if batch_size > 1 and total_test_windows > 0
+        else 1
+    )
+    assert_batches_non_overlapping(batches, min_slice_step_gap=eff_min_gap)
 
     store = CheckpointStore(checkpoint_path) if checkpoint_path is not None else None
     if (

@@ -35,15 +35,15 @@ Pooling them into one score hides structural blind spots!
 Our anti-strawman rule: put real Quant/ML models right on the main leaderboard with explicit method-type badges (`Non-LLM Algorithm`, `Non-LLM Baseline`, `Zero-Shot Model`, `Fair-Prompt LLM`, `Open Agent Harness`, `Proprietary Harness`) and separate **Models & ML** from **Agent / Harness** divisions.
 
 **6/**
-Verified `Replay-v1` cross-lab scoreboard (`50.00` = Session Climatology, all `1,060` windows & CF probes):
-🥇 `Walk-Forward GBDT` [`Non-LLM Algorithm`]: **55.33 Index** (`ECE 0.0646`) — **23.0% CF**
-🥈 `EWMA-Markov Filter` [`Non-LLM Baseline`]: **53.90 Index** (`67.0%` CF)
-🥉 `Open Starter Harness` [`Open Agent Harness`]: **52.53 Index** (`84.0%` CF)
-4️⃣ `Claude Sonnet 5.5` [`Fair-Prompt LLM`]: **51.19 Index** (`80.0%` CF, top **`+71.3%` DD Red** & **82.1 Coh**)
-6️⃣ `Claude Opus 5.5` [`Fair-Prompt LLM`]: **47.84 Index** (`79.0%` CF, `ECE 0.1444`)
-8️⃣ `Codex GPT-6 Luna` [`Fair-Prompt LLM`]: **41.85 Index** (leaderboard-best **85.0% CF**, yet `ECE 0.2030`)
+Verified `Replay-v1` & `Replay-Micro-v1` scoreboard (`50.00` = Session Climatology):
+🥇 **`Open Hybrid Harness (Sonnet 5.5)`** [`Open Agent Harness`]: **56.44 Index** — **`0.0617` ECE & `94.0%` CF**
+🥈 `Walk-Forward GBDT` [`Non-LLM Algorithm`]: **55.33 Index** (`ECE 0.0646`) — **23.0% CF**
+🥉 `EWMA-Markov Filter` [`Non-LLM Baseline`]: **53.90 Index** (`67.0%` CF)
+4️⃣ `Open Starter Harness` [`Open Agent Harness`]: **52.53 Index** (`84.0%` CF)
+5️⃣ `Claude Sonnet 5.5` [`Fair-Prompt LLM`]: **51.19 Index** (`80.0%` CF, `82.1 Coh`)
+🔟 `Codex GPT-6 Luna` [`Fair-Prompt LLM`]: **41.85 Index** (`85.0%` CF, `ECE 0.2030`)
 
-Frontier LLMs crush causal stress tests (`79–85%` CF vs GBDT `23%`) — yet overconfidence crushes their raw Brier Index without a calibrated harness!
+On `Replay-Micro-v1` (`5m`·`30m`·`1h`), bare `Sonnet 5.5` fails sub-sec SLAs (`52.67` Index, `5m` `40.49`) while **`Open Hybrid Micro Harness`** (sub-ms `5m`/`30m` + Claude `1h`) hits **#1 at 60.23** (`100%` SLA pass, `71%` cheaper)!
 
 **7/**
 Every entry is scored across 6 pillars:

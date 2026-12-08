@@ -35,17 +35,18 @@ Dataset SHA-256: `e96380c904846b18e1abc16f617db037d62484f06e2b86fab876840568f2d5
 
 | Rank | System | Division | Method Type | Regime Index (±95% CI) | Floor | Crypto | Tokenized Stocks | 4h | 24h | BSS | ECE ↓ | CF Pass | Econ DD Red | Coherence | $/1k |
 |---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | **Walk-Forward GBDT (HistGBM)** ★ | Models & ML | `Non-LLM Algorithm` | **55.33** ±3.1† | 53.07 | 55.77 | 54.89 | 56.23 | 54.44 | +0.0533 | 0.0646 | 23.0% | +57.2% | 49.1 | $0.00 |
-| 2 | **EWMA-Markov Filter** ★ | Models & ML | `Non-LLM Baseline` | **53.90** ±5.7 | 50.82 | 54.14 | 53.67 | 56.43 | 51.37 | +0.0390 | 0.1036 | 67.0% | +70.1% | 71.4 | $0.00 |
-| 3 | **Open Starter Harness (2-Stage)** ★ | Agent / Harness | `Open Agent Harness` | **52.53** ±5.7 | 49.04 | 53.35 | 51.72 | 55.52 | 49.54 | +0.0253 | 0.1204 | 84.0% | +68.7% | 52.4 | $0.00 |
-| 4 | **Claude Sonnet 5.5 (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **51.19** ±10.1 | 46.83 | 51.69 | 50.70 | 54.25 | 48.14 | +0.0119 | 0.1181 | 80.0% | +71.3% | 82.1 | $7.94 |
-| 5 | **Claude Sonnet 5.5 (Zero-Shot)** | Models & ML | `Zero-Shot Model` | **50.05** ±10.0 | 45.32 | 51.93 | 48.18 | 53.62 | 46.48 | +0.0005 | 0.1191 | 74.0% | **+76.5%** | 81.7 | $7.92 |
-| 6 | **Session Climatology (Anchor)** | Models & ML | `Non-LLM Baseline` | **50.00** ±0.0 | 50.00 | 50.00 | 50.00 | 50.00 | 50.00 | +0.0000 | 0.1218 | 6.0% | +60.8% | 50.0 | $0.00 |
-| 7 | **Claude Opus 5.5 (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **47.84** ±11.1 | 43.44 | 47.11 | 48.57 | 51.29 | 44.39 | -0.0216 | 0.1444 | 79.0% | +68.5% | 81.6 | $16.25 |
-| 8 | **Global Climatology (Past-Only)** | Models & ML | `Non-LLM Baseline` | **47.52** ±4.4 | 42.98 | 49.86 | 45.17 | 46.35 | 48.68 | -0.0248 | 0.1092 | 0.0% | +63.4% | 48.8 | $0.00 |
-| 9 | **Codex GPT-6 Luna (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **41.85** ±11.4 | 37.74 | 38.59 | 45.12 | 43.85 | 39.86 | -0.0815 | 0.2030 | 85.0% | +63.7% | 80.7 | $12.31 |
+| 1 | **Open Hybrid Harness (Claude Sonnet 5.5)** ★ | Agent / Harness | `Open Agent Harness` | **56.44** ±4.2† | **54.14** | **57.04** | **55.83** | **58.06** | **54.81** | **+0.0644** | **0.0617** | **94.0%** | +62.6% | 49.5 | $11.02 |
+| 2 | **Walk-Forward GBDT (HistGBM)** ★ | Models & ML | `Non-LLM Algorithm` | **55.33** ±3.1† | 53.07 | 55.77 | 54.89 | 56.23 | 54.44 | +0.0533 | 0.0646 | 23.0% | +57.2% | 49.1 | $0.00 |
+| 3 | **EWMA-Markov Filter** ★ | Models & ML | `Non-LLM Baseline` | **53.90** ±5.7 | 50.82 | 54.14 | 53.67 | 56.43 | 51.37 | +0.0390 | 0.1036 | 67.0% | +70.1% | 71.4 | $0.00 |
+| 4 | **Open Starter Harness (2-Stage)** ★ | Agent / Harness | `Open Agent Harness` | **52.53** ±5.7 | 49.04 | 53.35 | 51.72 | 55.52 | 49.54 | +0.0253 | 0.1204 | 84.0% | +68.7% | 52.4 | $0.00 |
+| 5 | **Claude Sonnet 5.5 (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **51.19** ±10.1 | 46.83 | 51.69 | 50.70 | 54.25 | 48.14 | +0.0119 | 0.1181 | 80.0% | +71.3% | **82.1** | $7.94 |
+| 6 | **Claude Sonnet 5.5 (Zero-Shot)** | Models & ML | `Zero-Shot Model` | **50.05** ±10.0 | 45.32 | 51.93 | 48.18 | 53.62 | 46.48 | +0.0005 | 0.1191 | 74.0% | **+76.5%** | 81.7 | $7.92 |
+| 7 | **Session Climatology (Anchor)** | Models & ML | `Non-LLM Baseline` | **50.00** ±0.0 | 50.00 | 50.00 | 50.00 | 50.00 | 50.00 | +0.0000 | 0.1218 | 6.0% | +60.8% | 50.0 | $0.00 |
+| 8 | **Claude Opus 5.5 (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **47.84** ±11.1 | 43.44 | 47.11 | 48.57 | 51.29 | 44.39 | -0.0216 | 0.1444 | 79.0% | +68.5% | 81.6 | $16.25 |
+| 9 | **Global Climatology (Past-Only)** | Models & ML | `Non-LLM Baseline` | **47.52** ±4.4 | 42.98 | 49.86 | 45.17 | 46.35 | 48.68 | -0.0248 | 0.1092 | 0.0% | +63.4% | 48.8 | $0.00 |
+| 10 | **Codex GPT-6 Luna (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **41.85** ±11.4 | 37.74 | 38.59 | 45.12 | 43.85 | 39.86 | -0.0815 | 0.2030 | 85.0% | +63.7% | 80.7 | $12.31 |
 
-> **Cross-Lab Finding:** Across Anthropic &amp; OpenAI frontier models under `Fair-Prompt LLM`, **Codex GPT-6 Luna** achieves leaderboard-best **`85.0%` CF Pass** (ahead of Open Starter Harness `84.0%`, Sonnet Fair `80.0%`, Opus `79.0%`, and GBDT `23.0%`), yet drops to **41.85 Index** due to overconfident calibration (`ECE 0.2030`). **Claude Sonnet 5.5 (Fair-Prompt)** leads LLMs at **51.19 Index** (`+1.14` over **Zero-Shot `50.05`**, driven by `+2.52` on Tokenized Stocks and `+6.0%` CF Pass), while **Zero-Shot Sonnet** posts leaderboard-best **`+76.5%` Econ DD Reduction**.  
+> **Calibration Paradox Solved (`Open Hybrid Harness`):** Bare frontier LLMs excel at causal stress physics (`80–85%` CF Pass) yet lose to `Walk-Forward GBDT (55.33)` on Brier Index (`41.85–51.19`) due to overconfident calibration (`ECE 0.118–0.203`). Our open-source **`Open Hybrid Harness (Claude Sonnet 5.5)`** breaks both ceilings simultaneously — reaching **56.44 Index** (`+1.11` ahead of `#2` GBDT), leaderboard-best **`0.0617` ECE**, and leaderboard-best **`94.0%` CF Pass** via causal statistical priors + bounded Stage-2 Claude reasoning (`--prompt-mode hybrid-harness`).  
 > Live portal: **[https://actionable-world.github.io/RegimeBench-Open/](https://actionable-world.github.io/RegimeBench-Open/)**. Run `scripts/run_frontier_cli_baselines.sh` or `scripts/run_frontier_baselines.sh` to evaluate additional models.
 
 ---
@@ -56,13 +57,17 @@ Dataset SHA-256: `e96380c904846b18e1abc16f617db037d62484f06e2b86fab876840568f2d5
 
 | Rank | System | Division | Method Type | Regime Index (±95% CI) | Floor | 5m | 30m | 1h | CF Pass | p95 ms | Stress Rec | FAR | Churn | Micro Ready |
 |---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | **EWMA-Markov Filter** ★ | Models & ML | `Non-LLM Baseline` | **59.66** ±6.5† | **50.99** | **53.61** | 63.28 | **62.08** | 83.3% | 0.00 | 79.8% | 9.4% | 0.52x | **78.4** |
-| 2 | **Hawkes Intensity & OFI Filter** | Models & ML | `Non-LLM Algorithm` | **59.18** ±8.3† | 48.49 | 51.69 | **64.02** | 61.84 | 84.0% | 0.01 | 73.2% | 12.5% | 0.63x | 76.4 |
-| 3 | **Open Starter Harness (2-Stage Reference)** ★ | Agent / Harness | `Open Agent Harness` | **57.60** ±5.9† | 49.74 | 51.76 | 60.76 | 60.27 | **91.3%** | 0.01 | **84.4%** | 12.9% | 0.45x | 78.0 |
-| 4 | **Walk-Forward GBDT (HistGBM)** | Models & ML | `Non-LLM Algorithm` | 54.63 ±3.9† | 50.80 | 51.43 | 56.89 | 55.57 | 23.3% | 0.00 | 81.8% | **3.2%** | 0.35x | 77.7 |
-| 5 | **Walk-Forward Regularized Logistic (L2)** | Models & ML | `Non-LLM Algorithm` | 51.02 ±8.3 | 45.34 | 45.65 | 56.68 | 50.72 | 36.7% | 0.11 | 82.5% | 7.8% | 0.65x | 75.7 |
-| 6 | **Session Climatology (Anchor)** | Models & ML | `Non-LLM Baseline` | 50.00 ±0.0 | 50.00 | 50.00 | 50.00 | 50.00 | 10.0% | 0.00 | 66.4% | 7.0% | 0.09x | 72.2 |
-| 7 | **Global Climatology (Past-Only)** | Models & ML | `Non-LLM Baseline` | 44.68 ±6.1 | 38.33 | 43.20 | 46.04 | 44.79 | 6.0% | 0.00 | 52.4% | 0.0% | 0.00x | 68.3 |
+| 1 | **Open Hybrid Micro Harness (Stat Core + Claude 1h)** ★ | Agent / Harness | `Open Agent Harness` | **60.23** ±6.7† | **51.34** | **53.83** | 63.64 | **63.22** | 88.7% | 2654.57 | 78.0% | 10.0% | 0.59x | 78.2 |
+| 2 | **EWMA-Markov Filter** ★ | Models & ML | `Non-LLM Baseline` | **59.66** ±6.5† | 50.99 | 53.61 | 63.28 | 62.08 | 83.3% | 0.00 | 79.8% | 9.4% | 0.52x | **78.4** |
+| 3 | **Hawkes Intensity & OFI Filter** | Models & ML | `Non-LLM Algorithm` | **59.18** ±8.3† | 48.49 | 51.69 | **64.02** | 61.84 | 84.0% | 0.01 | 73.2% | 12.5% | 0.63x | 76.4 |
+| 4 | **Open Starter Harness (2-Stage Reference)** ★ | Agent / Harness | `Open Agent Harness` | **57.60** ±5.9† | 49.74 | 51.76 | 60.76 | 60.27 | 91.3% | 0.01 | **84.4%** | 12.9% | 0.45x | 78.0 |
+| 5 | **Walk-Forward GBDT (HistGBM)** | Models & ML | `Non-LLM Algorithm` | **54.63** ±3.9† | 50.80 | 51.43 | 56.89 | 55.57 | 23.3% | 0.00 | 81.8% | **3.2%** | 0.35x | 77.7 |
+| 6 | **Claude Sonnet 5.5 (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **52.67** ±11.1 | 31.39 | 40.49 | 57.42 | 60.10 | **96.0%** | 2202.91 | 58.1% | 10.3% | 0.92x | 54.5 |
+| 7 | **Walk-Forward Regularized Logistic (L2)** | Models & ML | `Non-LLM Algorithm` | **51.02** ±8.3 | 45.34 | 45.65 | 56.68 | 50.72 | 36.7% | 0.11 | 82.5% | 7.8% | 0.65x | 75.7 |
+| 8 | **Session Climatology (Anchor)** | Models & ML | `Non-LLM Baseline` | **50.00** ±0.0 | 50.00 | 50.00 | 50.00 | 50.00 | 10.0% | 0.00 | 66.4% | 7.0% | 0.09x | 72.2 |
+| 9 | **Global Climatology (Past-Only)** | Models & ML | `Non-LLM Baseline` | **44.68** ±6.1 | 38.33 | 43.20 | 46.04 | 44.79 | 6.0% | 0.00 | 52.4% | 0.0% | 0.00x | 68.3 |
+
+> **Latency-Tiered Micro Finding:** Calling bare **Claude Sonnet 5.5 (Fair-Prompt)** directly on `5m`/`30m` fails sub-second execution SLAs (`p95 2202.91ms` vs `200ms`/`500ms`) and drops `5m` to **40.49** (`Micro Ready 54.5` at `$8.40/1k`), whereas on `1h` (`<= 5,000ms` SLA) Claude reaches **60.10** and `96.0%` CF. **`Open Hybrid Micro Harness`** routes `5m`/`30m` through the sub-ms statistical ensemble (`p95 0.01ms`, `100%` SLA pass) and deploys Claude selectively at `1h` (`p95 2835.9ms`), achieving **#1 overall (`60.23`)**, **`100%` SLA compliance across all 6 slices**, and **71% lower cost (`$2.44/1k`)**.
 
 ### Horizon Best-Fit Strategy & Model Tier Guide
 

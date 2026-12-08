@@ -25,6 +25,14 @@ DEFAULT_TOKENIZED_STOCK_SYMBOLS: tuple[str, ...] = (
     "xyz:META",
     "xyz:AMZN",
 )
+# Roadmap v0.3 live HIP-3 commodities & macro-FX perp symbols (verified on Hyperliquid allPerpMetas).
+DEFAULT_COMMODITY_FX_SYMBOLS: tuple[str, ...] = (
+    "xyz:GOLD",
+    "flx:SILVER",
+    "flx:OIL",
+    "xyz:JPY",
+    "km:US500",
+)
 
 # Interval-safe chunk sizes keeping each `/info` request well under 5,000 bars.
 _MAX_CANDLE_CHUNK_MS = 20 * 24 * 3600 * 1000

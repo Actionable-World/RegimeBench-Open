@@ -32,6 +32,7 @@ from regimebench.evaluation import (
     save_submission,
     score_submission,
 )
+from regimebench.harnesses.hybrid_harness import OpenHybridHarness
 from regimebench.harnesses.starter_harness import OpenStarterHarness
 from regimebench.live.runner import run_live_settlement, run_live_snapshot
 from regimebench.schemas import (
@@ -203,7 +204,9 @@ def evaluate_cmd(
     ] = None,
     prompt_mode: Annotated[
         str,
-        typer.Option(help="Prompt mode for LLM adapters: raw | fair | starter-harness"),
+        typer.Option(
+            help="Prompt mode for LLM adapters: raw | fair | starter-harness | hybrid-harness"
+        ),
     ] = "fair",
     method_type: Annotated[
         MethodType | None,
@@ -296,29 +299,6 @@ def evaluate_cmd(
         eff_conc = concurrency if concurrency is not None else (4 if is_cli else 6)
         ckpt_path = out / "checkpoint.jsonl"
 
-        batch_fn = None
-        if prompt_mode == "starter-harness":
-            if adapter in ("python", "claude-cli", "codex-cli"):
-                raise typer.BadParameter("`starter-harness` mode requires an HTTP LLM adapter.")
-            http_adp = build_adapter(adapter, model_id=model, prompt_mode="fair", base_url=base_url)
-            harness = OpenStarterHarness(adapter=http_adp)  # type: ignore[arg-type]
-            resolved_mt = method_type or "open_harness"
-            resolved_name = resolved_name or harness.name
-            open_harness = True
-            predictor = harness.predict
-        else:
-            pm: PromptMode = "raw" if prompt_mode == "raw" else "fair"
-            adp = build_adapter(
-                adapter, model_id=model, prompt_mode=pm, base_url=base_url, effort=effort
-            )
-            resolved_mt = method_type or (
-                "open_harness" if adapter == "python" else PROMPT_MODE_TO_METHOD_TYPE[pm]
-            )
-            resolved_name = resolved_name or f"{model} ({METHOD_TYPE_LABELS[resolved_mt]})"
-            open_harness = adapter != "python"
-            predictor = adp.predict
-            batch_fn = getattr(adp, "predict_batch", None)
-
         last_pct = [-10]
 
         def _on_progress(done: int, total: int) -> None:
@@ -327,19 +307,64 @@ def evaluate_cmd(
                 last_pct[0] = pct
                 console.print(f"[cyan]Progress `{submission_id}`: {done}/{total} ({pct}%)[/cyan]")
 
-        forecasts, cf_forecasts = run_resumable_batched_eval(
-            corpus=corpus,
-            tracks=tracks,
-            horizons=horizons,
-            checkpoint_path=ckpt_path,
-            predict_single=predictor,
-            predict_batch=batch_fn,
-            batch_size=eff_batch,
-            concurrency=eff_conc,
-            include_cf=not skip_cf,
-            resume=resume,
-            progress_cb=_on_progress,
-        )
+        if prompt_mode == "hybrid-harness":
+            hybrid_adp = build_adapter(
+                adapter, model_id=model, prompt_mode="fair", base_url=base_url, effort=effort
+            )
+            hybrid_harness = OpenHybridHarness(adapter=hybrid_adp)
+            resolved_mt = method_type or "open_harness"
+            resolved_name = resolved_name or hybrid_harness.name
+            open_harness = True
+            forecasts, cf_forecasts = hybrid_harness.evaluate_corpus(
+                corpus=corpus,
+                tracks=tracks,
+                horizons=horizons,
+                checkpoint_path=ckpt_path,
+                batch_size=eff_batch,
+                concurrency=eff_conc,
+                include_cf=not skip_cf,
+                resume=resume,
+                progress_cb=_on_progress,
+            )
+        else:
+            batch_fn = None
+            if prompt_mode == "starter-harness":
+                if adapter in ("python", "claude-cli", "codex-cli"):
+                    raise typer.BadParameter("`starter-harness` mode requires an HTTP LLM adapter.")
+                http_adp = build_adapter(
+                    adapter, model_id=model, prompt_mode="fair", base_url=base_url
+                )
+                harness = OpenStarterHarness(adapter=http_adp)  # type: ignore[arg-type]
+                resolved_mt = method_type or "open_harness"
+                resolved_name = resolved_name or harness.name
+                open_harness = True
+                predictor = harness.predict
+            else:
+                pm: PromptMode = "raw" if prompt_mode == "raw" else "fair"
+                adp = build_adapter(
+                    adapter, model_id=model, prompt_mode=pm, base_url=base_url, effort=effort
+                )
+                resolved_mt = method_type or (
+                    "open_harness" if adapter == "python" else PROMPT_MODE_TO_METHOD_TYPE[pm]
+                )
+                resolved_name = resolved_name or f"{model} ({METHOD_TYPE_LABELS[resolved_mt]})"
+                open_harness = adapter != "python"
+                predictor = adp.predict
+                batch_fn = getattr(adp, "predict_batch", None)
+
+            forecasts, cf_forecasts = run_resumable_batched_eval(
+                corpus=corpus,
+                tracks=tracks,
+                horizons=horizons,
+                checkpoint_path=ckpt_path,
+                predict_single=predictor,
+                predict_batch=batch_fn,
+                batch_size=eff_batch,
+                concurrency=eff_conc,
+                include_cf=not skip_cf,
+                resume=resume,
+                progress_cb=_on_progress,
+            )
 
     author_tuple = tuple(a.strip() for a in authors.split(",") if a.strip()) or ("anonymous",)
     mode: EvalMode = "replay"

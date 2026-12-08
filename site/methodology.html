@@ -77,15 +77,24 @@
       </table>
     </div>
 
-    <h2>3. Divisions &amp; Scoring Equations</h2>
+    <h2>3. Five-Horizon Architecture &amp; <code>RegimeBench-Micro</code></h2>
+    <p>In addition to the core <code>Replay-v1</code> swing suite (<code>4h</code> tactical and <code>24h</code> carry over <code>1h</code> bars), <strong>RegimeBench-Micro</strong> (<code>datasets/replay-micro-v1</code>) applies identical zero-leakage causal physics across sub-hour bars:</p>
     <ul>
-      <li><strong>Models &amp; ML:</strong> <code>Non-LLM Baseline</code> · <code>Non-LLM Algorithm</code> · <code>Zero-Shot Model</code> · <code>Fair-Prompt LLM</code> · <code>Fine-Tuned / Distilled Model</code>.</li>
-      <li><strong>Agent / Harness:</strong> <code>Open Agent Harness</code> · <code>Proprietary Harness</code>.</li>
+      <li><strong><code>5m</code> (1m sub-bars &times; 5):</strong> Enforces <code>p95 &le; 200ms</code> execution SLA for market-making skew, child-order pacing, and toxicity circuit breakers.</li>
+      <li><strong><code>30m</code> (5m sub-bars &times; 6) &amp; <code>1h</code> (5m sub-bars &times; 12):</strong> Bridges fast intraday ML filters (<code>&le; 500ms</code>) with hourly TWAP/VWAP semantic overlays (<code>&le; 5,000ms</code>).</li>
+      <li><strong>6 Scale-Free Microstructure Features:</strong> <code>ofi_proxy_z</code>, <code>parkinson_vol_ratio</code>, <code>amihud_illiq_z</code>, <code>micro_jump_rate</code>, <code>spread_proxy_bps</code>, and bounded <code>toxicity_score</code> (plus live <code>l2Book</code> spread/imbalance snapshots).</li>
+      <li><strong>Execution Safety Pillars:</strong> Tracks <strong>Latency SLA Pass Rate</strong>, <strong>Stress Early-Warning Recall</strong>, <strong>False Alarm Rate</strong>, <strong>Churn Ratio</strong>, <strong>Quote Protection (bps)</strong>, and weighted <strong>Micro Readiness (0&ndash;100)</strong>.</li>
     </ul>
-    <pre>Regime Index = clip(50 + 100 * (1 - Brier_model / Brier_session_climatology), 0, 100)
-Composite    = mean(Index across [crypto-4h, crypto-24h, stocks-4h, stocks-24h])
-Track Floor  = min(Index across all 4 slices)
-Econ Utility = clip(1 - P(STRESS) - 0.5*P(QUIET), 0, 1) * sleeve_blend(mom, mr) - turnover * fee_bps</pre>
+
+    <h2>4. Divisions &amp; Scoring Equations</h2>
+    <ul>
+      <li><strong>Models &amp; ML:</strong> <code>Non-LLM Baseline</code> &middot; <code>Non-LLM Algorithm</code> &middot; <code>Zero-Shot Model</code> &middot; <code>Fair-Prompt LLM</code> &middot; <code>Fine-Tuned / Distilled Model</code>.</li>
+      <li><strong>Agent / Harness:</strong> <code>Open Agent Harness</code> &middot; <code>Proprietary Harness</code>.</li>
+    </ul>
+    <pre>Regime Index    = clip(50 + 100 * (1 - Brier_model / Brier_session_climatology), 0, 100)
+Composite       = mean(Index across active suite slices)
+Track Floor     = min(Index across all suite slices)
+Micro Readiness = 0.40*Index + 0.25*SLA_Pass% + 0.20*Stress_Recall% + 0.15*(100 - FalseAlarm%)</pre>
   </main>
 
   <footer id="site-footer"></footer>

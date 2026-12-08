@@ -75,6 +75,8 @@ def compute_horizon_coherence(
         imminent_macro = False
         if pkt24 is not None:
             raw_flag = pkt24.structured_exogenous.get("imminent_macro_24h")
+            if f24.horizon != "24h" and raw_flag is None:
+                raw_flag = pkt24.structured_exogenous.get("imminent_macro_4h")
             imminent_macro = bool(raw_flag)
 
         contradictory = (

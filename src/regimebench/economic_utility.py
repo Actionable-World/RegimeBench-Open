@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from regimebench.schemas import RegimeForecast, StrictModel, TrackId
-from regimebench.taxonomy import Horizon, RegimeState
+from regimebench.taxonomy import HORIZON_TO_MINUTES, Horizon, RegimeState
 
 DEFAULT_FEE_BPS: dict[TrackId, float] = {
     "crypto-24x7": 4.0,
@@ -89,7 +89,7 @@ def compute_economic_utility(
     eff_fee_bps = DEFAULT_FEE_BPS.get(track_id, 5.0) if fee_bps is None else fee_bps
     fee_rate = eff_fee_bps / 10_000.0
     horizon = windows[0].horizon
-    steps_per_year = (365.0 * 24.0 / 4.0) if horizon == "4h" else 365.0
+    steps_per_year = (365.0 * 24.0 * 60.0) / float(HORIZON_TO_MINUTES[horizon])
 
     strat_rets: list[float] = []
     uncond_rets: list[float] = []

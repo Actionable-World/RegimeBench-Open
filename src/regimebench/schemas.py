@@ -12,11 +12,25 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from regimebench.taxonomy import REGIME_STATES, TAXONOMY_VERSION, Horizon, RegimeState
+from regimebench.taxonomy import (
+    ALL_HORIZONS,
+    HORIZON_PROFILES,
+    HORIZON_TO_MINUTES,
+    INTRADAY_HORIZONS,
+    REGIME_STATES,
+    TAXONOMY_VERSION,
+    Horizon,
+    HorizonProfile,
+    RegimeState,
+)
 
 __all__ = [
+    "ALL_HORIZONS",
     "CATEGORY_LABELS",
     "CITATION_RE",
+    "HORIZON_PROFILES",
+    "HORIZON_TO_MINUTES",
+    "INTRADAY_HORIZONS",
     "METHOD_TYPES",
     "METHOD_TYPE_CATEGORY",
     "METHOD_TYPE_LABELS",
@@ -29,6 +43,7 @@ __all__ = [
     "EvalMode",
     "GateAResult",
     "Horizon",
+    "HorizonProfile",
     "LeaderboardCategory",
     "MarketPacket",
     "MethodType",

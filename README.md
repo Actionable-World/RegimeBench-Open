@@ -23,7 +23,8 @@ Existing financial AI benchmarks usually fall into two traps:
   - **`crypto-24x7`:** `BTC`, `ETH`, `SOL` + perpetual funding + Deribit DVOL (`4.0 bps` friction).
   - **`tokenized-stocks`:** 24/7 Hyperliquid HIP-3 `xyz:XYZ100`, `xyz:NVDA`, `xyz:TSLA`, `xyz:AAPL`, `xyz:META`, `xyz:AMZN` + US equity session structure + public FOMC/CPI/NFP schedules (`6.0 bps` friction).
 - **Strict Division & Method-Type Separation:** Never hides weak baselines or blurs bare models vs. multi-agent harnesses. Every submission declares an explicit verified type (`Non-LLM Baseline`, `Non-LLM Algorithm`, `Zero-Shot Model`, `Fair-Prompt LLM`, `Fine-Tuned / Distilled Model`, `Open Agent Harness`, `Proprietary Harness`).
-- **Six Evaluation Pillars:** Normalized **0–100 Regime Index** + **Worst-Track Floor**, **Murphy Decomposition & Top-1 ECE**, **RegimeBench-CF Counterfactual Stress Probes**, **Zero-Parameter Economic Utility Overlay**, **4h vs 24h Horizon Coherence**, and **Cost / Latency Pareto Frontier**.
+- **Six Evaluation Pillars + `RegimeBench-Micro`:** Normalized **0–100 Regime Index** + **Worst-Track Floor**, **Murphy Decomposition & Top-1 ECE**, **RegimeBench-CF Counterfactual Stress Probes**, **Zero-Parameter Economic Utility Overlay**, **Cross-Horizon Coherence**, **Cost / Latency Pareto Frontier**, plus sub-hour **Execution SLA, Early-Warning Recall, False Alarm, Churn & Quote Protection** metrics over `5m` / `30m` / `1h`.
+- **Two-Speed Five-Horizon Architecture (`5m` · `30m` · `1h` · `4h` · `24h`):** Pairs `4h`/`24h` core swing suites with **`RegimeBench-Micro` (`5m` · `30m` · `1h`)** and built-in **Best-Fit Strategy Directives** mapping every horizon and state to concrete execution actions.
 
 ---
 
@@ -46,6 +47,32 @@ Dataset SHA-256: `e96380c904846b18e1abc16f617db037d62484f06e2b86fab876840568f2d5
 
 > **Cross-Lab Finding:** Across Anthropic &amp; OpenAI frontier models under `Fair-Prompt LLM`, **Codex GPT-6 Luna** achieves leaderboard-best **`85.0%` CF Pass** (ahead of Open Starter Harness `84.0%`, Sonnet Fair `80.0%`, Opus `79.0%`, and GBDT `23.0%`), yet drops to **41.85 Index** due to overconfident calibration (`ECE 0.2030`). **Claude Sonnet 5.5 (Fair-Prompt)** leads LLMs at **51.19 Index** (`+1.14` over **Zero-Shot `50.05`**, driven by `+2.52` on Tokenized Stocks and `+6.0%` CF Pass), while **Zero-Shot Sonnet** posts leaderboard-best **`+76.5%` Econ DD Reduction**.  
 > Live portal: **[https://actionable-world.github.io/RegimeBench-Open/](https://actionable-world.github.io/RegimeBench-Open/)**. Run `scripts/run_frontier_cli_baselines.sh` or `scripts/run_frontier_baselines.sh` to evaluate additional models.
+
+---
+
+## Verified `RegimeBench-Micro` Scoreboard (`5m` · `30m` · `1h` — `Replay-Micro-v1`)
+
+1,200 OOS sub-hour windows (`1m`/`5m` real Hyperliquid feeds + 6 microstructure signals) + 150 CF stress probes. Dataset SHA-256: `ff9916548cb92ef2`. Full breakdown: [`LEADERBOARD_MICRO.md`](LEADERBOARD_MICRO.md).
+
+| Rank | System | Division | Method Type | Regime Index | Floor | 5m | 30m | 1h | CF Pass | p95 ms | Stress Rec | FAR | Churn | Micro Ready |
+|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | **EWMA-Markov Filter** ★ | Models & ML | `Non-LLM Baseline` | **59.66** | **50.99** | **53.61** | 63.28 | **62.08** | 83.3% | 0.00 | 79.8% | 9.4% | 0.52x | **78.4** |
+| 2 | **Hawkes Intensity & OFI Filter** | Models & ML | `Non-LLM Algorithm` | **59.18** | 48.49 | 51.69 | **64.02** | 61.84 | 84.0% | 0.01 | 73.2% | 12.5% | 0.63x | 76.4 |
+| 3 | **Open Starter Harness (2-Stage Reference)** ★ | Agent / Harness | `Open Agent Harness` | **57.60** | 49.74 | 51.76 | 60.76 | 60.27 | **91.3%** | 0.01 | **84.4%** | 12.9% | 0.45x | 78.0 |
+| 4 | **Walk-Forward GBDT (HistGBM)** | Models & ML | `Non-LLM Algorithm` | 54.63 | 50.80 | 51.43 | 56.89 | 55.57 | 23.3% | 0.00 | 81.8% | **3.2%** | 0.35x | 77.7 |
+| 5 | **Walk-Forward Regularized Logistic (L2)** | Models & ML | `Non-LLM Algorithm` | 51.02 | 45.34 | 45.65 | 56.68 | 50.72 | 36.7% | 0.11 | 82.5% | 7.8% | 0.65x | 75.7 |
+| 6 | **Session Climatology (Anchor)** | Models & ML | `Non-LLM Baseline` | 50.00 | 50.00 | 50.00 | 50.00 | 50.00 | 10.0% | 0.00 | 66.4% | 7.0% | 0.09x | 72.2 |
+| 7 | **Global Climatology (Past-Only)** | Models & ML | `Non-LLM Baseline` | 44.68 | 38.33 | 43.20 | 46.04 | 44.79 | 6.0% | 0.00 | 52.4% | 0.0% | 0.00x | 68.3 |
+
+### Horizon Best-Fit Strategy & Model Tier Guide
+
+| Horizon | Best-Fit Strategies | Latency SLA (p95) | Recommended Model Tier |
+|---|---|---:|---|
+| `5m` | Market-making spread skew, child-order routing, toxicity circuit breaker | `<= 200 ms` | Fast Micro ML (`hawkes-micro`, `ewma-markov`, GBDT) |
+| `30m` | Intraday breakout vs. MR switching, US open repricing shield, TWAP/VWAP | `<= 500 ms` | Fast Intraday ML / Event-Triggered LLM |
+| `1h` | Hourly TWAP/VWAP pacing, hourly regime allocator, pre-event risk taper | `<= 5,000 ms` | Hybrid Micro-Stat + Agent / LLM Climate |
+| `4h` | Systematic CTA/MR meta-allocator, 08:30 ET macro governor, funding rebalance | `<= 10,000 ms` | Hybrid Causal Stat + Multi-Agent Harness |
+| `24h` | Portfolio VaR/gross targeting, multi-session carry & DVOL hedging, weekend gate | `<= 15,000 ms` | Walk-Forward ML + Macro Event Overlay |
 
 ---
 
@@ -85,8 +112,13 @@ uv run regimebench eval \
 # Independently verify checksums, Gate A citations & recomputed scores
 uv run regimebench verify submissions/community/my_model_fair
 
-# Rebuild static portal JSON & Markdown leaderboard
+# Rebuild static portal JSON & Markdown leaderboards
 uv run regimebench leaderboard build --submissions submissions --dataset datasets/replay-v1
+uv run regimebench leaderboard build --submissions submissions --dataset datasets/replay-micro-v1 --out-json site/data/leaderboard_micro.json --out-md LEADERBOARD_MICRO.md
+
+# Collect & evaluate RegimeBench-Micro baselines
+uv run regimebench collect-micro --output datasets/replay-micro-v1
+uv run regimebench eval --dataset datasets/replay-micro-v1 --baseline hawkes-micro --submission-id hawkes_micro --out submissions/micro/hawkes_micro
 ```
 
 ### 3. Preview the 5-Page Interactive Public Research Portal

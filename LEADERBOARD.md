@@ -2,7 +2,7 @@
 
 - **Dataset:** `replay-v1` (`sha256:e96380c904846b18...`)  
 - **Tracks:** `crypto-24x7` (2026-05-16 .. 2026-12-07), `tokenized-stocks` (2026-05-16 .. 2026-12-07)  
-- **Horizons:** `4h` & `24h` (equal-weight composite; anchor `50.0 = Session Climatology`)  
+- **Horizons:** `4h`, `24h` (equal-weight composite; anchor `50.0 = Session Climatology`)  
 - **Authors:** Thomas & Sean  
 
 ## Method-Type Classification Legend
@@ -10,7 +10,7 @@
 | Label | Category | Description |
 |---|---|---|
 | `Non-LLM Baseline` | Models & ML | Empirical climatology, session-bucket priors, EWMA-Markov filters |
-| `Non-LLM Algorithm` | Models & ML | Strictly walk-forward tabular ML (GBDT / HistGBM / LightGBM / CatBoost) |
+| `Non-LLM Algorithm` | Models & ML | Strictly walk-forward tabular ML (GBDT / HistGBM / Hawkes / Logistic L2) |
 | `Zero-Shot Model` | Models & ML | Raw LLM evaluated with minimal schema-only prompt |
 | `Fair-Prompt LLM` | Models & ML | Single-pass LLM using the standardized open domain rubric |
 | `Fine-Tuned / Distilled Model` | Models & ML | Domain fine-tuned or distilled local model weights |
@@ -20,7 +20,7 @@
 ## All Verified Submissions (Composite Ranking)
 
 | Rank | System | Category | Method Type | Regime Index | Floor | Crypto | Tokenized Stocks | 4h | 24h | BSS | ECE | CF Pass | Econ DD Red | Coherence | $/1k |
-|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | **Walk-Forward GBDT (HistGBM)** ★ | Models & ML | `Non-LLM Algorithm` | **55.33** | 53.07 | 55.77 | 54.89 | 56.23 | 54.44 | +0.0533 | 0.0646 | 23.0% | +57.2% | 49.1 | $0.00 |
 | 2 | **EWMA-Markov Filter** ★ | Models & ML | `Non-LLM Baseline` | **53.90** | 50.82 | 54.14 | 53.67 | 56.43 | 51.37 | +0.0390 | 0.1036 | 67.0% | +70.1% | 71.4 | $0.00 |
 | 3 | **Open Starter Harness (2-Stage Reference)** ★ | Agent / Harness | `Open Agent Harness` | **52.53** | 49.04 | 53.35 | 51.72 | 55.52 | 49.54 | +0.0253 | 0.1204 | 84.0% | +68.7% | 52.4 | $0.00 |
@@ -34,7 +34,7 @@
 ## Track A — Models & ML
 
 | Rank | System | Category | Method Type | Regime Index | Floor | Crypto | Tokenized Stocks | 4h | 24h | BSS | ECE | CF Pass | Econ DD Red | Coherence | $/1k |
-|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | **Walk-Forward GBDT (HistGBM)** ★ | Models & ML | `Non-LLM Algorithm` | **55.33** | 53.07 | 55.77 | 54.89 | 56.23 | 54.44 | +0.0533 | 0.0646 | 23.0% | +57.2% | 49.1 | $0.00 |
 | 2 | **EWMA-Markov Filter** ★ | Models & ML | `Non-LLM Baseline` | **53.90** | 50.82 | 54.14 | 53.67 | 56.43 | 51.37 | +0.0390 | 0.1036 | 67.0% | +70.1% | 71.4 | $0.00 |
 | 3 | **Claude Sonnet 5.5 (Fair-Prompt)** | Models & ML | `Fair-Prompt LLM` | **51.19** | 46.83 | 51.69 | 50.70 | 54.25 | 48.14 | +0.0119 | 0.1181 | 80.0% | +71.3% | 82.1 | $7.94 |
@@ -47,7 +47,14 @@
 ## Track B — Agent / Harness
 
 | Rank | System | Category | Method Type | Regime Index | Floor | Crypto | Tokenized Stocks | 4h | 24h | BSS | ECE | CF Pass | Econ DD Red | Coherence | $/1k |
-|---:|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | **Open Starter Harness (2-Stage Reference)** ★ | Agent / Harness | `Open Agent Harness` | **52.53** | 49.04 | 53.35 | 51.72 | 55.52 | 49.54 | +0.0253 | 0.1204 | 84.0% | +68.7% | 52.4 | $0.00 |
+
+## Horizon Best-Fit Strategy & Model Tier Guide
+
+| Horizon | Scenario Focus | Latency SLA (p95) | Recommended Model Tier | Best-Fit Strategies |
+|---|---|---:|---|---|
+| `4h` | 4h Tactical Rebalancing | `<= 10000 ms` | Hybrid Causal Stat Anchor + 4-Persona Agent Harness | 4h systematic CTA / momentum vs mean-reversion meta-allocator; US pre-open 08:30 ET macro print & session-handoff risk governor; Cross-track perp funding & basis rebalancing |
+| `24h` | 24h Daily Carry & Portfolio Risk | `<= 15000 ms` | Causal Walk-Forward ML + Macro Event Risk Overlay | Daily portfolio VaR / gross-exposure targeting & drawdown governor; Multi-session carry, funding-rate arbitrage, and DVOL hedging; Weekend & macro-event capital preservation gating |
 
 _★ marks non-dominated entries on the Skill / Cost / Latency Pareto frontier within their category._

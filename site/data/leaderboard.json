@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_utc": "2026-12-08T04:56:44.296473+00:00",
+  "generated_utc": "2026-12-08T07:02:50.600344+00:00",
   "authors": [
     "Thomas",
     "Sean"
@@ -44,6 +44,118 @@
       "test.parquet": "7aa1e2ea2ad85fa1fc20a62fa1f1a98903857571c30cfa40435c95e5ca54b81b"
     },
     "dataset_sha256": "e96380c904846b18e1abc16f617db037d62484f06e2b86fab876840568f2d56e"
+  },
+  "horizon_profiles": {
+    "5m": {
+      "horizon": "5m",
+      "suite": "micro",
+      "display_name": "5m Execution Microstructure",
+      "bar_interval": "1m",
+      "sub_bars_per_window": 5,
+      "latency_sla_p95_ms": 200.0,
+      "recommended_model_tier": "Fast Micro ML (Hawkes / L2 Logistic / GBDT, <200ms)",
+      "scenario_summary": "Sub-5-minute execution, quote inventory protection, and toxic-flow avoidance conditioned on slower 1h/4h semantic priors.",
+      "best_fit_strategies": [
+        "Market-making spread & skew modulation (widen/pull quotes on STRESS)",
+        "Child-order execution routing (aggressive vs passive TWAP slicing)",
+        "Short-interval inventory & liquidation-toxicity circuit breaker"
+      ],
+      "state_directives": {
+        "STRESS_LIQUIDITY": "Pull tight passive quotes, widen spreads >=2.5x, halt aggressive inventory builds.",
+        "QUIET_ILLIQUID": "Pause fee-bleeding taker orders; quote only at wide passive queue edge.",
+        "DISPERSION_IDIO": "Switch from basket hedge to asset-specific quoting & pair-arb routing.",
+        "TREND_ORDERLY": "Lean passive fills along trend direction; delay counter-trend fades.",
+        "RANGE_ACTIVE": "Run tight symmetric MM & passive limit rebating across range bounds."
+      }
+    },
+    "30m": {
+      "horizon": "30m",
+      "suite": "micro",
+      "display_name": "30m Intraday Scalping & Open",
+      "bar_interval": "5m",
+      "sub_bars_per_window": 6,
+      "latency_sla_p95_ms": 500.0,
+      "recommended_model_tier": "Fast Intraday ML / Event-Triggered LLM (<500ms)",
+      "scenario_summary": "Short-horizon breakout/reversion gating around US RTH opens, funding intervals, and intraday liquidity pockets.",
+      "best_fit_strategies": [
+        "Intraday breakout vs mean-reversion sleeve switching",
+        "Session-open & macro-print repricing shield (30m risk gate)",
+        "Dynamic TWAP / VWAP execution pacing over half-hour slices"
+      ],
+      "state_directives": {
+        "STRESS_LIQUIDITY": "Flatten scalping leverage to <=0.2x; widen stops and switch to taker-exit on spikes.",
+        "QUIET_ILLIQUID": "Throttle execution slice rate; avoid breakout chasing inside sub-cost noise.",
+        "DISPERSION_IDIO": "Run cross-asset statistical arbitrage & single-name momentum dispersion.",
+        "TREND_ORDERLY": "Deploy short-horizon momentum & trailing stops with front-loaded execution.",
+        "RANGE_ACTIVE": "Deploy VWAP/grid mean-reversion around 30m intraday value area."
+      }
+    },
+    "1h": {
+      "horizon": "1h",
+      "suite": "micro",
+      "display_name": "1h Hourly Climate & TWAP",
+      "bar_interval": "5m",
+      "sub_bars_per_window": 12,
+      "latency_sla_p95_ms": 5000.0,
+      "recommended_model_tier": "Hybrid Micro-Stat + Agent / LLM Climate Overlay (<5s)",
+      "scenario_summary": "Actionable hourly market climate linking sub-hour execution algorithms with news catalysts and macro calendar context.",
+      "best_fit_strategies": [
+        "Multi-asset hourly TWAP / VWAP scheduling & execution urgency control",
+        "Hourly trend-following vs mean-reversion regime allocator",
+        "Pre-event risk tapering ahead of US macro releases & RTH open"
+      ],
+      "state_directives": {
+        "STRESS_LIQUIDITY": "Cut portfolio gross <=0.25x and defer discretionary rebalancing until vol subsides.",
+        "QUIET_ILLIQUID": "Run slow passive TWAP; suppress high-turnover alpha signals below fee hurdle.",
+        "DISPERSION_IDIO": "Allocate budget to single-name / equity-vs-crypto relative-value sleeves.",
+        "TREND_ORDERLY": "Scale directional trend/momentum weight up; trail risk rather than profit-taking early.",
+        "RANGE_ACTIVE": "Favor two-way rebalancing, funding capture, and bounded mean-reversion."
+      }
+    },
+    "4h": {
+      "horizon": "4h",
+      "suite": "core",
+      "display_name": "4h Tactical Rebalancing",
+      "bar_interval": "1h",
+      "sub_bars_per_window": 4,
+      "latency_sla_p95_ms": 10000.0,
+      "recommended_model_tier": "Hybrid Causal Stat Anchor + 4-Persona Agent Harness",
+      "scenario_summary": "Core swing/tactical regime budgeting aligned with crypto 4h funding cycles and US pre-market / RTH / after-hours session transitions.",
+      "best_fit_strategies": [
+        "4h systematic CTA / momentum vs mean-reversion meta-allocator",
+        "US pre-open 08:30 ET macro print & session-handoff risk governor",
+        "Cross-track perp funding & basis rebalancing"
+      ],
+      "state_directives": {
+        "STRESS_LIQUIDITY": "De-risk gross leverage heavily ahead of macro shocks or cross-asset vol spikes.",
+        "QUIET_ILLIQUID": "Park idle risk capital; avoid fee drag on weekend tokenized equities or dead crypto ranges.",
+        "DISPERSION_IDIO": "Rotate from beta-heavy index trades into market-neutral stock/token dispersion.",
+        "TREND_ORDERLY": "Hold full directional breakout/momentum exposure with reduced turnover.",
+        "RANGE_ACTIVE": "Harvest mean-reversion swings and funding carry within bounded risk limits."
+      }
+    },
+    "24h": {
+      "horizon": "24h",
+      "suite": "core",
+      "display_name": "24h Daily Carry & Portfolio Risk",
+      "bar_interval": "1h",
+      "sub_bars_per_window": 24,
+      "latency_sla_p95_ms": 15000.0,
+      "recommended_model_tier": "Causal Walk-Forward ML + Macro Event Risk Overlay",
+      "scenario_summary": "Multi-session daily risk carry covering full US + Asia + Europe cycles, FOMC/CPI/NFP countdowns, and weekend liquidity gaps.",
+      "best_fit_strategies": [
+        "Daily portfolio VaR / gross-exposure targeting & drawdown governor",
+        "Multi-session carry, funding-rate arbitrage, and DVOL hedging",
+        "Weekend & macro-event capital preservation gating"
+      ],
+      "state_directives": {
+        "STRESS_LIQUIDITY": "Raise portfolio cash/stablecoin buffer and activate tail-risk hedges over 24h.",
+        "QUIET_ILLIQUID": "Keep carry hedges light; cut daily turnover target until realized range > 2x cost.",
+        "DISPERSION_IDIO": "Focus daily capital on idiosyncratic stock/sector spreads rather than net beta.",
+        "TREND_ORDERLY": "Sustain multi-session trend carry without premature intraday exit churn.",
+        "RANGE_ACTIVE": "Target balanced daily carry, theta/funding yield, and symmetric range bounds."
+      }
+    }
   },
   "method_types": [
     {
@@ -117,7 +229,7 @@
         "notes": "",
         "created_utc": "2026-12-07T14:52:25.079435Z"
       },
-      "evaluated_utc": "2026-12-08T04:56:43.785939Z",
+      "evaluated_utc": "2026-12-08T07:02:50.262604Z",
       "composite_regime_index": 55.33252487816056,
       "worst_track_index": 53.07257170849239,
       "track_indices": {
@@ -227,7 +339,7 @@
           "bootstrap_vs_session_clim": {
             "mean_diff": 0.04576524493300508,
             "ci_low": 0.02665816907616573,
-            "ci_high": 0.06673384710379798,
+            "ci_high": 0.066733847103798,
             "p_value": 0.0,
             "n_boot": 1000,
             "block_len": 6
@@ -2152,7 +2264,8 @@
         "p50_latency_ms": 0.0001,
         "p95_latency_ms": 0.00019999999999999998
       },
-      "is_pareto_optimal": true
+      "is_pareto_optimal": true,
+      "micro_metrics": null
     },
     {
       "schema_version": 1,
@@ -2179,7 +2292,7 @@
         "notes": "",
         "created_utc": "2026-12-07T14:52:04.326202Z"
       },
-      "evaluated_utc": "2026-12-08T04:56:43.450329Z",
+      "evaluated_utc": "2026-12-08T07:02:50.018163Z",
       "composite_regime_index": 53.90214730196985,
       "worst_track_index": 50.8170567181917,
       "track_indices": {
@@ -2287,7 +2400,7 @@
             "uncertainty_error_spearman": 0.14830465806698032
           },
           "bootstrap_vs_session_clim": {
-            "mean_diff": 0.05938489722794265,
+            "mean_diff": 0.05938489722794264,
             "ci_low": 0.01818041444620589,
             "ci_high": 0.106558685862512,
             "p_value": 0.001,
@@ -2751,7 +2864,7 @@
             "uncertainty_error_spearman": -0.0799727425823365
           },
           "bootstrap_vs_session_clim": {
-            "mean_diff": 0.006062197645703736,
+            "mean_diff": 0.006062197645703735,
             "ci_low": -0.04945132409634455,
             "ci_high": 0.06196766390504443,
             "p_value": 0.407,
@@ -3220,8 +3333,8 @@
             "uncertainty_error_spearman": 0.2061546207399434
           },
           "bootstrap_vs_session_clim": {
-            "mean_diff": 0.039355673759500366,
-            "ci_low": 0.010383067448328533,
+            "mean_diff": 0.03935567375950037,
+            "ci_low": 0.010383067448328537,
             "ci_high": 0.07203477026006383,
             "p_value": 0.005,
             "n_boot": 1000,
@@ -4170,7 +4283,8 @@
         "p50_latency_ms": 0.0,
         "p95_latency_ms": 0.00019999999999999998
       },
-      "is_pareto_optimal": true
+      "is_pareto_optimal": true,
+      "micro_metrics": null
     },
     {
       "schema_version": 1,
@@ -4197,7 +4311,7 @@
         "notes": "",
         "created_utc": "2026-12-07T14:52:25.852435Z"
       },
-      "evaluated_utc": "2026-12-08T04:56:43.678069Z",
+      "evaluated_utc": "2026-12-08T07:02:50.181541Z",
       "composite_regime_index": 52.53211264305568,
       "worst_track_index": 49.04430975998031,
       "track_indices": {
@@ -4768,7 +4882,7 @@
             "uncertainty_error_spearman": -0.06660879529158492
           },
           "bootstrap_vs_session_clim": {
-            "mean_diff": 0.00027756380025586064,
+            "mean_diff": 0.0002775638002558597,
             "ci_low": -0.05818667517025036,
             "ci_high": 0.06024683477549263,
             "p_value": 0.481,
@@ -5227,7 +5341,7 @@
           },
           "bootstrap_vs_session_clim": {
             "mean_diff": 0.03190502577392758,
-            "ci_low": 0.006671669996051489,
+            "ci_low": 0.006671669996051488,
             "ci_high": 0.05996289915719584,
             "p_value": 0.005,
             "n_boot": 1000,
@@ -6170,7 +6284,8 @@
         "p50_latency_ms": 0.0045,
         "p95_latency_ms": 0.0048
       },
-      "is_pareto_optimal": true
+      "is_pareto_optimal": true,
+      "micro_metrics": null
     },
     {
       "schema_version": 1,
@@ -6197,7 +6312,7 @@
         "notes": "",
         "created_utc": "2026-12-07T16:07:23.149185Z"
       },
-      "evaluated_utc": "2026-12-08T04:56:44.000588Z",
+      "evaluated_utc": "2026-12-08T07:02:50.419932Z",
       "composite_regime_index": 51.19293240279187,
       "worst_track_index": 46.833034186365886,
       "track_indices": {
@@ -6768,7 +6883,7 @@
             "uncertainty_error_spearman": 0.132349831816164
           },
           "bootstrap_vs_session_clim": {
-            "mean_diff": -0.0040982026396692945,
+            "mean_diff": -0.004098202639669295,
             "ci_low": -0.09806021945631768,
             "ci_high": 0.10221931872609782,
             "p_value": 0.54,
@@ -8175,7 +8290,8 @@
         "p50_latency_ms": 2058.45,
         "p95_latency_ms": 2288.3
       },
-      "is_pareto_optimal": false
+      "is_pareto_optimal": false,
+      "micro_metrics": null
     },
     {
       "schema_version": 1,
@@ -8202,7 +8318,7 @@
         "notes": "",
         "created_utc": "2026-12-07T20:35:00.036631Z"
       },
-      "evaluated_utc": "2026-12-08T04:56:44.181670Z",
+      "evaluated_utc": "2026-12-08T07:02:50.522146Z",
       "composite_regime_index": 50.05361272813522,
       "worst_track_index": 45.32179009000896,
       "track_indices": {
@@ -10186,7 +10302,8 @@
         "p50_latency_ms": 1951.3,
         "p95_latency_ms": 2089.5
       },
-      "is_pareto_optimal": false
+      "is_pareto_optimal": false,
+      "micro_metrics": null
     },
     {
       "schema_version": 1,
@@ -10213,7 +10330,7 @@
         "notes": "",
         "created_utc": "2026-12-07T14:47:07.723081Z"
       },
-      "evaluated_utc": "2026-12-08T04:56:43.567176Z",
+      "evaluated_utc": "2026-12-08T07:02:50.098343Z",
       "composite_regime_index": 50.0,
       "worst_track_index": 50.0,
       "track_indices": {
@@ -12265,7 +12382,8 @@
         "p50_latency_ms": 0.0,
         "p95_latency_ms": 9.999999999999999e-05
       },
-      "is_pareto_optimal": false
+      "is_pareto_optimal": false,
+      "micro_metrics": null
     },
     {
       "schema_version": 1,
@@ -12292,7 +12410,7 @@
         "notes": "",
         "created_utc": "2026-12-07T16:25:29.311209Z"
       },
-      "evaluated_utc": "2026-12-08T04:56:43.893695Z",
+      "evaluated_utc": "2026-12-08T07:02:50.343287Z",
       "composite_regime_index": 47.839887375699405,
       "worst_track_index": 43.44048645650969,
       "track_indices": {
@@ -14271,7 +14389,8 @@
         "p50_latency_ms": 2895.7,
         "p95_latency_ms": 3260.0
       },
-      "is_pareto_optimal": false
+      "is_pareto_optimal": false,
+      "micro_metrics": null
     },
     {
       "schema_version": 1,
@@ -14298,7 +14417,7 @@
         "notes": "",
         "created_utc": "2026-12-07T14:47:06.982489Z"
       },
-      "evaluated_utc": "2026-12-08T04:56:43.340899Z",
+      "evaluated_utc": "2026-12-08T07:02:49.936204Z",
       "composite_regime_index": 47.51533090439947,
       "worst_track_index": 42.97527301777746,
       "track_indices": {
@@ -14890,9 +15009,9 @@
             "uncertainty_error_spearman": null
           },
           "bootstrap_vs_session_clim": {
-            "mean_diff": -3.177138118908134e-05,
+            "mean_diff": -3.1771381189082264e-05,
             "ci_low": -0.0016765894276462722,
-            "ci_high": 0.0015910068921433126,
+            "ci_high": 0.001591006892143311,
             "p_value": 0.51,
             "n_boot": 1000,
             "block_len": 6
@@ -16356,7 +16475,8 @@
         "p50_latency_ms": 0.0005,
         "p95_latency_ms": 0.0006
       },
-      "is_pareto_optimal": false
+      "is_pareto_optimal": false,
+      "micro_metrics": null
     },
     {
       "schema_version": 1,
@@ -16383,7 +16503,7 @@
         "notes": "",
         "created_utc": "2026-12-07T17:57:14.846981Z"
       },
-      "evaluated_utc": "2026-12-08T04:56:44.295190Z",
+      "evaluated_utc": "2026-12-08T07:02:50.599224Z",
       "composite_regime_index": 41.85332979131613,
       "worst_track_index": 37.73713136590096,
       "track_indices": {
@@ -18356,7 +18476,8 @@
         "p50_latency_ms": 5215.51,
         "p95_latency_ms": 18675.838499999998
       },
-      "is_pareto_optimal": false
+      "is_pareto_optimal": false,
+      "micro_metrics": null
     }
   ],
   "live": {

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "submission_id": "session_climatology",
+  "name": "Session Climatology (Index 50.0 Anchor)",
+  "category": "models_ml",
+  "method_type": "non_llm_baseline",
+  "method_label": "Non-LLM Baseline",
+  "verification_status": "reproducible_open",
+  "mode": "replay",
+  "dataset_version": "replay-micro-v1",
+  "dataset_sha256": "ff9916548cb92ef2aecf67825aa3b7a3ce4ee4909b77912a478f23aa6ee99953",
+  "provider": "regimebench-builtin",
+  "model_id": "session-climatology",
+  "open_weights": true,
+  "open_harness": true,
+  "authors": [
+    "Thomas",
+    "Sean"
+  ],
+  "repo_or_url": "https://github.com/Actionable-World/RegimeBench-Open",
+  "notes": "",
+  "created_utc": "2026-12-08T06:59:09.760073Z"
+}

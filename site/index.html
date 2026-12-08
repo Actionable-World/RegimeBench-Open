@@ -31,7 +31,8 @@
         <h1>Market Regime Forecasting Leaderboard</h1>
         <p>
           Evaluating calibrated 5-state probabilistic regime forecasts across <strong>24/7 Crypto</strong> and
-          <strong>Tokenized US Stocks (HIP-3)</strong> over <code>4h</code> and <code>24h</code> horizons.
+          <strong>Tokenized US Stocks (HIP-3)</strong> — spanning core swing horizons (<code>4h</code> · <code>24h</code>) and
+          <strong>RegimeBench-Micro</strong> intraday execution horizons (<code>5m</code> · <code>30m</code> · <code>1h</code>).
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#leaderboard-workspace">Rankings ↓</a>
@@ -77,7 +78,8 @@
         <div class="control-row">
           <span class="control-label">Eval Mode</span>
           <div class="btn-group" id="mode-tabs">
-            <button type="button" class="filter-btn active" data-mode="replay">Replay-v1 (OOS)</button>
+            <button type="button" class="filter-btn active" data-mode="replay">Replay-v1 (4h · 24h)</button>
+            <button type="button" class="filter-btn" data-mode="micro">RegimeBench-Micro (5m · 30m · 1h)</button>
             <button type="button" class="filter-btn" data-mode="live">Live (Commit)</button>
           </div>
         </div>
@@ -123,6 +125,10 @@
     </div>
 
     <div id="replay-panel">
+      <div class="card" id="strategy-directive-card" style="margin-bottom:14px;">
+        <div class="muted" style="font-size:12.5px;">Loading horizon strategy directives...</div>
+      </div>
+
       <div class="viz-card" id="primary-viz-card">
         <div class="viz-header">
           <div>
@@ -154,9 +160,9 @@
               <th class="num" data-sort="ece">ECE ↓</th>
               <th class="num" data-sort="cf">CF Pass</th>
               <th class="num" data-sort="econ">Econ DD</th>
-              <th class="num" data-sort="coh">Coh</th>
+              <th class="num" data-sort="coh" id="coh-col-header">Coh</th>
               <th class="num" data-sort="cost">$/1k</th>
-              <th class="num" data-sort="lat">p50 ms</th>
+              <th class="num" data-sort="lat" id="lat-col-header">p50 ms</th>
             </tr>
           </thead>
           <tbody id="leaderboard-body">

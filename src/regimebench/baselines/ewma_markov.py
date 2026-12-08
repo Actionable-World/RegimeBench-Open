@@ -15,7 +15,7 @@ from regimebench.schemas import (
     SemanticFactorVector,
     TelemetryRecord,
 )
-from regimebench.taxonomy import HORIZON_TO_HOURS, REGIME_STATES, RegimeState
+from regimebench.taxonomy import HORIZON_EMBARGO_STEPS, REGIME_STATES, RegimeState
 
 
 def _fget(pkt: MarketPacket, *keys: str, default: float = 0.0) -> float:
@@ -66,7 +66,7 @@ class EwmaMarkovBaseline:
             _update(w)
 
         horizon = test_windows[0].horizon if test_windows else "4h"
-        embargo = max(1, HORIZON_TO_HOURS[horizon] // 4)
+        embargo = HORIZON_EMBARGO_STEPS.get(horizon, 1)
 
         def _score_packet(pkt: MarketPacket, latency_ms: float) -> RegimeForecast:
             prev_s = str(pkt.market_microstructure.get("prev_settled_state", "RANGE_ACTIVE"))

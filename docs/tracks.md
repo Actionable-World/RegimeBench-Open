@@ -12,13 +12,14 @@ One core empirical finding behind **RegimeBench-Open** is that 24/7 perpetual cr
 | **Dominant Regime Drivers** | Leverage crowding, IV/RV volatility risk premium, cross-major contagion | US RTH open/close, 08:30 ET macro jumps (`session_macro_830`), weekend/holiday off-hours illiquidity |
 | **Evaluation Failure Mode** | Session heuristics alone fail (`BTC/ETH` trade continuously) | Unconditioned crypto priors miss weekend sub-cost compression & scheduled macro repricing |
 
-## Benchmark Track Governance
+## Multi-Horizon Two-Speed Governance
 
-To prevent models from gaming the headline leaderboard by excelling at US market hours while failing on continuous crypto (or vice versa):
-1. Both tracks are scored across **both `4h` and `24h` horizons** (`4` slices total).
-2. Headline ranking reports the **equal-weight Composite Regime Index** alongside the **Worst-Track Floor** (`min` slice score).
+To prevent models from gaming the headline leaderboard by excelling at US market hours while failing on continuous crypto (or excelling at daily carry while failing sub-second execution):
+1. **Core Swing Suite (`Replay-v1`, `1h` bars):** Both tracks are scored across `4h` (tactical) and `24h` (carry) horizons (`4` slices total, `960` OOS + `100` CF).
+2. **`RegimeBench-Micro` Suite (`Replay-Micro-v1`, `1m`/`5m` sub-bars):** Both tracks are scored across **`5m`** (`<= 200ms` SLA), **`30m`** (`<= 500ms` SLA), and **`1h`** (`<= 5,000ms` SLA) (`6` slices total, `1,200` OOS + `150` CF) with execution safety metrics (SLA pass rate, Stress early-warning recall, False Alarm Rate, Churn ratio, Quote protection bps).
+3. **Headline Metrics:** Reports the **equal-weight Composite Regime Index** alongside the **Worst-Track Floor** (`min` slice score), paired with per-horizon **Best-Fit Strategy Directives**.
 
-## Planned Track Extensions (`v0.2` – `v0.3`)
+## Planned Track Extensions (`v0.3`+)
 - **`cross-asset`:** Joint crypto × equity macro-contagion and weekend gap resolution windows.
 - **`us-equities-rth`:** Traditional cash-equity / ETF (`SPY`, `QQQ`, `NVDA`, `TSLA`) benchmark for TradFi comparisons.
-- **`commodities-fx`:** On-chain tokenized commodities (`GOLD`, `SILVER`, `CL`) and major FX perpetuals.
+- **`commodities-fx`:** On-chain tokenized commodities (`GOLD`, `OIL`) and major FX perpetuals.

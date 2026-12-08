@@ -9,9 +9,189 @@ from typing import Literal
 
 TAXONOMY_VERSION: Literal["regime-tax-v2"] = "regime-tax-v2"
 
-Horizon = Literal["4h", "24h"]
+Horizon = Literal["5m", "30m", "1h", "4h", "24h"]
 HORIZONS: tuple[Horizon, ...] = ("4h", "24h")
+INTRADAY_HORIZONS: tuple[Horizon, ...] = ("5m", "30m", "1h")
+MICRO_HORIZONS: tuple[Horizon, ...] = ("5m", "30m")
+ALL_HORIZONS: tuple[Horizon, ...] = ("5m", "30m", "1h", "4h", "24h")
 HORIZON_TO_HOURS: dict[Horizon, int] = {"4h": 4, "24h": 24}
+HORIZON_TO_MINUTES: dict[Horizon, int] = {
+    "5m": 5,
+    "30m": 30,
+    "1h": 60,
+    "4h": 240,
+    "24h": 1440,
+}
+HORIZON_EMBARGO_STEPS: dict[Horizon, int] = {
+    "5m": 1,
+    "30m": 1,
+    "1h": 1,
+    "4h": 1,
+    "24h": 6,
+}
+
+
+@dataclass(frozen=True, slots=True)
+class HorizonProfile:
+    """Strategy scenario metadata, latency SLA, and execution directives for one horizon."""
+
+    horizon: Horizon
+    suite: Literal["micro", "core"]
+    display_name: str
+    bar_interval: Literal["1m", "5m", "1h"]
+    sub_bars_per_window: int
+    latency_sla_p95_ms: float
+    recommended_model_tier: str
+    scenario_summary: str
+    best_fit_strategies: tuple[str, ...]
+    state_directives: dict[RegimeState, str]
+
+
+HORIZON_PROFILES: dict[Horizon, HorizonProfile] = {
+    "5m": HorizonProfile(
+        horizon="5m",
+        suite="micro",
+        display_name="5m Execution Microstructure",
+        bar_interval="1m",
+        sub_bars_per_window=5,
+        latency_sla_p95_ms=200.0,
+        recommended_model_tier="Fast Micro ML (Hawkes / L2 Logistic / GBDT, <200ms)",
+        scenario_summary=(
+            "Sub-5-minute execution, quote inventory protection, and toxic-flow avoidance "
+            "conditioned on slower 1h/4h semantic priors."
+        ),
+        best_fit_strategies=(
+            "Market-making spread & skew modulation (widen/pull quotes on STRESS)",
+            "Child-order execution routing (aggressive vs passive TWAP slicing)",
+            "Short-interval inventory & liquidation-toxicity circuit breaker",
+        ),
+        state_directives={
+            "STRESS_LIQUIDITY": "Pull tight passive quotes, widen spreads >=2.5x, halt aggressive inventory builds.",
+            "QUIET_ILLIQUID": "Pause fee-bleeding taker orders; quote only at wide passive queue edge.",
+            "DISPERSION_IDIO": "Switch from basket hedge to asset-specific quoting & pair-arb routing.",
+            "TREND_ORDERLY": "Lean passive fills along trend direction; delay counter-trend fades.",
+            "RANGE_ACTIVE": "Run tight symmetric MM & passive limit rebating across range bounds.",
+        },
+    ),
+    "30m": HorizonProfile(
+        horizon="30m",
+        suite="micro",
+        display_name="30m Intraday Scalping & Open",
+        bar_interval="5m",
+        sub_bars_per_window=6,
+        latency_sla_p95_ms=500.0,
+        recommended_model_tier="Fast Intraday ML / Event-Triggered LLM (<500ms)",
+        scenario_summary=(
+            "Short-horizon breakout/reversion gating around US RTH opens, funding intervals, "
+            "and intraday liquidity pockets."
+        ),
+        best_fit_strategies=(
+            "Intraday breakout vs mean-reversion sleeve switching",
+            "Session-open & macro-print repricing shield (30m risk gate)",
+            "Dynamic TWAP / VWAP execution pacing over half-hour slices",
+        ),
+        state_directives={
+            "STRESS_LIQUIDITY": "Flatten scalping leverage to <=0.2x; widen stops and switch to taker-exit on spikes.",
+            "QUIET_ILLIQUID": "Throttle execution slice rate; avoid breakout chasing inside sub-cost noise.",
+            "DISPERSION_IDIO": "Run cross-asset statistical arbitrage & single-name momentum dispersion.",
+            "TREND_ORDERLY": "Deploy short-horizon momentum & trailing stops with front-loaded execution.",
+            "RANGE_ACTIVE": "Deploy VWAP/grid mean-reversion around 30m intraday value area.",
+        },
+    ),
+    "1h": HorizonProfile(
+        horizon="1h",
+        suite="micro",
+        display_name="1h Hourly Climate & TWAP",
+        bar_interval="5m",
+        sub_bars_per_window=12,
+        latency_sla_p95_ms=5000.0,
+        recommended_model_tier="Hybrid Micro-Stat + Agent / LLM Climate Overlay (<5s)",
+        scenario_summary=(
+            "Actionable hourly market climate linking sub-hour execution algorithms with "
+            "news catalysts and macro calendar context."
+        ),
+        best_fit_strategies=(
+            "Multi-asset hourly TWAP / VWAP scheduling & execution urgency control",
+            "Hourly trend-following vs mean-reversion regime allocator",
+            "Pre-event risk tapering ahead of US macro releases & RTH open",
+        ),
+        state_directives={
+            "STRESS_LIQUIDITY": "Cut portfolio gross <=0.25x and defer discretionary rebalancing until vol subsides.",
+            "QUIET_ILLIQUID": "Run slow passive TWAP; suppress high-turnover alpha signals below fee hurdle.",
+            "DISPERSION_IDIO": "Allocate budget to single-name / equity-vs-crypto relative-value sleeves.",
+            "TREND_ORDERLY": "Scale directional trend/momentum weight up; trail risk rather than profit-taking early.",
+            "RANGE_ACTIVE": "Favor two-way rebalancing, funding capture, and bounded mean-reversion.",
+        },
+    ),
+    "4h": HorizonProfile(
+        horizon="4h",
+        suite="core",
+        display_name="4h Tactical Rebalancing",
+        bar_interval="1h",
+        sub_bars_per_window=4,
+        latency_sla_p95_ms=10000.0,
+        recommended_model_tier="Hybrid Causal Stat Anchor + 4-Persona Agent Harness",
+        scenario_summary=(
+            "Core swing/tactical regime budgeting aligned with crypto 4h funding cycles and "
+            "US pre-market / RTH / after-hours session transitions."
+        ),
+        best_fit_strategies=(
+            "4h systematic CTA / momentum vs mean-reversion meta-allocator",
+            "US pre-open 08:30 ET macro print & session-handoff risk governor",
+            "Cross-track perp funding & basis rebalancing",
+        ),
+        state_directives={
+            "STRESS_LIQUIDITY": "De-risk gross leverage heavily ahead of macro shocks or cross-asset vol spikes.",
+            "QUIET_ILLIQUID": "Park idle risk capital; avoid fee drag on weekend tokenized equities or dead crypto ranges.",
+            "DISPERSION_IDIO": "Rotate from beta-heavy index trades into market-neutral stock/token dispersion.",
+            "TREND_ORDERLY": "Hold full directional breakout/momentum exposure with reduced turnover.",
+            "RANGE_ACTIVE": "Harvest mean-reversion swings and funding carry within bounded risk limits.",
+        },
+    ),
+    "24h": HorizonProfile(
+        horizon="24h",
+        suite="core",
+        display_name="24h Daily Carry & Portfolio Risk",
+        bar_interval="1h",
+        sub_bars_per_window=24,
+        latency_sla_p95_ms=15000.0,
+        recommended_model_tier="Causal Walk-Forward ML + Macro Event Risk Overlay",
+        scenario_summary=(
+            "Multi-session daily risk carry covering full US + Asia + Europe cycles, FOMC/CPI/NFP "
+            "countdowns, and weekend liquidity gaps."
+        ),
+        best_fit_strategies=(
+            "Daily portfolio VaR / gross-exposure targeting & drawdown governor",
+            "Multi-session carry, funding-rate arbitrage, and DVOL hedging",
+            "Weekend & macro-event capital preservation gating",
+        ),
+        state_directives={
+            "STRESS_LIQUIDITY": "Raise portfolio cash/stablecoin buffer and activate tail-risk hedges over 24h.",
+            "QUIET_ILLIQUID": "Keep carry hedges light; cut daily turnover target until realized range > 2x cost.",
+            "DISPERSION_IDIO": "Focus daily capital on idiosyncratic stock/sector spreads rather than net beta.",
+            "TREND_ORDERLY": "Sustain multi-session trend carry without premature intraday exit churn.",
+            "RANGE_ACTIVE": "Target balanced daily carry, theta/funding yield, and symmetric range bounds.",
+        },
+    ),
+}
+
+
+def horizon_profile_dict(horizon: Horizon) -> dict[str, object]:
+    """Serialize one `HorizonProfile` into JSON-friendly metadata for portals & reports."""
+    prof = HORIZON_PROFILES[horizon]
+    return {
+        "horizon": prof.horizon,
+        "suite": prof.suite,
+        "display_name": prof.display_name,
+        "bar_interval": prof.bar_interval,
+        "sub_bars_per_window": prof.sub_bars_per_window,
+        "latency_sla_p95_ms": prof.latency_sla_p95_ms,
+        "recommended_model_tier": prof.recommended_model_tier,
+        "scenario_summary": prof.scenario_summary,
+        "best_fit_strategies": list(prof.best_fit_strategies),
+        "state_directives": dict(prof.state_directives),
+    }
+
 
 RegimeState = Literal[
     "STRESS_LIQUIDITY",
@@ -134,6 +314,7 @@ class ForwardPhysicsWindow:
     liquidity_shock: bool = False
     forward_basket_return: float = 0.0
     usable: bool = True
+    horizon_minutes: int | None = None
 
     def is_valid(self) -> bool:
         return (
@@ -267,21 +448,17 @@ def _window_metrics(
     )
 
 
-def compute_physics_from_bars(
+def _compute_window_physics(
     aligned_bars: Mapping[str, Sequence[HourlyBar]],
     *,
     bar_index: int,
-    horizon_hours: int,
+    window_steps: int,
     round_trip_cost_bps: float,
-    sigma_lookback_hours: int = 168,
+    sigma_lookback_steps: int,
+    horizon_hours: int,
+    horizon_minutes: int | None,
 ) -> tuple[PhysicsSnapshot, ForwardPhysicsWindow] | None:
-    """Compute past `PhysicsSnapshot` and forward `ForwardPhysicsWindow` at `bar_index`.
-
-    Decision timestamp `ts_ms` is the close of `aligned_bars[sym][bar_index]`.
-    Past metrics use bars `(bar_index - horizon_hours, ..., bar_index]`.
-    Forward metrics use bars `(bar_index + 1, ..., bar_index + horizon_hours]`.
-    Returns `None` if insufficient past or forward bars exist.
-    """
+    """Shared causal sub-bar window physics extractor across `1m`, `5m`, and `1h` bars."""
     if not aligned_bars:
         return None
     symbols = sorted(aligned_bars.keys())
@@ -290,8 +467,8 @@ def compute_physics_from_bars(
         if len(aligned_bars[sym]) != total_bars:
             raise ValueError(f"aligned_bars length mismatch for symbol {sym!r}")
 
-    min_needed = max(horizon_hours + 1, 25)
-    if bar_index < min_needed or bar_index + horizon_hours >= total_bars:
+    min_needed = max(window_steps + 1, 25)
+    if bar_index < min_needed or bar_index + window_steps >= total_bars:
         return None
 
     anchor_bar = aligned_bars[symbols[0]][bar_index]
@@ -303,7 +480,7 @@ def compute_physics_from_bars(
     fwd_ranges: list[list[float]] = []
     sigma_series_basket: list[float] = []
 
-    sigma_start = max(1, bar_index - sigma_lookback_hours + 1)
+    sigma_start = max(1, bar_index - sigma_lookback_steps + 1)
     n_sigma = bar_index - sigma_start + 1
     basket_hist = [0.0] * n_sigma
 
@@ -311,7 +488,7 @@ def compute_physics_from_bars(
         bars = aligned_bars[sym]
         p_rets: list[float] = []
         p_rngs: list[float] = []
-        for idx in range(bar_index - horizon_hours + 1, bar_index + 1):
+        for idx in range(bar_index - window_steps + 1, bar_index + 1):
             prev_c = bars[idx - 1].close
             cur = bars[idx]
             if prev_c <= 0.0 or cur.close <= 0.0 or cur.low <= 0.0:
@@ -323,7 +500,7 @@ def compute_physics_from_bars(
 
         f_rets: list[float] = []
         f_rngs: list[float] = []
-        for idx in range(bar_index + 1, bar_index + horizon_hours + 1):
+        for idx in range(bar_index + 1, bar_index + window_steps + 1):
             prev_c = bars[idx - 1].close
             cur = bars[idx]
             if prev_c <= 0.0 or cur.close <= 0.0 or cur.low <= 0.0:
@@ -352,12 +529,11 @@ def compute_physics_from_bars(
         fwd_returns, fwd_ranges
     )
 
-    # Multi-step path range in bps based on cumulative extreme excursion over forward window
     cum = 0.0
     min_cum = 0.0
     max_cum = 0.0
     n_assets = len(fwd_returns)
-    for h in range(horizon_hours):
+    for h in range(window_steps):
         cum += sum(fwd_returns[a][h] for a in range(n_assets)) / n_assets
         min_cum = min(min_cum, cum)
         max_cum = max(max_cum, cum)
@@ -375,6 +551,7 @@ def compute_physics_from_bars(
     fwd = ForwardPhysicsWindow(
         ts_ms=ts_ms,
         horizon_hours=horizon_hours,
+        horizon_minutes=horizon_minutes,
         fwd_realized_vol=f_vol,
         fwd_max_abs_return=f_max_ret,
         fwd_path_efficiency=f_er,
@@ -388,6 +565,53 @@ def compute_physics_from_bars(
         usable=True,
     )
     return snap, fwd
+
+
+def compute_physics_from_bars(
+    aligned_bars: Mapping[str, Sequence[HourlyBar]],
+    *,
+    bar_index: int,
+    horizon_hours: int,
+    round_trip_cost_bps: float,
+    sigma_lookback_hours: int = 168,
+) -> tuple[PhysicsSnapshot, ForwardPhysicsWindow] | None:
+    """Compute past `PhysicsSnapshot` and forward `ForwardPhysicsWindow` at `bar_index`.
+
+    Decision timestamp `ts_ms` is the close of `aligned_bars[sym][bar_index]`.
+    Past metrics use bars `(bar_index - horizon_hours, ..., bar_index]`.
+    Forward metrics use bars `(bar_index + 1, ..., bar_index + horizon_hours]`.
+    Returns `None` if insufficient past or forward bars exist.
+    """
+    return _compute_window_physics(
+        aligned_bars,
+        bar_index=bar_index,
+        window_steps=horizon_hours,
+        round_trip_cost_bps=round_trip_cost_bps,
+        sigma_lookback_steps=sigma_lookback_hours,
+        horizon_hours=horizon_hours,
+        horizon_minutes=horizon_hours * 60,
+    )
+
+
+def compute_physics_from_subbars(
+    aligned_bars: Mapping[str, Sequence[HourlyBar]],
+    *,
+    bar_index: int,
+    window_steps: int,
+    round_trip_cost_bps: float,
+    sigma_lookback_steps: int = 120,
+    horizon_minutes: int,
+) -> tuple[PhysicsSnapshot, ForwardPhysicsWindow] | None:
+    """Compute causal `PhysicsSnapshot` & `ForwardPhysicsWindow` over arbitrary `1m`/`5m` sub-bars."""
+    return _compute_window_physics(
+        aligned_bars,
+        bar_index=bar_index,
+        window_steps=window_steps,
+        round_trip_cost_bps=round_trip_cost_bps,
+        sigma_lookback_steps=sigma_lookback_steps,
+        horizon_hours=max(1, math.ceil(horizon_minutes / 60)),
+        horizon_minutes=horizon_minutes,
+    )
 
 
 def compute_causal_thresholds(

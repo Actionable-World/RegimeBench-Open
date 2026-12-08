@@ -96,6 +96,21 @@ def test_site_pages_assets_and_leaderboard_schema() -> None:
             assert mt in METHOD_TYPES
             assert ml == METHOD_TYPE_LABELS[mt]
 
+    micro_json = site_dir / "data" / "leaderboard_micro.json"
+    assert micro_json.exists(), f"missing micro leaderboard: {micro_json}"
+    micro_payload = json.loads(micro_json.read_text(encoding="utf-8"))
+    micro_entries = micro_payload.get("entries", [])
+    assert len(micro_entries) >= 7
+    assert set(micro_payload.get("horizon_profiles", {}).keys()) == {"5m", "30m", "1h", "4h", "24h"}
+    for entry in micro_entries:
+        assert entry["micro_metrics"]
+        mt = entry["metadata"]["method_type"]
+        ml = entry["metadata"]["method_label"]
+        assert mt in METHOD_TYPES
+        assert ml == METHOD_TYPE_LABELS[mt]
+
+    assert (REPO_ROOT / "LEADERBOARD_MICRO.md").exists()
+
 
 def test_launch_articles_editorial_plan_and_readme_present() -> None:
     launch_dir = REPO_ROOT / "docs" / "launch"

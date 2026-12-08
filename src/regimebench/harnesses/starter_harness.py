@@ -28,7 +28,7 @@ from regimebench.schemas import (
     SemanticFactorVector,
     TelemetryRecord,
 )
-from regimebench.taxonomy import HORIZON_TO_HOURS, REGIME_STATES, RegimeState
+from regimebench.taxonomy import HORIZON_EMBARGO_STEPS, REGIME_STATES, RegimeState
 
 
 def _fval(pkt: MarketPacket, *keys: str, default: float = 0.0) -> float:
@@ -138,12 +138,16 @@ def _stage2_deterministic_synthesis(
             "RANGE_ACTIVE": -0.75,
         }
 
-    # Horizon decay for 24h mean-reversion vs 4h persistence
-    persist_bonus = 0.25 if pkt.horizon == "4h" else 0.10
+    # Horizon persistence weighting across sub-hour, intraday, and daily execution windows
+    persist_bonus = (
+        0.30 if pkt.horizon in ("5m", "30m") else (0.25 if pkt.horizon in ("1h", "4h") else 0.10)
+    )
     for st in REGIME_STATES:
         if st == prev_state:
             scores[st] += persist_bonus
 
+    tox = _fval(pkt, "toxicity_score", default=0.0)
+    amihud_z = _fval(pkt, "amihud_illiq_z", default=0.0)
     temp = 0.35
     scores["STRESS_LIQUIDITY"] += temp * (
         0.75 * rv_z
@@ -153,6 +157,8 @@ def _stage2_deterministic_synthesis(
         + (0.45 if imm_macro else 0.0)
         + 0.95 * macro_shock
         + 1.85 * liq_stress
+        + 0.55 * max(0.0, tox - 0.55)
+        + 0.30 * max(0.0, amihud_z - 1.0)
     )
     scores["QUIET_ILLIQUID"] += temp * (
         -0.85 * rv_z + (0.90 if rng_cost < 1.5 else (-0.20 if rng_cost > 8.0 else 0.0))
@@ -334,7 +340,7 @@ class OpenStarterHarness:
             return None, None
 
         horizon = test_windows[0].horizon if test_windows else "4h"
-        embargo = max(1, HORIZON_TO_HOURS[horizon] // 4)
+        embargo = HORIZON_EMBARGO_STEPS.get(horizon, 1)
 
         preds = {}
         for idx, w in enumerate(test_windows):

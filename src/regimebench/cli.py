@@ -16,8 +16,13 @@ from regimebench.adapters.llm import PROMPT_MODE_TO_METHOD_TYPE, PromptMode, bui
 from regimebench.baselines.climatology import ClimatologyBaseline, SessionClimatologyBaseline
 from regimebench.baselines.ewma_markov import EwmaMarkovBaseline
 from regimebench.baselines.gbdt import WalkForwardGBDTBaseline
+from regimebench.baselines.micro_baselines import (
+    HawkesMicrostructureBaseline,
+    MultiHorizonRidgeBaseline,
+)
 from regimebench.corpus import (
     CorpusWindowRecord,
+    collect_and_seal_micro_corpus,
     collect_and_seal_replay_corpus,
     load_sealed_corpus,
 )
@@ -40,7 +45,7 @@ from regimebench.schemas import (
     SubmissionMetadata,
     TrackId,
 )
-from regimebench.taxonomy import HORIZONS
+from regimebench.taxonomy import ALL_HORIZONS, HORIZONS, INTRADAY_HORIZONS
 
 
 class _BaselineRunner(Protocol):
@@ -78,12 +83,24 @@ def _parse_tracks(track: str) -> tuple[TrackId, ...]:
     )
 
 
-def _parse_horizons(horizon: str) -> tuple[Horizon, ...]:
+def _parse_horizons(
+    horizon: str,
+    *,
+    default_horizons: tuple[Horizon, ...] = HORIZONS,
+) -> tuple[Horizon, ...]:
+    if horizon == "auto":
+        return default_horizons
+    if horizon == "all":
+        return ALL_HORIZONS
     if horizon == "both":
         return HORIZONS
-    if horizon in ("4h", "24h"):
-        return (horizon,)  # type: ignore[return-value]
-    raise typer.BadParameter(f"horizon must be `both`, `4h`, or `24h`, got {horizon!r}")
+    if horizon == "micro":
+        return INTRADAY_HORIZONS
+    if horizon in ALL_HORIZONS:
+        return (horizon,)
+    raise typer.BadParameter(
+        f"horizon must be `auto`, `all`, `both`, `micro`, or one of {ALL_HORIZONS}, got {horizon!r}"
+    )
 
 
 @app.command()
@@ -120,6 +137,40 @@ def collect(
     )
 
 
+@app.command(name="collect-micro")
+def collect_micro(
+    output: Annotated[Path, typer.Option(help="Output directory for sealed micro dataset.")] = Path(
+        "datasets/replay-micro-v1"
+    ),
+    version: Annotated[str, typer.Option(help="Dataset version string.")] = "replay-micro-v1",
+    test_5m: Annotated[int, typer.Option(help="OOS test windows per track for 5m.")] = 240,
+    test_30m: Annotated[int, typer.Option(help="OOS test windows per track for 30m.")] = 240,
+    test_1h: Annotated[int, typer.Option(help="OOS test windows per track for 1h.")] = 120,
+    cf_base_packets: Annotated[
+        int, typer.Option(help="Base packets x5 for CF suite per slice.")
+    ] = 5,
+    cache_dir: Annotated[Path, typer.Option(help="HTTP response cache dir.")] = Path(
+        ".cache/regimebench"
+    ),
+) -> None:
+    """Fetch public Hyperliquid 1m/5m candles + Deribit DVOL and seal `Replay-Micro-v1`."""
+    console.print(f"[bold cyan]Collecting intraday 1m/5m feeds into {output}...[/bold cyan]")
+    manifest = collect_and_seal_micro_corpus(
+        output_dir=output,
+        dataset_version=version,
+        test_windows_5m=test_5m,
+        test_windows_30m=test_30m,
+        test_windows_1h=test_1h,
+        max_cf_base_packets=cf_base_packets,
+        cache_dir=cache_dir,
+    )
+    console.print(
+        f"[green]✓ Sealed `{manifest.dataset_version}` "
+        f"(sha256: {manifest.dataset_sha256[:16]}..., "
+        f"test={manifest.counts['test_windows']}, cf={manifest.counts['counterfactual_cases']})[/green]"
+    )
+
+
 @app.command(name="eval")
 def evaluate_cmd(
     out: Annotated[Path, typer.Option(help="Output directory for submission artifacts.")],
@@ -128,11 +179,13 @@ def evaluate_cmd(
         "datasets/replay-v1"
     ),
     track: Annotated[str, typer.Option(help="all | crypto-24x7 | tokenized-stocks")] = "all",
-    horizon: Annotated[str, typer.Option(help="both | 4h | 24h")] = "both",
+    horizon: Annotated[
+        str, typer.Option(help="auto | all | both | micro | 5m | 30m | 1h | 4h | 24h")
+    ] = "auto",
     baseline: Annotated[
         str | None,
         typer.Option(
-            help="Built-in baseline: climatology | session-climatology | ewma-markov | walkforward-gbdt | starter-harness-deterministic"
+            help="Built-in baseline: climatology | session-climatology | ewma-markov | hawkes-micro | intraday-ridge | walkforward-gbdt | starter-harness-deterministic"
         ),
     ] = None,
     adapter: Annotated[
@@ -186,7 +239,7 @@ def evaluate_cmd(
 
     corpus = load_sealed_corpus(dataset, verify_hashes=True)
     tracks = _parse_tracks(track)
-    horizons = _parse_horizons(horizon)
+    horizons = _parse_horizons(horizon, default_horizons=corpus.manifest.horizons)
 
     forecasts: dict[str, RegimeForecast] = {}
     cf_forecasts: dict[str, RegimeForecast] = {}
@@ -202,6 +255,8 @@ def evaluate_cmd(
             "climatology": ClimatologyBaseline(),  # type: ignore[dict-item]
             "session-climatology": SessionClimatologyBaseline(),  # type: ignore[dict-item]
             "ewma-markov": EwmaMarkovBaseline(),  # type: ignore[dict-item]
+            "hawkes-micro": HawkesMicrostructureBaseline(),  # type: ignore[dict-item]
+            "intraday-ridge": MultiHorizonRidgeBaseline(),  # type: ignore[dict-item]
             "walkforward-gbdt": WalkForwardGBDTBaseline(backend="sklearn"),  # type: ignore[dict-item]
             "starter-harness-deterministic": OpenStarterHarness(adapter=None),  # type: ignore[dict-item]
         }

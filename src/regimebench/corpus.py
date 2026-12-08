@@ -23,10 +23,14 @@ from regimebench.collectors.hyperliquid import (
 from regimebench.counterfactuals import PerturbationCase, generate_perturbation_suite
 from regimebench.deidentify import audit_no_leakage
 from regimebench.schemas import Horizon, MarketPacket, StrictModel, TrackId, canonical_sha256
-from regimebench.taxonomy import HORIZONS, RegimeState
+from regimebench.taxonomy import HORIZONS, INTRADAY_HORIZONS, RegimeState
 from regimebench.tracks.base import BuiltWindowSample
-from regimebench.tracks.crypto_24x7 import build_crypto_samples
-from regimebench.tracks.tokenized_equities import build_tokenized_stock_samples
+from regimebench.tracks.crypto_24x7 import CRYPTO_TRACK_SPEC, build_crypto_samples
+from regimebench.tracks.micro import build_intraday_track_samples
+from regimebench.tracks.tokenized_equities import (
+    TOKENIZED_STOCKS_TRACK_SPEC,
+    build_tokenized_stock_samples,
+)
 
 SplitName = Literal["train", "test"]
 
@@ -299,6 +303,7 @@ def _split_samples_to_records(
     test_windows_count: int,
     max_cf_base_packets: int,
     purge_gap_windows: int = 6,
+    pair_origin_ts_ms: int | None = None,
 ) -> tuple[list[CorpusWindowRecord], CounterfactualSuiteRecord]:
     ordered = sorted(samples, key=lambda s: s.real_ts_ms)
     if len(ordered) < test_windows_count + purge_gap_windows + 60:
@@ -313,10 +318,14 @@ def _split_samples_to_records(
 
     for seq_i, sample in enumerate(ordered):
         if train_end <= seq_i < split_cut:
-            # Strict 24h embargo purge between train and test so zero forward windows overlap.
+            # Strict embargo purge between train and test so zero forward windows overlap.
             continue
         split: SplitName = "train" if seq_i < train_end else "test"
-        pair_id = f"step_{sample.step_index:05d}"
+        pair_id = (
+            f"m_{((sample.real_ts_ms - pair_origin_ts_ms) // 60_000):06d}"
+            if pair_origin_ts_ms is not None
+            else f"step_{sample.step_index:05d}"
+        )
         rec = CorpusWindowRecord(
             seq_index=seq_i,
             pair_id=pair_id,
@@ -445,6 +454,171 @@ def collect_and_seal_replay_corpus(
         dataset_version=dataset_version,
         tracks=("crypto-24x7", "tokenized-stocks"),
         horizons=HORIZONS,
+        source_summary=source_summary,
+        records=all_records,
+        counterfactual_suites=all_cfs,
+    )
+
+
+def collect_and_seal_micro_corpus(
+    *,
+    output_dir: Path,
+    dataset_version: str = "replay-micro-v1",
+    test_windows_5m: int = 240,
+    test_windows_30m: int = 240,
+    test_windows_1h: int = 120,
+    max_cf_base_packets: int = 5,
+    cache_dir: Path | None = None,
+) -> DatasetManifest:
+    """Collect public Hyperliquid `1m`/`5m` feeds + Deribit DVOL and seal `Replay-Micro-v1`."""
+    now_ms = int(time.time() * 1000)
+    # Snap end_ms to last completed 5m boundary (minus 5m margin) so 1m, 5m grids align cleanly.
+    end_ms = ((now_ms // 300_000) - 1) * 300_000
+    start_1m_ms = end_ms - int(82.0 * 3_600_000)
+    start_5m_ms = end_ms - int(414.0 * 3_600_000)
+
+    collector = HyperliquidCollector(cache_dir=cache_dir)
+
+    crypto_1m = {
+        sym: collector.fetch_candles(sym, interval="1m", start_ms=start_1m_ms, end_ms=end_ms)
+        for sym in DEFAULT_CRYPTO_SYMBOLS
+    }
+    crypto_5m = {
+        sym: collector.fetch_candles(sym, interval="5m", start_ms=start_5m_ms, end_ms=end_ms)
+        for sym in DEFAULT_CRYPTO_SYMBOLS
+    }
+    crypto_funding = {
+        sym: collector.fetch_funding_history(sym, start_ms=start_5m_ms, end_ms=end_ms)
+        for sym in DEFAULT_CRYPTO_SYMBOLS
+    }
+    crypto_1m_aligned, c1_min = align_multi_asset_bars(
+        crypto_1m, bar_interval_ms=60_000, fill_forward_max_gap_bars=3
+    )
+    crypto_5m_aligned, c5_min = align_multi_asset_bars(
+        crypto_5m, bar_interval_ms=300_000, fill_forward_max_gap_bars=3
+    )
+
+    dvol_btc = fetch_deribit_dvol("BTC", start_ms=start_5m_ms, end_ms=end_ms, cache_dir=cache_dir)
+    dvol_eth = fetch_deribit_dvol("ETH", start_ms=start_5m_ms, end_ms=end_ms, cache_dir=cache_dir)
+
+    stock_1m = {
+        sym: collector.fetch_candles(sym, interval="1m", start_ms=start_1m_ms, end_ms=end_ms)
+        for sym in DEFAULT_TOKENIZED_STOCK_SYMBOLS
+    }
+    stock_5m = {
+        sym: collector.fetch_candles(sym, interval="5m", start_ms=start_5m_ms, end_ms=end_ms)
+        for sym in DEFAULT_TOKENIZED_STOCK_SYMBOLS
+    }
+    stock_funding = {
+        sym: collector.fetch_funding_history(sym, start_ms=start_5m_ms, end_ms=end_ms)
+        for sym in DEFAULT_TOKENIZED_STOCK_SYMBOLS
+    }
+    stock_1m_aligned, s1_min = align_multi_asset_bars(
+        stock_1m, bar_interval_ms=60_000, fill_forward_max_gap_bars=3
+    )
+    stock_5m_aligned, s5_min = align_multi_asset_bars(
+        stock_5m, bar_interval_ms=300_000, fill_forward_max_gap_bars=3
+    )
+
+    pair_origin_ts_ms = min(c1_min, s1_min, c5_min, s5_min)
+    all_records: list[CorpusWindowRecord] = []
+    all_cfs: list[CounterfactualSuiteRecord] = []
+
+    slice_specs: tuple[
+        tuple[Horizon, int, int, int, int, int, int, int],
+        ...,
+    ] = (
+        ("5m", 60_000, 5, 5, 120, 48, 12, test_windows_5m),
+        ("30m", 300_000, 6, 6, 96, 48, 6, test_windows_30m),
+        ("1h", 300_000, 12, 12, 72, 36, 4, test_windows_1h),
+    )
+
+    for (
+        hz,
+        bar_ms,
+        win_steps,
+        step_bars,
+        lb_steps,
+        warm,
+        purge,
+        n_test,
+    ) in slice_specs:
+        c_bars = crypto_1m_aligned if hz == "5m" else crypto_5m_aligned
+        s_bars = stock_1m_aligned if hz == "5m" else stock_5m_aligned
+
+        c_samples = build_intraday_track_samples(
+            CRYPTO_TRACK_SPEC,
+            c_bars,
+            crypto_funding,
+            horizon=hz,
+            bar_interval_ms=bar_ms,
+            window_steps=win_steps,
+            step_bars=step_bars,
+            sigma_lookback_steps=lb_steps,
+            warmup_windows=warm,
+            dvol_btc=dvol_btc,
+            dvol_eth=dvol_eth,
+        )
+        c_recs, c_cf = _split_samples_to_records(
+            "crypto-24x7",
+            hz,
+            c_samples,
+            test_windows_count=n_test,
+            max_cf_base_packets=max_cf_base_packets,
+            purge_gap_windows=purge,
+            pair_origin_ts_ms=pair_origin_ts_ms,
+        )
+        all_records.extend(c_recs)
+        all_cfs.append(c_cf)
+
+        s_samples = build_intraday_track_samples(
+            TOKENIZED_STOCKS_TRACK_SPEC,
+            s_bars,
+            stock_funding,
+            horizon=hz,
+            bar_interval_ms=bar_ms,
+            window_steps=win_steps,
+            step_bars=step_bars,
+            sigma_lookback_steps=lb_steps,
+            warmup_windows=warm,
+        )
+        s_recs, s_cf = _split_samples_to_records(
+            "tokenized-stocks",
+            hz,
+            s_samples,
+            test_windows_count=n_test,
+            max_cf_base_packets=max_cf_base_packets,
+            purge_gap_windows=purge,
+            pair_origin_ts_ms=pair_origin_ts_ms,
+        )
+        all_records.extend(s_recs)
+        all_cfs.append(s_cf)
+
+    c_end_ts = crypto_5m_aligned[DEFAULT_CRYPTO_SYMBOLS[0]][-1].ts_ms
+    s_end_ts = stock_5m_aligned[DEFAULT_TOKENIZED_STOCK_SYMBOLS[0]][-1].ts_ms
+    source_summary = {
+        "crypto_feed": (
+            "Hyperliquid public /info 1m + 5m bars (BTC, ETH, SOL) + funding + Deribit DVOL"
+        ),
+        "tokenized_stocks_feed": (
+            "Hyperliquid HIP-3 dex=xyz 1m + 5m bars (xyz:XYZ100, NVDA, TSLA, AAPL, META, AMZN) "
+            "+ US Session & Macro Calendar"
+        ),
+        "crypto_range_utc": (
+            f"{datetime.fromtimestamp(c5_min / 1000, tz=UTC).strftime('%Y-%m-%d %H:%M')} .. "
+            f"{datetime.fromtimestamp(c_end_ts / 1000, tz=UTC).strftime('%Y-%m-%d %H:%M')}"
+        ),
+        "tokenized_stocks_range_utc": (
+            f"{datetime.fromtimestamp(s5_min / 1000, tz=UTC).strftime('%Y-%m-%d %H:%M')} .. "
+            f"{datetime.fromtimestamp(s_end_ts / 1000, tz=UTC).strftime('%Y-%m-%d %H:%M')}"
+        ),
+    }
+
+    return seal_corpus_to_dir(
+        output_dir=output_dir,
+        dataset_version=dataset_version,
+        tracks=("crypto-24x7", "tokenized-stocks"),
+        horizons=INTRADAY_HORIZONS,
         source_summary=source_summary,
         records=all_records,
         counterfactual_suites=all_cfs,

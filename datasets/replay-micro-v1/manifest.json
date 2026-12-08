@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "dataset_version": "replay-micro-v1",
+  "created_utc": "2026-12-08T06:59:00.635091Z",
+  "tracks": [
+    "crypto-24x7",
+    "tokenized-stocks"
+  ],
+  "horizons": [
+    "5m",
+    "30m",
+    "1h"
+  ],
+  "source_summary": {
+    "crypto_feed": "Hyperliquid public /info 1m + 5m bars (BTC, ETH, SOL) + funding + Deribit DVOL",
+    "tokenized_stocks_feed": "Hyperliquid HIP-3 dex=xyz 1m + 5m bars (xyz:XYZ100, NVDA, TSLA, AAPL, META, AMZN) + US Session & Macro Calendar",
+    "crypto_range_utc": "2026-11-21 00:50 .. 2026-12-08 06:50",
+    "tokenized_stocks_range_utc": "2026-11-21 00:50 .. 2026-12-08 06:50"
+  },
+  "counts": {
+    "total_windows": 4046,
+    "train_windows": 2846,
+    "test_windows": 1200,
+    "counterfactual_cases": 150,
+    "crypto-24x7:5m:train": 659,
+    "crypto-24x7:5m:test": 240,
+    "crypto-24x7:30m:train": 517,
+    "crypto-24x7:30m:test": 240,
+    "crypto-24x7:1h:train": 247,
+    "crypto-24x7:1h:test": 120,
+    "tokenized-stocks:5m:train": 659,
+    "tokenized-stocks:5m:test": 240,
+    "tokenized-stocks:30m:train": 517,
+    "tokenized-stocks:30m:test": 240,
+    "tokenized-stocks:1h:train": 247,
+    "tokenized-stocks:1h:test": 120
+  },
+  "files_sha256": {
+    "windows.jsonl": "1d6ac0b970c96813d0b576da53f6120019734804606685d3c9c6e2a9daec1b1d",
+    "counterfactuals.json": "ff73297e3606ef562b9a596e88e8c812457a10f54799544c5bbf1f21cadc2e76",
+    "train.parquet": "a42ea8ba0a123ca25df2a44a470a7d5e1ae1c2543f56fa154bac571d06a7fa79",
+    "test.parquet": "a6cfc52b0a72ace9776772e046992134b4bcef46a089c8223d70f03a965830bd"
+  },
+  "dataset_sha256": "ff9916548cb92ef2aecf67825aa3b7a3ce4ee4909b77912a478f23aa6ee99953"
+}

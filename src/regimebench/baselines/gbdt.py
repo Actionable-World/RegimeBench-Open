@@ -19,7 +19,7 @@ from regimebench.schemas import (
     SemanticFactorVector,
     TelemetryRecord,
 )
-from regimebench.taxonomy import HORIZON_TO_HOURS, REGIME_STATES, RegimeState
+from regimebench.taxonomy import HORIZON_EMBARGO_STEPS, REGIME_STATES, RegimeState
 
 SESSION_BUCKETS: tuple[str, ...] = (
     "asia_session",
@@ -46,7 +46,7 @@ def _num(pkt: MarketPacket, *keys: str, default: float = 0.0) -> float:
     return default
 
 
-def _extract_feature_vector(pkt: MarketPacket) -> list[float]:
+def _extract_feature_vector(pkt: MarketPacket, *, include_micro: bool = False) -> list[float]:
     """Extract fixed leak-free numeric feature vector supporting CF overrides cleanly."""
     micro = pkt.market_microstructure
     exo = pkt.structured_exogenous
@@ -96,7 +96,7 @@ def _extract_feature_vector(pkt: MarketPacket) -> list[float]:
     sess_bucket = str(exo.get("session_bucket", ""))
     sess_oh = [1.0 if sess_bucket == b else 0.0 for b in SESSION_BUCKETS]
 
-    return [
+    base_vec = [
         eff_rv_z,
         rv_ratio,
         step_vol_bps,
@@ -128,6 +128,26 @@ def _extract_feature_vector(pkt: MarketPacket) -> list[float]:
         imm_24h,
         *prev_oh,
         *sess_oh,
+    ]
+    if not include_micro:
+        return base_vec
+
+    ofi_proxy_z = _num(pkt, "ofi_proxy_z")
+    parkinson_ratio = _num(pkt, "parkinson_vol_ratio", default=1.0)
+    amihud_z = _num(pkt, "amihud_illiq_z")
+    micro_jump = _num(pkt, "micro_jump_rate")
+    spread_proxy = _num(pkt, "spread_proxy_bps", default=1.5)
+    tox = _num(pkt, "toxicity_score")
+    if liq_stress > 0.0:
+        tox = max(tox, min(1.0, liq_stress))
+    return [
+        *base_vec,
+        ofi_proxy_z,
+        parkinson_ratio,
+        amihud_z,
+        micro_jump,
+        spread_proxy,
+        tox,
     ]
 
 
@@ -209,8 +229,11 @@ class WalkForwardGBDTBaseline:
         latency_ms: float,
         prior_probs: dict[RegimeState, float] | None = None,
         prior_hazard: float = 0.35,
+        include_micro: bool = False,
     ) -> RegimeForecast:
-        x = np.asarray([_extract_feature_vector(pkt)], dtype=np.float64)
+        x = np.asarray(
+            [_extract_feature_vector(pkt, include_micro=include_micro)], dtype=np.float64
+        )
         raw_p = clf_s.predict_proba(x)[0]
         classes = list(clf_s.classes_)
         tree_probs: dict[RegimeState, float] = {s: 1e-4 for s in REGIME_STATES}
@@ -284,7 +307,12 @@ class WalkForwardGBDTBaseline:
     ) -> tuple[dict[str, RegimeForecast], dict[str, RegimeForecast]]:
         """Run expanding walk-forward GBDT with horizon-matched embargo."""
         state_to_idx = {s: i for i, s in enumerate(REGIME_STATES)}
-        hist_X: list[list[float]] = [_extract_feature_vector(w.packet) for w in train_windows]
+        include_micro = any(
+            "toxicity_score" in w.packet.market_microstructure for w in train_windows[:10]
+        )
+        hist_X: list[list[float]] = [
+            _extract_feature_vector(w.packet, include_micro=include_micro) for w in train_windows
+        ]
         hist_ys: list[int] = [state_to_idx[w.ground_truth_state] for w in train_windows]
         hist_yt: list[int] = [1 if w.transition_realized else 0 for w in train_windows]
 
@@ -320,7 +348,7 @@ class WalkForwardGBDTBaseline:
             return probs, haz
 
         horizon = test_windows[0].horizon if test_windows else "4h"
-        embargo = max(1, HORIZON_TO_HOURS[horizon] // 4)
+        embargo = HORIZON_EMBARGO_STEPS.get(horizon, 1)
 
         clf_s, clf_t = self._fit_classifiers(
             np.asarray(hist_X, dtype=np.float64),
@@ -334,7 +362,7 @@ class WalkForwardGBDTBaseline:
             settled_end = idx - embargo + 1
             while added_cursor < settled_end:
                 sw = test_windows[added_cursor]
-                hist_X.append(_extract_feature_vector(sw.packet))
+                hist_X.append(_extract_feature_vector(sw.packet, include_micro=include_micro))
                 hist_ys.append(state_to_idx[sw.ground_truth_state])
                 hist_yt.append(1 if sw.transition_realized else 0)
                 _update_priors(sw)
@@ -356,6 +384,7 @@ class WalkForwardGBDTBaseline:
                 (time.perf_counter() - t0) * 1000.0,
                 prior_probs=p_pr,
                 prior_hazard=p_hz,
+                include_micro=include_micro,
             )
             preds[w.packet.packet_id] = fc
 
@@ -371,5 +400,6 @@ class WalkForwardGBDTBaseline:
                 (time.perf_counter() - t0) * 1000.0,
                 prior_probs=p_pr,
                 prior_hazard=p_hz,
+                include_micro=include_micro,
             )
         return preds, cf_preds

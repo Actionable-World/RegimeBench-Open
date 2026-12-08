@@ -11,10 +11,13 @@
 
   const params = new URLSearchParams(window.location.search);
   const initialModel = params.get("model");
+  const initialMode = params.get("mode");
 
   const state = {
     data: null,
-    mode: "replay",
+    replayData: null,
+    microData: null,
+    mode: initialMode === "micro" ? "micro" : "replay",
     cat: "all",
     mt: "all",
     track: "composite",
@@ -26,6 +29,30 @@
     sortKey: "index",
     sortAsc: false,
   };
+
+  function syncHorizonTabs() {
+    const host = document.getElementById("horizon-tabs");
+    if (!host) return;
+    const btns =
+      state.mode === "micro"
+        ? [
+            { hz: "combined", label: "5m + 30m + 1h" },
+            { hz: "1h", label: "1h" },
+            { hz: "30m", label: "30m" },
+            { hz: "5m", label: "5m" },
+          ]
+        : [
+            { hz: "combined", label: "4h + 24h" },
+            { hz: "4h", label: "4h" },
+            { hz: "24h", label: "24h" },
+          ];
+    host.innerHTML = btns
+      .map(
+        (b) =>
+          `<button type="button" class="filter-btn ${state.hz === b.hz ? "active" : ""}" data-hz="${b.hz}">${b.label}</button>`
+      )
+      .join("");
+  }
 
   function matchingSlices(entry) {
     return (entry.slices || []).filter((s) => {
@@ -106,9 +133,99 @@
   }
 
   function cohScore(entry) {
+    if (state.mode === "micro" && entry.micro_metrics) {
+      const mVals = Object.entries(entry.micro_metrics)
+        .filter(([k]) => {
+          const [tr, hz] = k.split(":");
+          return (
+            (state.track === "composite" || tr === state.track) &&
+            (state.hz === "combined" || hz === state.hz)
+          );
+        })
+        .map(([, v]) => v.micro_readiness_score);
+      if (mVals.length) {
+        return mVals.reduce((a, b) => a + b, 0) / mVals.length;
+      }
+    }
     const key = state.track === "composite" ? "overall" : state.track;
     const c = (entry.horizon_coherence || {})[key];
     return c ? c.coherence_score : null;
+  }
+
+  function latencyValue(entry) {
+    if (state.mode === "micro") {
+      return entry.pareto.p95_latency_ms;
+    }
+    return entry.pareto.p50_latency_ms;
+  }
+
+  function renderStrategyDirectiveCard(data) {
+    const el = document.getElementById("strategy-directive-card");
+    if (!el) return;
+    const profiles = data.horizon_profiles || {};
+    const suiteHz = state.mode === "micro" ? ["5m", "30m", "1h"] : ["4h", "24h"];
+    const selectedHz = state.hz === "combined" ? suiteHz : [state.hz];
+    const activeProfiles = selectedHz.map((h) => profiles[h]).filter(Boolean);
+    if (!activeProfiles.length) {
+      el.classList.add("hidden");
+      return;
+    }
+    el.classList.remove("hidden");
+    if (activeProfiles.length === 1) {
+      const p = activeProfiles[0];
+      const strats = (p.best_fit_strategies || [])
+        .map((s) => `<li>${s}</li>`)
+        .join("");
+      const dirs = Object.entries(p.state_directives || {})
+        .map(
+          ([st, act]) =>
+            `<div style="padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--bg-card);font-size:12px;"><code>${st}</code><div class="muted" style="margin-top:2px;">${act}</div></div>`
+        )
+        .join("");
+      el.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+          <div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);">Horizon Scenario &amp; Best-Fit Strategy Directive</div>
+            <h3 style="margin:2px 0 4px;"><code>${p.horizon}</code> — ${p.display_name}</h3>
+            <div class="muted" style="font-size:12.5px;">${p.scenario_summary}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="stat-chip">SLA p95 &le; ${p.latency_sla_p95_ms} ms</span>
+            <span class="stat-chip">${p.bar_interval} bars &times; ${p.sub_bars_per_window}</span>
+            <span class="stat-chip">${p.recommended_model_tier}</span>
+          </div>
+        </div>
+        <div style="font-size:12.5px;margin-bottom:8px;">
+          <strong>Best-Fit Strategies:</strong>
+          <ul style="margin:4px 0 0 18px;padding:0;">${strats}</ul>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;">${dirs}</div>`;
+      return;
+    }
+    const cols = activeProfiles
+      .map(
+        (p) => `
+        <div style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+            <strong><code>${p.horizon}</code> ${p.display_name}</strong>
+            <span class="mono muted" style="font-size:11px;">SLA &le; ${p.latency_sla_p95_ms}ms</span>
+          </div>
+          <div class="muted" style="font-size:12px;margin-bottom:6px;">${p.recommended_model_tier}</div>
+          <ul style="margin:0 0 0 16px;padding:0;font-size:12px;">
+            ${(p.best_fit_strategies || []).map((s) => `<li>${s}</li>`).join("")}
+          </ul>
+        </div>`
+      )
+      .join("");
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <div>
+          <strong style="font-size:13.5px;">Best-Fit Strategy Directives by Horizon</strong>
+          <span class="muted" style="font-size:12px;margin-left:8px;">Select a single horizon tab above to inspect per-state execution rules.</span>
+        </div>
+        <a href="use-cases.html" style="font-size:12px;font-weight:600;">Two-Speed Architecture &amp; Full Matrix &rarr;</a>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;">${cols}</div>`;
   }
 
   function renderHeroAndSuites(data) {
@@ -159,7 +276,7 @@
     const suites = [
       {
         id: "composite",
-        title: "Composite Replay-v1",
+        title: state.mode === "micro" ? "Composite Replay-Micro-v1" : "Composite Replay-v1",
         tag: `${entries.length} Systems`,
         active: state.track === "composite" && state.sortKey === "index",
         rows: topBy((e) => e.composite_regime_index, (v) => v.toFixed(2)),
@@ -203,10 +320,15 @@
     suiteHost.querySelectorAll(".suite-card").forEach((card) => {
       card.addEventListener("click", () => {
         const sid = card.getAttribute("data-suite");
-        state.mode = "replay";
-        document
-          .querySelectorAll("#mode-tabs .filter-btn")
-          .forEach((b) => b.classList.toggle("active", b.dataset.mode === "replay"));
+        if (state.mode === "live") {
+          state.mode = "replay";
+          state.data = state.replayData;
+          state.hz = "combined";
+          syncHorizonTabs();
+          document
+            .querySelectorAll("#mode-tabs .filter-btn")
+            .forEach((b) => b.classList.toggle("active", b.dataset.mode === "replay"));
+        }
         if (sid === "cf") {
           state.track = "composite";
           state.sortKey = "cf";
@@ -591,6 +713,42 @@
       })
       .join("");
 
+    const microBlock =
+      entry.micro_metrics && Object.keys(entry.micro_metrics).length
+        ? `
+      <h4 style="margin:14px 0 8px;font-size:13.5px;">RegimeBench-Micro Execution &amp; Safety Diagnostics</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Track</th><th>Horizon</th><th class="num">p95 ms</th><th class="num">SLA</th>
+              <th class="num">SLA Pass</th><th class="num">Stress Recall</th><th class="num">False Alarm</th>
+              <th class="num">Churn Ratio</th><th class="num">Quote Prot (bps)</th><th class="num">Micro Ready</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${Object.values(entry.micro_metrics)
+              .map(
+                (mm) => `
+              <tr>
+                <td><code>${mm.track_id}</code></td>
+                <td><code>${mm.horizon}</code></td>
+                <td class="num">${mm.p95_latency_ms.toFixed(2)}</td>
+                <td class="num">&le;${mm.latency_sla_ms.toFixed(0)}ms ${mm.meets_latency_sla ? '<span class="good">OK</span>' : '<span class="bad">MISS</span>'}</td>
+                <td class="num">${(mm.latency_sla_pass_rate * 100).toFixed(1)}%</td>
+                <td class="num">${(mm.stress_early_warning_recall * 100).toFixed(1)}%</td>
+                <td class="num">${(mm.stress_false_alarm_rate * 100).toFixed(1)}%</td>
+                <td class="num">${mm.churn_ratio.toFixed(2)}x</td>
+                <td class="num ${mm.quote_protection_bps >= 0 ? "good" : "bad"}">${mm.quote_protection_bps >= 0 ? "+" : ""}${mm.quote_protection_bps.toFixed(1)}</td>
+                <td class="num"><strong>${mm.micro_readiness_score.toFixed(1)}</strong></td>
+              </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>`
+        : "";
+
     el.innerHTML = `
       <div class="slice-metrics-grid">
         <div class="mini-stat">
@@ -606,7 +764,7 @@
           <div class="mini-stat-val">${dd >= 0 ? "+" : ""}${dd.toFixed(1)}%</div>
         </div>
         <div class="mini-stat">
-          <div class="mini-stat-label">Coherence / Gate A</div>
+          <div class="mini-stat-label">${state.mode === "micro" ? "Micro Ready / Gate A" : "Coherence / Gate A"}</div>
           <div class="mini-stat-val">${coh !== null ? coh.toFixed(1) : "—"} · ${(entry.gate_a_pass_rate * 100).toFixed(0)}%</div>
         </div>
       </div>
@@ -630,7 +788,8 @@
           </thead>
           <tbody>${slicesRows}</tbody>
         </table>
-      </div>`;
+      </div>
+      ${microBlock}`;
   }
 
   function render() {
@@ -647,6 +806,12 @@
     }
     replayPanel.classList.remove("hidden");
     livePanel.classList.add("hidden");
+    renderStrategyDirectiveCard(state.data);
+
+    const cohHeader = document.getElementById("coh-col-header");
+    const latHeader = document.getElementById("lat-col-header");
+    if (cohHeader) cohHeader.textContent = state.mode === "micro" ? "Ready" : "Coh";
+    if (latHeader) latHeader.textContent = state.mode === "micro" ? "p95 ms" : "p50 ms";
 
     const q = state.search.trim().toLowerCase();
     const filtered = (state.data.entries || []).filter((e) => {
@@ -664,7 +829,7 @@
       const va = sliceValue(a), vb = sliceValue(b);
       if (state.sortKey === "ece") return (va.ece - vb.ece) * (state.sortAsc ? -1 : 1);
       if (state.sortKey === "cost") return (a.pareto.cost_per_1k_usd - b.pareto.cost_per_1k_usd) * (state.sortAsc ? -1 : 1);
-      if (state.sortKey === "lat") return (a.pareto.p50_latency_ms - b.pareto.p50_latency_ms) * (state.sortAsc ? -1 : 1);
+      if (state.sortKey === "lat") return (latencyValue(a) - latencyValue(b)) * (state.sortAsc ? -1 : 1);
       if (state.sortKey === "floor") return (b.worst_track_index - a.worst_track_index) * -dir;
       if (state.sortKey === "crypto") return ((b.track_indices["crypto-24x7"] || 0) - (a.track_indices["crypto-24x7"] || 0)) * -dir;
       if (state.sortKey === "stocks") return ((b.track_indices["tokenized-stocks"] || 0) - (a.track_indices["tokenized-stocks"] || 0)) * -dir;
@@ -750,7 +915,7 @@
               <td class="num">${dd >= 0 ? "+" : ""}${dd.toFixed(1)}%</td>
               <td class="num">${coh !== null ? coh.toFixed(1) : "—"}</td>
               <td class="num">$${e.pareto.cost_per_1k_usd.toFixed(2)}</td>
-              <td class="num">${e.pareto.p50_latency_ms.toFixed(2)}</td>
+              <td class="num">${latencyValue(e).toFixed(2)}</td>
             </tr>`;
         })
         .join("");
@@ -845,6 +1010,15 @@
         document.querySelectorAll("#mode-tabs .filter-btn").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
         state.mode = b.dataset.mode;
+        if (state.mode === "micro" && state.microData) {
+          state.data = state.microData;
+        } else if (state.replayData) {
+          state.data = state.replayData;
+        }
+        state.hz = "combined";
+        state.selectedId = null;
+        state.compareId = null;
+        syncHorizonTabs();
         render();
       })
     );
@@ -874,14 +1048,17 @@
         render();
       })
     );
-    document.querySelectorAll("#horizon-tabs .filter-btn").forEach((b) =>
-      b.addEventListener("click", () => {
-        document.querySelectorAll("#horizon-tabs .filter-btn").forEach((x) => x.classList.remove("active"));
+    const horizonTabsHost = document.getElementById("horizon-tabs");
+    if (horizonTabsHost) {
+      horizonTabsHost.addEventListener("click", (ev) => {
+        const b = ev.target && ev.target.closest ? ev.target.closest(".filter-btn") : null;
+        if (!b || !b.dataset.hz) return;
+        horizonTabsHost.querySelectorAll(".filter-btn").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
         state.hz = b.dataset.hz;
         render();
-      })
-    );
+      });
+    }
     document.querySelectorAll("#chart-tabs .chart-tab").forEach((b) =>
       b.addEventListener("click", () => {
         document.querySelectorAll("#chart-tabs .chart-tab").forEach((x) => x.classList.remove("active"));
@@ -918,14 +1095,29 @@
   }
 
   wireControls();
-  fetch("data/leaderboard.json")
-    .then((r) => r.json())
-    .then((data) => {
-      state.data = data;
+  Promise.all([
+    fetch("data/leaderboard.json").then((r) => r.json()),
+    fetch("data/leaderboard_micro.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null),
+  ])
+    .then(([replayData, microData]) => {
+      state.replayData = replayData;
+      state.microData = microData;
+      if (state.mode === "micro" && microData) {
+        state.data = microData;
+        document
+          .querySelectorAll("#mode-tabs .filter-btn")
+          .forEach((b) => b.classList.toggle("active", b.dataset.mode === "micro"));
+      } else {
+        state.mode = "replay";
+        state.data = replayData;
+      }
+      syncHorizonTabs();
       render();
     })
     .catch((err) => {
-      document.getElementById("leaderboard-body").innerHTML = `<tr><td colspan="15" class="bad">Failed to load data/leaderboard.json: ${err}</td></tr>`;
+      document.getElementById("leaderboard-body").innerHTML = `<tr><td colspan="15" class="bad">Failed to load leaderboard JSON: ${err}</td></tr>`;
     });
 
   fetch("data/posts.json")

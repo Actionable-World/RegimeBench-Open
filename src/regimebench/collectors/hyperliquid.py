@@ -26,8 +26,15 @@ DEFAULT_TOKENIZED_STOCK_SYMBOLS: tuple[str, ...] = (
     "xyz:AMZN",
 )
 
-# Chunk to <= 20 days (480 1h bars) to prevent server-side chunked transfer truncation.
+# Interval-safe chunk sizes keeping each `/info` request well under 5,000 bars.
 _MAX_CANDLE_CHUNK_MS = 20 * 24 * 3600 * 1000
+_MAX_CANDLE_CHUNK_BY_INTERVAL: dict[str, int] = {
+    "1m": 3 * 24 * 3600 * 1000,
+    "3m": 9 * 24 * 3600 * 1000,
+    "5m": 14 * 24 * 3600 * 1000,
+    "15m": 40 * 24 * 3600 * 1000,
+    "1h": _MAX_CANDLE_CHUNK_MS,
+}
 _MAX_FUNDING_CHUNK_MS = 25 * 24 * 3600 * 1000
 
 
@@ -38,6 +45,18 @@ class FundingPoint:
     ts_ms: int
     funding_rate: float
     premium: float
+
+
+@dataclass(frozen=True, slots=True)
+class L2BookSnapshot:
+    """Scale-free L2 orderbook liquidity and imbalance snapshot from Hyperliquid."""
+
+    ts_ms: int
+    coin: str
+    spread_bps: float
+    top5_imbalance: float
+    depth_ratio: float
+    microprice_tilt_bps: float
 
 
 class HyperliquidCollector:
@@ -100,32 +119,34 @@ class HyperliquidCollector:
             f"Hyperliquid `/info` request failed after {self.max_retries} attempts: {body!r}"
         ) from last_err
 
-    def fetch_hourly_candles(
+    def fetch_candles(
         self,
         coin: str,
         *,
+        interval: str,
         start_ms: int,
         end_ms: int,
         use_cache: bool = True,
     ) -> list[HourlyBar]:
-        """Fetch sorted, deduplicated 1h OHLCV bars over `[start_ms, end_ms]`."""
+        """Fetch sorted, deduplicated OHLCV bars for any HL interval over `[start_ms, end_ms]`."""
         by_ts: dict[int, HourlyBar] = {}
         cursor = int(start_ms)
         target_end = int(end_ms)
+        chunk_ms = _MAX_CANDLE_CHUNK_BY_INTERVAL.get(interval, _MAX_CANDLE_CHUNK_MS)
 
         while cursor < target_end:
-            chunk_end = min(target_end, cursor + _MAX_CANDLE_CHUNK_MS)
+            chunk_end = min(target_end, cursor + chunk_ms)
             raw = self._post_info(
                 {
                     "type": "candleSnapshot",
                     "req": {
                         "coin": coin,
-                        "interval": "1h",
+                        "interval": interval,
                         "startTime": cursor,
                         "endTime": chunk_end,
                     },
                 },
-                cache_kind="candles" if use_cache else None,
+                cache_kind=f"candles_{interval}" if use_cache else None,
             )
             if isinstance(raw, list):
                 for row in raw:
@@ -144,6 +165,66 @@ class HyperliquidCollector:
             cursor = chunk_end + 1
 
         return [by_ts[ts] for ts in sorted(by_ts.keys())]
+
+    def fetch_hourly_candles(
+        self,
+        coin: str,
+        *,
+        start_ms: int,
+        end_ms: int,
+        use_cache: bool = True,
+    ) -> list[HourlyBar]:
+        """Fetch sorted, deduplicated 1h OHLCV bars over `[start_ms, end_ms]`."""
+        return self.fetch_candles(
+            coin,
+            interval="1h",
+            start_ms=start_ms,
+            end_ms=end_ms,
+            use_cache=use_cache,
+        )
+
+    def fetch_l2_book_snapshot(self, coin: str) -> L2BookSnapshot:
+        """Fetch current L2 orderbook and derive scale-free liquidity & imbalance metrics."""
+        raw = self._post_info({"type": "l2Book", "coin": coin}, cache_kind=None)
+        ts_ms = int(raw.get("time", int(time.time() * 1000))) if isinstance(raw, Mapping) else 0
+        levels = raw.get("levels", [[], []]) if isinstance(raw, Mapping) else [[], []]
+        bids = levels[0] if len(levels) >= 1 and isinstance(levels[0], list) else []
+        asks = levels[1] if len(levels) >= 2 and isinstance(levels[1], list) else []
+        if not bids or not asks:
+            return L2BookSnapshot(
+                ts_ms=ts_ms,
+                coin=coin,
+                spread_bps=0.0,
+                top5_imbalance=0.0,
+                depth_ratio=1.0,
+                microprice_tilt_bps=0.0,
+            )
+
+        best_bid_px = float(bids[0]["px"])
+        best_bid_sz = max(1e-9, float(bids[0]["sz"]))
+        best_ask_px = float(asks[0]["px"])
+        best_ask_sz = max(1e-9, float(asks[0]["sz"]))
+        mid = max(1e-9, 0.5 * (best_bid_px + best_ask_px))
+        spread_bps = max(0.0, ((best_ask_px - best_bid_px) / mid) * 10_000.0)
+
+        micro_px = (best_bid_px * best_ask_sz + best_ask_px * best_bid_sz) / (
+            best_bid_sz + best_ask_sz
+        )
+        microprice_tilt_bps = ((micro_px - mid) / mid) * 10_000.0
+
+        bid5_notional = sum(float(lv["px"]) * float(lv["sz"]) for lv in bids[:5])
+        ask5_notional = sum(float(lv["px"]) * float(lv["sz"]) for lv in asks[:5])
+        tot5 = bid5_notional + ask5_notional
+        top5_imbalance = (bid5_notional - ask5_notional) / tot5 if tot5 > 1e-9 else 0.0
+        depth_ratio = bid5_notional / max(1e-9, ask5_notional)
+        return L2BookSnapshot(
+            ts_ms=ts_ms,
+            coin=coin,
+            spread_bps=round(spread_bps, 4),
+            top5_imbalance=round(top5_imbalance, 4),
+            depth_ratio=round(min(20.0, depth_ratio), 4),
+            microprice_tilt_bps=round(microprice_tilt_bps, 4),
+        )
 
     def fetch_funding_history(
         self,
@@ -189,16 +270,26 @@ class HyperliquidCollector:
 def align_multi_asset_bars(
     raw_bars: Mapping[str, Sequence[HourlyBar]],
     *,
+    bar_interval_ms: int = 3_600_000,
     fill_forward_max_gap_hours: int = 3,
+    fill_forward_max_gap_bars: int | None = None,
 ) -> tuple[dict[str, tuple[HourlyBar, ...]], int]:
-    """Align multi-asset 1h bars onto a contiguous common hourly grid.
+    """Align multi-asset OHLCV bars onto a contiguous common interval grid.
 
     Returns `(aligned_dict, min_common_ts_ms)`. Drops leading bars before all assets
-    have started; short missing holes (`<= fill_forward_max_gap_hours`) carry previous close
+    have started; short missing holes (`<= max_gap`) carry previous close
     with zero volume; longer gaps truncate to the longest recent contiguous tail or intersection.
     """
     if not raw_bars:
         raise ValueError("raw_bars cannot be empty")
+    if bar_interval_ms <= 0:
+        raise ValueError("bar_interval_ms must be > 0")
+    max_gap = (
+        fill_forward_max_gap_bars
+        if fill_forward_max_gap_bars is not None
+        else fill_forward_max_gap_hours
+    )
+
     symbols = sorted(raw_bars.keys())
     maps: dict[str, dict[int, HourlyBar]] = {
         sym: {b.ts_ms: b for b in bars} for sym, bars in raw_bars.items()
@@ -208,8 +299,7 @@ def align_multi_asset_bars(
     if first_common >= last_common:
         raise ValueError("symbols share no overlapping time range")
 
-    hour_ms = 3_600_000
-    grid = list(range(first_common, last_common + 1, hour_ms))
+    grid = list(range(first_common, last_common + 1, bar_interval_ms))
     aligned: dict[str, list[HourlyBar]] = {sym: [] for sym in symbols}
 
     last_bar: dict[str, HourlyBar | None] = dict.fromkeys(symbols)
@@ -225,7 +315,7 @@ def align_multi_asset_bars(
                 last_bar[sym] = b
                 gap_streak[sym] = 0
                 temp_bars[sym] = b
-            elif last_bar[sym] is not None and gap_streak[sym] < fill_forward_max_gap_hours:
+            elif last_bar[sym] is not None and gap_streak[sym] < max_gap:
                 prev = last_bar[sym]
                 assert prev is not None
                 gap_streak[sym] += 1

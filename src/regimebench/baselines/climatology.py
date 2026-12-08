@@ -14,7 +14,7 @@ from regimebench.schemas import (
     SemanticFactorVector,
     TelemetryRecord,
 )
-from regimebench.taxonomy import HORIZON_TO_HOURS, REGIME_STATES, RegimeState
+from regimebench.taxonomy import HORIZON_EMBARGO_STEPS, REGIME_STATES, RegimeState
 
 
 def _argmax_state(probs: dict[RegimeState, float]) -> RegimeState:
@@ -51,7 +51,7 @@ class ClimatologyBaseline:
             trans_tot += 1
 
         horizon = test_windows[0].horizon if test_windows else "4h"
-        embargo = max(1, HORIZON_TO_HOURS[horizon] // 4)
+        embargo = HORIZON_EMBARGO_STEPS.get(horizon, 1)
 
         preds: dict[str, RegimeForecast] = {}
         for idx, w in enumerate(test_windows):
@@ -146,7 +146,7 @@ class SessionClimatologyBaseline:
             _update(w)
 
         horizon = test_windows[0].horizon if test_windows else "4h"
-        embargo = max(1, HORIZON_TO_HOURS[horizon] // 4)
+        embargo = HORIZON_EMBARGO_STEPS.get(horizon, 1)
 
         def _predict_pkt(pkt: MarketPacket, bucket: str, elapsed_ms: float) -> RegimeForecast:
             b_c = bucket_counts.get(bucket)

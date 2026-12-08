@@ -70,12 +70,41 @@
     </div>
 
     <div class="card" style="margin-top:16px;">
+      <h3>5. Horizon-to-Strategy Directive Matrix (<code>5m</code> &middot; <code>30m</code> &middot; <code>1h</code> &middot; <code>4h</code> &middot; <code>24h</code>)</h3>
+      <p class="muted" style="font-size:13px;margin-top:4px;">Match your trading frequency and latency budget to the right RegimeBench horizon, model tier, and strategy playbook.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Horizon</th><th>Best-Fit Strategies</th><th>Latency SLA (p95)</th><th>Recommended Model Tier</th><th>Per-State Action Highlight</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>5m</code></td><td>Market-making spread skew; child-order routing; liquidation-toxicity circuit breaker</td><td class="num">&le; 200 ms</td><td>Fast Micro ML (Hawkes / Logistic L2 / GBDT)</td><td>Pull tight passive quotes &amp; widen spreads on <code>STRESS_LIQUIDITY</code></td></tr>
+            <tr><td><code>30m</code></td><td>Intraday breakout vs. MR switching; US open repricing shield; dynamic TWAP/VWAP</td><td class="num">&le; 500 ms</td><td>Fast Intraday ML / Event-Triggered LLM</td><td>Flatten scalping leverage &amp; pause breakout chasing in <code>QUIET_ILLIQUID</code></td></tr>
+            <tr><td><code>1h</code></td><td>Hourly TWAP/VWAP pacing; hourly trend vs. MR allocator; pre-event risk taper</td><td class="num">&le; 5,000 ms</td><td>Hybrid Micro-Stat + Agent / LLM Climate</td><td>Run slow passive TWAP on <code>QUIET</code>; press directional weight in <code>TREND</code></td></tr>
+            <tr><td><code>4h</code></td><td>Systematic CTA/MR meta-allocator; 08:30 ET macro print governor; perp funding rebalance</td><td class="num">&le; 10,000 ms</td><td>Hybrid Causal Stat + 4-Persona Agent</td><td>Cut gross ahead of <code>session_macro_830</code>; rotate to RV in <code>DISPERSION</code></td></tr>
+            <tr><td><code>24h</code></td><td>Daily portfolio VaR/gross targeting; multi-session carry &amp; DVOL hedge; weekend gate</td><td class="num">&le; 15,000 ms</td><td>Walk-Forward ML + Macro Event Overlay</td><td>Preserve capital on weekend HIP-3 gaps &amp; daily stress regimes</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3>6. Two-Speed Production Architecture (Why Sub-Minute &amp; LLM Horizons Cooperate)</h3>
+      <ul style="margin-bottom:0;">
+        <li><strong>Slow Semantic Governor (<code>1h</code> &middot; <code>4h</code> &middot; <code>24h</code>):</strong> Hybrid Agent / LLM harnesses synthesize macro calendars, 08:30 ET prints, DVOL skew, and cross-asset dispersion where <code>2&ndash;5s</code> latency is negligible relative to the window.</li>
+        <li><strong>Fast Execution Shield (<code>5m</code> &middot; <code>30m</code>):</strong> Sub-millisecond Hawkes intensity, regularized logistic, and GBDT filters consume OFI, Parkinson vol ratio, Amihud illiquidity, and jump rates under strict <code>&le; 200&ndash;500ms</code> SLAs conditioned on the slow climate prior.</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
       <h3>Run Locally</h3>
 <pre style="margin:0;">uv tool install regimebench
 regimebench eval --dataset datasets/replay-v1 --submission-id my_agent \
   --adapter claude-cli --model sonnet --prompt-mode fair --batch-size 10 \
   --out submissions/community/my_agent
-regimebench verify submissions/community/my_agent</pre>
+regimebench eval --dataset datasets/replay-micro-v1 --baseline hawkes-micro \
+  --submission-id hawkes_micro --out submissions/micro/hawkes_micro
+regimebench verify --dataset datasets/replay-v1 submissions/community/my_agent</pre>
     </div>
   </main>
 

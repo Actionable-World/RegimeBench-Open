@@ -5,27 +5,97 @@ on:
     paths:
       - "submissions/**"
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   verify-submission:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v4
         with:
           enable-cache: true
       - name: Install dependencies
         run: uv sync --extra dev --python 3.13
-      - name: Verify all submissions against sealed Replay-v1 checksums
+      - name: Route and verify Replay-v1 & Replay-Micro-v1 submissions
         run: |
-          shopt -s globstar nullglob
-          dirs=()
-          for meta in submissions/**/metadata.json; do
-            dirs+=("$(dirname "$meta")")
-          done
-          if [ ${#dirs[@]} -eq 0 ]; then
-            echo "No submission directories found."
-            exit 1
-          fi
-          uv run regimebench verify "${dirs[@]}"
-      - name: Rebuild leaderboard dry-run
-        run: uv run regimebench leaderboard build --submissions submissions --dataset datasets/replay-v1 --out-json /tmp/leaderboard.json --out-md /tmp/LEADERBOARD.md
+          uv run python - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+          from regimebench.corpus import load_sealed_corpus
+          from regimebench.evaluation import load_and_verify_submission
+
+          datasets = {
+              "replay-v1": Path("datasets/replay-v1"),
+              "replay-micro-v1": Path("datasets/replay-micro-v1"),
+          }
+          grouped: dict[str, list[Path]] = {k: [] for k in datasets}
+          unknown: list[str] = []
+
+          for meta_path in sorted(Path("submissions").rglob("metadata.json")):
+              meta = json.loads(meta_path.read_text(encoding="utf-8"))
+              ds_ver = meta.get("dataset_version")
+              if ds_ver not in grouped:
+                  unknown.append(f"{meta_path}: {ds_ver!r}")
+              else:
+                  grouped[ds_ver].append(meta_path.parent)
+
+          if unknown:
+              print("ERROR: Unknown dataset_version in:", unknown, file=sys.stderr)
+              sys.exit(1)
+
+          summary_lines = [
+              "### RegimeBench-Open Submission Verification Summary",
+              "",
+              "| Suite | Submission | Method Type | Regime Index | Floor | ECE ↓ | CF Pass | Gate A | Status |",
+              "|---|---|---|---:|---:|---:|---:|---:|---|",
+          ]
+
+          for ds_ver, dirs in grouped.items():
+              if not dirs:
+                  continue
+              cmd = [
+                  "uv",
+                  "run",
+                  "regimebench",
+                  "verify",
+                  "--dataset",
+                  str(datasets[ds_ver]),
+                  *[str(d) for d in dirs],
+              ]
+              subprocess.run(cmd, check=True)
+              corpus = load_sealed_corpus(datasets[ds_ver], verify_hashes=True)
+              for d in dirs:
+                  sc = load_and_verify_submission(d, corpus=corpus, n_boot=1000)
+                  cf_s = f"{sc.cf_pass_rate * 100:.1f}%" if sc.cf_pass_rate is not None else "—"
+                  summary_lines.append(
+                      f"| `{ds_ver}` | `{sc.metadata.submission_id}` | `{sc.metadata.method_label}` | "
+                      f"**{sc.composite_regime_index:.2f}** | {sc.worst_track_index:.2f} | "
+                      f"{sc.mean_ece:.4f} | {cf_s} | {sc.gate_a_pass_rate * 100:.1f}% | VERIFIED |"
+                  )
+
+          Path("/tmp/verify_summary.md").write_text("\n".join(summary_lines) + "\n", encoding="utf-8")
+          PY
+      - name: Rebuild Replay-v1 & Replay-Micro-v1 leaderboards dry-run
+        run: |
+          uv run regimebench leaderboard build --submissions submissions --dataset datasets/replay-v1 --out-json /tmp/leaderboard.json --out-md /tmp/LEADERBOARD.md
+          uv run regimebench leaderboard build --submissions submissions --dataset datasets/replay-micro-v1 --out-json /tmp/leaderboard_micro.json --out-md /tmp/LEADERBOARD_MICRO.md
+      - name: Comment verification scorecard on PR
+        if: github.event_name == 'pull_request' && hashFiles('/tmp/verify_summary.md') != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('/tmp/verify_summary.md', 'utf8');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });

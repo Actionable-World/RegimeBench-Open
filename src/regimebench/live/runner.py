@@ -288,6 +288,7 @@ def run_live_snapshot(
     lookback_days: int = 45,
     cache_dir: Path | None = None,
     auto_commit_open_baselines: bool = True,
+    replay_corpus_dir: Path | None = Path("datasets/replay-v1"),
 ) -> list[LivePacketRecord]:
     """Snapshot the latest closed 4h UTC boundary across live tracks & horizons."""
     now_utc = datetime.now(tz=UTC)
@@ -303,7 +304,19 @@ def run_live_snapshot(
     dvol_btc = fetch_deribit_dvol("BTC", start_ms=start_ms, end_ms=end_ms, cache_dir=cache_dir)
     emitted: list[LivePacketRecord] = []
 
+    from regimebench.baselines.climatology import SessionClimatologyBaseline
+    from regimebench.baselines.ewma_markov import EwmaMarkovBaseline
+    from regimebench.baselines.gbdt import WalkForwardGBDTBaseline
+    from regimebench.corpus import load_sealed_corpus
     from regimebench.harnesses.starter_harness import _stage2_deterministic_synthesis
+
+    replay_corpus = None
+    if (
+        auto_commit_open_baselines
+        and replay_corpus_dir is not None
+        and (replay_corpus_dir / "manifest.json").exists()
+    ):
+        replay_corpus = load_sealed_corpus(replay_corpus_dir, verify_hashes=False)
 
     for tr in tracks:
         syms = DEFAULT_CRYPTO_SYMBOLS if tr == "crypto-24x7" else DEFAULT_TOKENIZED_STOCK_SYMBOLS
@@ -352,13 +365,35 @@ def run_live_snapshot(
             if auto_commit_open_baselines:
                 ev = extract_stage1_evidence(pkt)
                 fc = _stage2_deterministic_synthesis(pkt, ev, 0.25)
+                commit_time = min(now_utc, pkt.as_of_utc + timedelta(minutes=5))
                 commit_forecast_to_live_dir(
                     live_dir=live_dir,
                     submission_id="starter_harness_deterministic",
                     packet_record=rec,
                     forecast=fc,
-                    committed_at_utc=min(now_utc, pkt.as_of_utc + timedelta(minutes=5)),
+                    committed_at_utc=commit_time,
                 )
+                if replay_corpus is not None:
+                    hist_w = [
+                        *replay_corpus.slice_windows(tr, hz, "train"),
+                        *replay_corpus.slice_windows(tr, hz, "test"),
+                    ]
+                    if hist_w:
+                        live_runners: tuple[tuple[str, object], ...] = (
+                            ("session_climatology", SessionClimatologyBaseline()),
+                            ("ewma_markov", EwmaMarkovBaseline()),
+                            ("walkforward_gbdt", WalkForwardGBDTBaseline(backend="sklearn")),
+                        )
+                        for sub_id, b_runner in live_runners:
+                            _, cf_preds = b_runner.fit_and_predict(hist_w, (), cf_packets=[pkt])  # type: ignore[attr-defined]
+                            if pkt.packet_id in cf_preds:
+                                commit_forecast_to_live_dir(
+                                    live_dir=live_dir,
+                                    submission_id=sub_id,
+                                    packet_record=rec,
+                                    forecast=cf_preds[pkt.packet_id],
+                                    committed_at_utc=commit_time,
+                                )
 
     return emitted
 

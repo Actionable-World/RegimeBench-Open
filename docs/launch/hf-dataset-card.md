@@ -13,7 +13,7 @@ tags:
   - calibration
   - brier-score
   - contamination-free
-pretty_name: RegimeBench-Open Replay-v1
+pretty_name: RegimeBench-Open (Replay-v1 & Replay-Micro-v1)
 size_categories:
   - 1K<n<10K
 configs:
@@ -23,6 +23,12 @@ configs:
         path: data/replay-v1/train.parquet
       - split: test
         path: data/replay-v1/test.parquet
+  - config_name: replay-micro-v1
+    data_files:
+      - split: train
+        path: data/replay-micro-v1/train.parquet
+      - split: test
+        path: data/replay-micro-v1/test.parquet
 ---
 
 # RegimeBench-Open (`Replay-v1`) Dataset Card
@@ -43,6 +49,19 @@ Both tracks are sampled over **`4h`** and **`24h`** horizons (`2026-05-16 .. 202
 - **`train` split:** `3,384` de-identified point-in-time windows (`846` per `(track, horizon)` slice), separated from test by a strict **24-hour chronological purge gap**.
 - **`test` split:** `960` held-out OOS evaluation windows (`240` per `(track, horizon)` slice).
 - **Counterfactual Suite (`counterfactuals.json`):** `100` controlled shock perturbation cases (`25` per slice across 5 causal perturbation kinds).
+
+### `Replay-Micro-v1` (`5m` · `30m` · `1h`)
+Sub-hour suite built from real `1m` (`5m` horizon) and `5m` (`30m` / `1h` horizons) Hyperliquid bars enriched with 6 scale-free microstructure signals (`ofi_proxy_z`, `parkinson_vol_ratio`, `amihud_illiq_z`, `micro_jump_rate`, `spread_proxy_bps`, `toxicity_score`), SHA-256 `ff9916548cb92ef2...`:
+- **`train` split:** `2,846` windows across 6 slices.
+- **`test` split:** `1,200` OOS windows (`240` per track on `5m` and `30m`, `120` per track on `1h`).
+- **Counterfactual Suite:** `150` controlled shock probes (`25` per slice).
+
+```python
+from datasets import load_dataset
+
+ds_swing = load_dataset("Actionable-World/RegimeBench-Open", "replay-v1")
+ds_micro = load_dataset("Actionable-World/RegimeBench-Open", "replay-micro-v1")
+```
 
 ## Anti-Contamination Guarantees
 

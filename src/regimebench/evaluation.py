@@ -213,6 +213,7 @@ def score_submission(
                     forward_basket_return=w.forward_basket_return,
                     past_4h_return=w.past_4h_return,
                     ground_truth_state=w.ground_truth_state,
+                    session_bucket=w.session_bucket,
                 )
                 for w in test_w
             ]
@@ -483,14 +484,14 @@ def _build_md_table(
     hz_align = "|".join("---:" for _ in horizons)
     if include_micro:
         header = (
-            f"| Rank | System | Category | Method Type | Regime Index | Floor | "
+            f"| Rank | System | Category | Method Type | Regime Index (±95% CI) | Floor | "
             f"Crypto | Tokenized Stocks | {hz_cols} | BSS | ECE | CF Pass | "
             f"Econ DD | p95 ms | Stress Rec | FAR | Churn | Micro Ready |\n"
             f"|---:|---|---|---|---:|---:|---:|---:|{hz_align}|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
         )
     else:
         header = (
-            f"| Rank | System | Category | Method Type | Regime Index | Floor | "
+            f"| Rank | System | Category | Method Type | Regime Index (±95% CI) | Floor | "
             f"Crypto | Tokenized Stocks | {hz_cols} | BSS | ECE | CF Pass | Econ DD Red | Coherence | $/1k |\n"
             f"|---:|---|---|---|---:|---:|---:|---:|{hz_align}|---:|---:|---:|---:|---:|---:|"
         )
@@ -507,6 +508,39 @@ def _build_md_table(
         coh = sc.horizon_coherence.get("overall")
         coh_str = f"{coh.coherence_score:.1f}" if coh is not None else "—"
         pareto_star = " ★" if sc.is_pareto_optimal else ""
+        lows = [
+            max(
+                0.0,
+                min(
+                    100.0,
+                    50.0
+                    + 100.0
+                    * s.bootstrap_vs_session_clim.ci_low
+                    / max(1e-6, s.brier_report.session_clim_brier),
+                ),
+            )
+            for s in sc.slices
+        ]
+        highs = [
+            max(
+                0.0,
+                min(
+                    100.0,
+                    50.0
+                    + 100.0
+                    * s.bootstrap_vs_session_clim.ci_high
+                    / max(1e-6, s.brier_report.session_clim_brier),
+                ),
+            )
+            for s in sc.slices
+        ]
+        ci_half = (
+            sum((hi - lo) / 2.0 for lo, hi in zip(lows, highs, strict=True)) / len(lows)
+            if lows
+            else 0.0
+        )
+        sig_dagger = "†" if (lows and (sum(lows) / len(lows)) > 50.0) else ""
+        idx_cell = f"**{sc.composite_regime_index:.2f}** ±{ci_half:.1f}{sig_dagger}"
         if include_micro and sc.micro_metrics:
             m_vals = list(sc.micro_metrics.values())
             avg_rec = (sum(r.stress_early_warning_recall for r in m_vals) / len(m_vals)) * 100.0
@@ -515,7 +549,7 @@ def _build_md_table(
             avg_ready = sum(r.micro_readiness_score for r in m_vals) / len(m_vals)
             rows.append(
                 f"| {rank} | **{m.name}**{pareto_star} | {cat_lbl} | `{m.method_label}` | "
-                f"**{sc.composite_regime_index:.2f}** | {sc.worst_track_index:.2f} | "
+                f"{idx_cell} | {sc.worst_track_index:.2f} | "
                 f"{crypto_idx:.2f} | {stocks_idx:.2f} | {hz_vals} | "
                 f"{sc.mean_bss:+.4f} | {sc.mean_ece:.4f} | {cf_str} | "
                 f"{mean_dd:+.1f}% | {sc.pareto.p95_latency_ms:.2f} | "
@@ -524,7 +558,7 @@ def _build_md_table(
         else:
             rows.append(
                 f"| {rank} | **{m.name}**{pareto_star} | {cat_lbl} | `{m.method_label}` | "
-                f"**{sc.composite_regime_index:.2f}** | {sc.worst_track_index:.2f} | "
+                f"{idx_cell} | {sc.worst_track_index:.2f} | "
                 f"{crypto_idx:.2f} | {stocks_idx:.2f} | {hz_vals} | "
                 f"{sc.mean_bss:+.4f} | {sc.mean_ece:.4f} | {cf_str} | "
                 f"{mean_dd:+.1f}% | {coh_str} | ${sc.pareto.cost_per_1k_usd:.2f} |"
@@ -676,7 +710,8 @@ def build_leaderboard_artifacts(
         else "_No Agent / Harness entries yet._",
         "",
         *_build_strategy_reference_md(ds_horizons),
-        "_★ marks non-dominated entries on the Skill / Cost / Latency Pareto frontier within their category._",
+        "_★ marks non-dominated entries on the Skill / Cost / Latency Pareto frontier within their category._  ",
+        "_† marks mean 95% block-bootstrap lower CI bound > 50.00 (`block_len=6`, `n_boot=1,000` vs. Session Climatology)._",
         "",
     ]
     out_md.write_text("\n".join(md_lines), encoding="utf-8")

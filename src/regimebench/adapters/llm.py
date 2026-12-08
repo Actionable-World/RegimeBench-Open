@@ -39,6 +39,7 @@ MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "claude-opus-4": (15.0, 75.0),
     "claude-haiku": (0.8, 4.0),
     "gemini-4-neon": (1.25, 10.0),
+    "gemini-4-flash": (0.20, 0.80),
     "gemini-4-hydrogen": (0.25, 1.0),
     "gemini-4-carbon": (1.25, 10.0),
     "gemini-2.5-pro": (1.25, 10.0),
@@ -47,8 +48,11 @@ MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
     "gpt-4o": (2.5, 10.0),
     "gpt-5": (2.5, 10.0),
     "o3": (10.0, 40.0),
+    "deepseek-v4": (0.30, 0.90),
     "deepseek-r1": (0.55, 2.19),
     "deepseek-chat": (0.27, 1.10),
+    "qwen3.5": (0.25, 0.90),
+    "qwen3.8": (0.25, 0.90),
     "qwen": (0.40, 1.20),
 }
 
@@ -228,12 +232,12 @@ def parse_llm_payload_to_forecast(
 
 
 class HTTPForecastAdapter:
-    """Lightweight HTTP adapter for Anthropic, OpenAI, Google Gemini, OpenRouter, or Ollama."""
+    """Lightweight HTTP adapter for Anthropic, OpenAI, Google Gemini, OpenRouter, Ollama, or MLX."""
 
     def __init__(
         self,
         *,
-        provider: Literal["anthropic", "openai", "openrouter", "google", "ollama"],
+        provider: Literal["anthropic", "openai", "openrouter", "google", "ollama", "mlx"],
         model_id: str,
         prompt_mode: PromptMode = "fair",
         api_key: str | None = None,
@@ -255,10 +259,16 @@ class HTTPForecastAdapter:
             "openrouter": "OPENROUTER_API_KEY",
             "google": "GEMINI_API_KEY",
             "ollama": "",
+            "mlx": "",
         }
         env_var = env_map[provider]
-        self.api_key = api_key or (os.environ.get(env_var, "") if env_var else "ollama")
-        if provider != "ollama" and not self.api_key:
+        if provider == "mlx":
+            self.api_key = api_key or os.environ.get("MLX_API_KEY", "mlx")
+        elif provider == "ollama":
+            self.api_key = api_key or "ollama"
+        else:
+            self.api_key = api_key or os.environ.get(env_var, "")
+        if provider not in ("ollama", "mlx") and not self.api_key:
             raise RuntimeError(
                 f"Missing API key env var {env_var!r} required for provider {provider!r}."
             )
@@ -328,6 +338,9 @@ class HTTPForecastAdapter:
                     url = self.base_url or "https://openrouter.ai/api/v1/chat/completions"
                 elif self.provider == "ollama":
                     host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+                    url = self.base_url or f"{host.rstrip('/')}/v1/chat/completions"
+                elif self.provider == "mlx":
+                    host = os.environ.get("MLX_HOST", "http://127.0.0.1:8080")
                     url = self.base_url or f"{host.rstrip('/')}/v1/chat/completions"
                 else:
                     url = self.base_url or "https://api.openai.com/v1/chat/completions"
@@ -427,7 +440,7 @@ def build_adapter(
         from regimebench.adapters.cli_adapters import CodexCLIAdapter
 
         return CodexCLIAdapter(model_id=model_id, prompt_mode=prompt_mode, effort=effort)
-    if provider in ("anthropic", "openai", "openrouter", "google", "ollama"):
+    if provider in ("anthropic", "openai", "openrouter", "google", "ollama", "mlx"):
         return HTTPForecastAdapter(
             provider=provider,  # type: ignore[arg-type]
             model_id=model_id,

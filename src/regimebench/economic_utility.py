@@ -14,6 +14,28 @@ DEFAULT_FEE_BPS: dict[TrackId, float] = {
     "tokenized-stocks": 6.0,
 }
 
+SESSION_TIERED_FEE_BPS: dict[TrackId, dict[str, float]] = {
+    "tokenized-stocks": {
+        "us_rth": 6.0,
+        "us_premarket_830": 10.0,
+        "us_afterhours": 10.0,
+        "us_overnight": 10.0,
+        "weekend_closed": 18.0,
+    },
+    "crypto-24x7": {
+        "weekend_closed": 5.0,
+    },
+}
+
+
+def session_fee_bps(track_id: TrackId, session_bucket: str) -> float:
+    """Return session-conditioned one-way spread/fee assumption in bps."""
+    if track_id == "tokenized-stocks":
+        return SESSION_TIERED_FEE_BPS["tokenized-stocks"].get(session_bucket, 8.0)
+    if "weekend" in session_bucket:
+        return 5.0
+    return DEFAULT_FEE_BPS.get(track_id, 5.0)
+
 
 @dataclass(frozen=True, slots=True)
 class EconomicWindowInput:
@@ -25,6 +47,7 @@ class EconomicWindowInput:
     forward_basket_return: float
     past_4h_return: float
     ground_truth_state: RegimeState
+    session_bucket: str = ""
 
 
 class EconomicUtilityReport(StrictModel):
@@ -42,6 +65,10 @@ class EconomicUtilityReport(StrictModel):
     drawdown_reduction_pct: float
     tail_loss_avoidance_pct: float
     avg_exposure: float
+    session_tiered_sharpe: float | None = None
+    session_tiered_return_pct: float | None = None
+    session_tiered_drawdown_reduction_pct: float | None = None
+    avg_effective_fee_bps: float | None = None
 
 
 def _sharpe(returns: Sequence[float], *, steps_per_year: float) -> float:
@@ -93,9 +120,13 @@ def compute_economic_utility(
 
     strat_rets: list[float] = []
     uncond_rets: list[float] = []
+    tiered_strat_rets: list[float] = []
+    tiered_uncond_rets: list[float] = []
+    tiered_fees: list[float] = []
     exposures: list[float] = []
     stress_avoided_losses: list[float] = []
 
+    has_sessions = any(bool(w.session_bucket) for w in windows)
     prev_pos = 0.0
     prev_uncond_pos = 0.0
 
@@ -125,6 +156,15 @@ def compute_economic_utility(
         strat_rets.append(strat_r)
         uncond_rets.append(uncond_r)
 
+        if has_sessions:
+            t_fee_bps = session_fee_bps(track_id, win.session_bucket)
+            t_rate = t_fee_bps / 10_000.0
+            tiered_fees.append(t_fee_bps)
+            tiered_strat_rets.append(pos * win.forward_basket_return - turnover * t_rate)
+            tiered_uncond_rets.append(
+                uncond_pos * win.forward_basket_return - uncond_turnover * t_rate
+            )
+
         if win.ground_truth_state == "STRESS_LIQUIDITY":
             # Measure loss reduction relative to unconditioned magnitude during stress windows
             uncond_loss = abs(min(0.0, uncond_r))
@@ -143,6 +183,18 @@ def compute_economic_utility(
     strat_sharpe = _sharpe(strat_rets, steps_per_year=steps_per_year)
     uncond_sharpe = _sharpe(uncond_rets, steps_per_year=steps_per_year)
 
+    tiered_sharpe: float | None = None
+    tiered_ret: float | None = None
+    tiered_dd_red: float | None = None
+    avg_eff_fee: float | None = None
+    if has_sessions and tiered_strat_rets:
+        t_dd = _max_drawdown_pct(tiered_strat_rets)
+        tu_dd = _max_drawdown_pct(tiered_uncond_rets)
+        tiered_dd_red = ((tu_dd - t_dd) / tu_dd) * 100.0 if tu_dd > 1e-9 else 0.0
+        tiered_sharpe = _sharpe(tiered_strat_rets, steps_per_year=steps_per_year)
+        tiered_ret = _cum_return_pct(tiered_strat_rets)
+        avg_eff_fee = sum(tiered_fees) / len(tiered_fees)
+
     return EconomicUtilityReport(
         n_windows=len(windows),
         fee_bps=eff_fee_bps,
@@ -156,4 +208,8 @@ def compute_economic_utility(
         drawdown_reduction_pct=dd_reduction,
         tail_loss_avoidance_pct=tail_avoid,
         avg_exposure=sum(exposures) / len(exposures),
+        session_tiered_sharpe=tiered_sharpe,
+        session_tiered_return_pct=tiered_ret,
+        session_tiered_drawdown_reduction_pct=tiered_dd_red,
+        avg_effective_fee_bps=avg_eff_fee,
     )

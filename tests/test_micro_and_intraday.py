@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import json
 import math
 import random
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
+import httpx
+import pytest
+
+from regimebench.adapters.llm import HTTPForecastAdapter, build_adapter
 from regimebench.baselines.climatology import ClimatologyBaseline, SessionClimatologyBaseline
 from regimebench.baselines.ewma_markov import EwmaMarkovBaseline
 from regimebench.baselines.gbdt import WalkForwardGBDTBaseline
@@ -17,6 +23,11 @@ from regimebench.baselines.micro_baselines import (
 from regimebench.collectors.hyperliquid import DEFAULT_TOKENIZED_STOCK_SYMBOLS, FundingPoint
 from regimebench.corpus import _split_samples_to_records, load_sealed_corpus, seal_corpus_to_dir
 from regimebench.deidentify import audit_no_leakage
+from regimebench.economic_utility import (
+    EconomicWindowInput,
+    compute_economic_utility,
+    session_fee_bps,
+)
 from regimebench.evaluation import (
     build_leaderboard_artifacts,
     load_and_verify_submission,
@@ -297,7 +308,9 @@ def test_micro_execution_report_and_end_to_end_seven_baselines(tmp_path: Path) -
         out_md=tmp_path / "LB_MICRO.md",
     )
     assert len(lb["entries"]) == 7  # type: ignore[arg-type]
-    assert (tmp_path / "LB_MICRO.md").exists()
+    lb_md_path = tmp_path / "LB_MICRO.md"
+    assert lb_md_path.exists()
+    assert "Regime Index (±95% CI)" in lb_md_path.read_text(encoding="utf-8")
 
     # Direct unit test of compute_micro_execution_report SLA boundary
     te_5m = corpus.slice_windows("crypto-24x7", "5m", "test")[:5]
@@ -338,3 +351,120 @@ def test_micro_execution_report_and_end_to_end_seven_baselines(tmp_path: Path) -
     assert not rep.meets_latency_sla
     assert rep.latency_sla_pass_rate == 0.0
     assert 0.0 <= rep.micro_readiness_score <= 100.0
+
+
+def test_session_tiered_hip3_friction_report() -> None:
+    """HIP-3 tokenized-stock friction applies 6 bps US RTH / 18 bps weekend_closed sensitivity."""
+    assert session_fee_bps("tokenized-stocks", "us_rth") == 6.0
+    assert session_fee_bps("tokenized-stocks", "weekend_closed") == 18.0
+
+    t0 = datetime(2026, 12, 6, 12, 0, tzinfo=UTC)
+    sessions = ("us_rth", "weekend_closed", "us_rth", "weekend_closed")
+    past_rets = (0.02, -0.02, 0.02, -0.02)
+    fwd_rets = (0.01, -0.01, 0.01, -0.01)
+
+    forecasts: list[RegimeForecast] = []
+    windows: list[EconomicWindowInput] = []
+    for idx, (sess, p_ret, f_ret) in enumerate(zip(sessions, past_rets, fwd_rets, strict=True)):
+        ts = t0 + timedelta(hours=4 * idx)
+        pid = f"{idx:064x}"
+        forecasts.append(
+            RegimeForecast(
+                packet_id=pid,
+                track_id="tokenized-stocks",
+                as_of_utc=ts,
+                emitted_at_utc=ts,
+                system_version="hip3-test",
+                horizon="4h",
+                regime_state="TREND_ORDERLY",
+                state_probabilities={
+                    "TREND_ORDERLY": 0.70,
+                    "RANGE_ACTIVE": 0.15,
+                    "STRESS_LIQUIDITY": 0.05,
+                    "QUIET_ILLIQUID": 0.05,
+                    "DISPERSION_IDIO": 0.05,
+                },
+                transition_hazard=0.25,
+                directional_tilt=0.4 if p_ret > 0 else -0.4,
+                epistemic_uncertainty=0.2,
+                semantic_factors=SemanticFactorVector(
+                    macro_surprise_shock=0.0,
+                    liquidity_stress=0.05,
+                    catalyst_repricing_risk=0.2,
+                    cross_asset_contagion=0.1,
+                    narrative_crowding=0.0,
+                    catalyst_tag="session_structure",
+                ),
+                causal_rationale=("[sig:rv_z] Trend persistence across session.",),
+                skeptic_rebuttal="Weekend-closed spread widening may tax rapid position flips.",
+            )
+        )
+        windows.append(
+            EconomicWindowInput(
+                packet_id=pid,
+                track_id="tokenized-stocks",
+                horizon="4h",
+                forward_basket_return=f_ret,
+                past_4h_return=p_ret,
+                ground_truth_state="TREND_ORDERLY",
+                session_bucket=sess,
+            )
+        )
+
+    rep = compute_economic_utility(forecasts, windows)
+    assert rep.fee_bps == 6.0
+    assert rep.avg_effective_fee_bps == 12.0
+    assert rep.session_tiered_sharpe is not None
+    assert rep.session_tiered_return_pct is not None
+    assert rep.session_tiered_return_pct < rep.cumulative_return_pct
+    assert rep.session_tiered_drawdown_reduction_pct is not None
+
+
+def test_mlx_adapter_offline_mock(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Native --adapter mlx constructs without API key and targets OpenAI-compatible MLX URL."""
+    monkeypatch.delenv("MLX_API_KEY", raising=False)
+    monkeypatch.delenv("MLX_HOST", raising=False)
+
+    adapter = build_adapter("mlx", model_id="mlx-community/Qwen3-32B-4bit", prompt_mode="fair")
+    assert isinstance(adapter, HTTPForecastAdapter)
+    assert adapter.provider == "mlx"
+    assert adapter.api_key == "mlx"
+
+    corpus_dir = Path(__file__).resolve().parents[1] / "datasets" / "replay-v1"
+    packet = load_sealed_corpus(corpus_dir).windows[0].packet
+    captured_urls: list[str] = []
+
+    def _fake_post(_self: httpx.Client, url: str, **_kwargs: Any) -> httpx.Response:
+        captured_urls.append(url)
+        payload = {
+            "state_probabilities": {
+                "TREND_ORDERLY": 0.45,
+                "RANGE_ACTIVE": 0.25,
+                "STRESS_LIQUIDITY": 0.15,
+                "QUIET_ILLIQUID": 0.08,
+                "DISPERSION_IDIO": 0.07,
+            },
+            "transition_hazard": 0.30,
+            "directional_tilt": 0.15,
+            "epistemic_uncertainty": 0.25,
+            "catalyst_tag": "none",
+            "causal_rationale": [
+                "[sig:rv_z] Calm realized volatility favors orderly trend continuation."
+            ],
+            "skeptic_rebuttal": "Unexpected funding or spot reversal could quickly flip state.",
+        }
+        return httpx.Response(
+            status_code=200,
+            json={
+                "choices": [{"message": {"content": json.dumps(payload)}}],
+                "usage": {"prompt_tokens": 120, "completion_tokens": 60},
+            },
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(httpx.Client, "post", _fake_post)
+    fc = adapter.predict(packet)
+    assert captured_urls == ["http://127.0.0.1:8080/v1/chat/completions"]
+    assert fc.packet_id == packet.packet_id
+    assert fc.regime_state == "TREND_ORDERLY"
+    assert fc.telemetry.prompt_tokens == 120

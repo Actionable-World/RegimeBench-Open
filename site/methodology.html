@@ -83,7 +83,8 @@
       <li><strong><code>5m</code> (1m sub-bars &times; 5):</strong> Enforces <code>p95 &le; 200ms</code> execution SLA for market-making skew, child-order pacing, and toxicity circuit breakers.</li>
       <li><strong><code>30m</code> (5m sub-bars &times; 6) &amp; <code>1h</code> (5m sub-bars &times; 12):</strong> Bridges fast intraday ML filters (<code>&le; 500ms</code>) with hourly TWAP/VWAP semantic overlays (<code>&le; 5,000ms</code>).</li>
       <li><strong>6 Scale-Free Microstructure Features:</strong> <code>ofi_proxy_z</code>, <code>parkinson_vol_ratio</code>, <code>amihud_illiq_z</code>, <code>micro_jump_rate</code>, <code>spread_proxy_bps</code>, and bounded <code>toxicity_score</code> (plus live <code>l2Book</code> spread/imbalance snapshots).</li>
-      <li><strong>Execution Safety Pillars:</strong> Tracks <strong>Latency SLA Pass Rate</strong>, <strong>Stress Early-Warning Recall</strong>, <strong>False Alarm Rate</strong>, <strong>Churn Ratio</strong>, <strong>Quote Protection (bps)</strong>, and weighted <strong>Micro Readiness (0&ndash;100)</strong>.</li>
+      <li><strong>Session-Tiered HIP-3 Friction Sensitivity:</strong> Audits Economic Utility under both flat fees (<code>4 / 6 bps</code>) and session-tiered HIP-3 spreads (<code>6 bps</code> US RTH &middot; <code>10 bps</code> extended &middot; <code>18 bps</code> weekend closed).</li>
+      <li><strong>Execution Safety Pillars &amp; Inference Adapters:</strong> Tracks <strong>Latency SLA Pass Rate</strong>, <strong>Stress Early-Warning Recall</strong>, <strong>False Alarm Rate</strong>, <strong>Churn Ratio</strong>, <strong>Quote Protection (bps)</strong>, and weighted <strong>Micro Readiness (0&ndash;100)</strong> across HTTP APIs, CLIs, and local Apple Silicon endpoints (<code>--adapter mlx</code>).</li>
     </ul>
 
     <h2>4. Divisions &amp; Scoring Equations</h2>

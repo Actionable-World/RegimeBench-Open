@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_utc": "2026-12-08T06:59:48.580941+00:00",
+  "generated_utc": "2026-12-08T13:40:44.741276+00:00",
   "authors": [
     "Thomas",
     "Sean"
@@ -234,7 +234,7 @@
         "notes": "",
         "created_utc": "2026-12-08T06:59:10.546217Z"
       },
-      "evaluated_utc": "2026-12-08T06:59:48.076302Z",
+      "evaluated_utc": "2026-12-08T13:40:44.211305Z",
       "composite_regime_index": 59.65802171815427,
       "worst_track_index": 50.99210129412201,
       "track_indices": {
@@ -2807,7 +2807,11 @@
           "unconditioned_max_drawdown_pct": 12.67059041693619,
           "drawdown_reduction_pct": 83.22772324483542,
           "tail_loss_avoidance_pct": 89.0801491332212,
-          "avg_exposure": 0.5983813021176729
+          "avg_exposure": 0.5983813021176729,
+          "session_tiered_sharpe": -40.304660883120974,
+          "session_tiered_return_pct": -1.9243340449948132,
+          "session_tiered_drawdown_reduction_pct": 83.22772324483542,
+          "avg_effective_fee_bps": 4.0
         },
         "crypto-24x7:30m": {
           "n_windows": 240,
@@ -2821,7 +2825,11 @@
           "unconditioned_max_drawdown_pct": 15.74452964763036,
           "drawdown_reduction_pct": 58.690566468294136,
           "tail_loss_avoidance_pct": 99.88963660161455,
-          "avg_exposure": 0.5769026275731262
+          "avg_exposure": 0.5769026275731262,
+          "session_tiered_sharpe": -6.163250302761946,
+          "session_tiered_return_pct": -3.9872798957604982,
+          "session_tiered_drawdown_reduction_pct": 58.690566468294136,
+          "avg_effective_fee_bps": 4.0
         },
         "crypto-24x7:1h": {
           "n_windows": 120,
@@ -2835,7 +2843,11 @@
           "unconditioned_max_drawdown_pct": 20.32583974342508,
           "drawdown_reduction_pct": 63.88342091059946,
           "tail_loss_avoidance_pct": 100.0,
-          "avg_exposure": 0.49901594145803085
+          "avg_exposure": 0.49901594145803085,
+          "session_tiered_sharpe": -7.985751561527224,
+          "session_tiered_return_pct": -4.157748900601277,
+          "session_tiered_drawdown_reduction_pct": 63.88342091059946,
+          "avg_effective_fee_bps": 4.0
         },
         "tokenized-stocks:5m": {
           "n_windows": 240,
@@ -2849,7 +2861,11 @@
           "unconditioned_max_drawdown_pct": 16.24707790591321,
           "drawdown_reduction_pct": 84.94872469657263,
           "tail_loss_avoidance_pct": 91.05365231206488,
-          "avg_exposure": 0.5671567017514738
+          "avg_exposure": 0.5671567017514738,
+          "session_tiered_sharpe": -183.22681269081582,
+          "session_tiered_return_pct": -3.3718245031252647,
+          "session_tiered_drawdown_reduction_pct": 84.43823625087845,
+          "avg_effective_fee_bps": 8.7
         },
         "tokenized-stocks:30m": {
           "n_windows": 240,
@@ -2863,7 +2879,11 @@
           "unconditioned_max_drawdown_pct": 16.459329315911585,
           "drawdown_reduction_pct": 78.4728853124648,
           "tail_loss_avoidance_pct": 93.74516479592448,
-          "avg_exposure": 0.5549181598868087
+          "avg_exposure": 0.5549181598868087,
+          "session_tiered_sharpe": -60.10780063832397,
+          "session_tiered_return_pct": -7.838670721779206,
+          "session_tiered_drawdown_reduction_pct": 73.02342347533506,
+          "avg_effective_fee_bps": 12.55
         },
         "tokenized-stocks:1h": {
           "n_windows": 120,
@@ -2877,7 +2897,11 @@
           "unconditioned_max_drawdown_pct": 11.600676116373284,
           "drawdown_reduction_pct": 80.14961742725069,
           "tail_loss_avoidance_pct": 98.57486366850503,
-          "avg_exposure": 0.5238252013897117
+          "avg_exposure": 0.5238252013897117,
+          "session_tiered_sharpe": -31.21895366782688,
+          "session_tiered_return_pct": -4.203195772176316,
+          "session_tiered_drawdown_reduction_pct": 76.71333656366399,
+          "avg_effective_fee_bps": 12.6
         }
       },
       "horizon_coherence": {
@@ -3100,7 +3124,7 @@
         "notes": "",
         "created_utc": "2026-12-08T06:59:11.329081Z"
       },
-      "evaluated_utc": "2026-12-08T06:59:48.171944Z",
+      "evaluated_utc": "2026-12-08T13:40:44.312441Z",
       "composite_regime_index": 59.18418868642387,
       "worst_track_index": 48.48911169048235,
       "track_indices": {
@@ -5672,7 +5696,11 @@
           "unconditioned_max_drawdown_pct": 12.67059041693619,
           "drawdown_reduction_pct": 81.46851642869557,
           "tail_loss_avoidance_pct": 92.33068289774054,
-          "avg_exposure": 0.5862655571675313
+          "avg_exposure": 0.5862655571675313,
+          "session_tiered_sharpe": -45.434217746269056,
+          "session_tiered_return_pct": -2.1825735288049986,
+          "session_tiered_drawdown_reduction_pct": 81.46851642869557,
+          "avg_effective_fee_bps": 4.0
         },
         "crypto-24x7:30m": {
           "n_windows": 240,
@@ -5686,7 +5714,11 @@
           "unconditioned_max_drawdown_pct": 15.74452964763036,
           "drawdown_reduction_pct": 62.04885415053306,
           "tail_loss_avoidance_pct": 99.80081937426536,
-          "avg_exposure": 0.5537506001574595
+          "avg_exposure": 0.5537506001574595,
+          "session_tiered_sharpe": -5.087298021139571,
+          "session_tiered_return_pct": -3.4429072424108864,
+          "session_tiered_drawdown_reduction_pct": 62.04885415053306,
+          "avg_effective_fee_bps": 4.0
         },
         "crypto-24x7:1h": {
           "n_windows": 120,
@@ -5700,7 +5732,11 @@
           "unconditioned_max_drawdown_pct": 20.32583974342508,
           "drawdown_reduction_pct": 67.32930788931505,
           "tail_loss_avoidance_pct": 100.0,
-          "avg_exposure": 0.4688505111130217
+          "avg_exposure": 0.4688505111130217,
+          "session_tiered_sharpe": -7.330858037884063,
+          "session_tiered_return_pct": -3.3543400982547267,
+          "session_tiered_drawdown_reduction_pct": 67.32930788931505,
+          "avg_effective_fee_bps": 4.0
         },
         "tokenized-stocks:5m": {
           "n_windows": 240,
@@ -5714,7 +5750,11 @@
           "unconditioned_max_drawdown_pct": 16.24707790591321,
           "drawdown_reduction_pct": 84.00264218622134,
           "tail_loss_avoidance_pct": 88.66234238340155,
-          "avg_exposure": 0.5601487254847015
+          "avg_exposure": 0.5601487254847015,
+          "session_tiered_sharpe": -209.39154435548028,
+          "session_tiered_return_pct": -3.5501938645607356,
+          "session_tiered_drawdown_reduction_pct": 83.61501966289538,
+          "avg_effective_fee_bps": 8.7
         },
         "tokenized-stocks:30m": {
           "n_windows": 240,
@@ -5728,7 +5768,11 @@
           "unconditioned_max_drawdown_pct": 16.459329315911585,
           "drawdown_reduction_pct": 78.8938636327589,
           "tail_loss_avoidance_pct": 94.21685951907894,
-          "avg_exposure": 0.546136330841726
+          "avg_exposure": 0.546136330841726,
+          "session_tiered_sharpe": -61.98568009140335,
+          "session_tiered_return_pct": -7.754544477921376,
+          "session_tiered_drawdown_reduction_pct": 73.16304199711338,
+          "avg_effective_fee_bps": 12.55
         },
         "tokenized-stocks:1h": {
           "n_windows": 120,
@@ -5742,7 +5786,11 @@
           "unconditioned_max_drawdown_pct": 11.600676116373284,
           "drawdown_reduction_pct": 76.39287948956266,
           "tail_loss_avoidance_pct": 98.39056781080664,
-          "avg_exposure": 0.5170909805136429
+          "avg_exposure": 0.5170909805136429,
+          "session_tiered_sharpe": -32.32767978728651,
+          "session_tiered_return_pct": -4.711529191037533,
+          "session_tiered_drawdown_reduction_pct": 73.8326487236012,
+          "avg_effective_fee_bps": 12.6
         }
       },
       "horizon_coherence": {
@@ -5965,7 +6013,7 @@
         "notes": "",
         "created_utc": "2026-12-08T06:59:42.773242Z"
       },
-      "evaluated_utc": "2026-12-08T06:59:48.459063Z",
+      "evaluated_utc": "2026-12-08T13:40:44.612349Z",
       "composite_regime_index": 57.59512792054979,
       "worst_track_index": 49.73752419237299,
       "track_indices": {
@@ -8526,7 +8574,11 @@
           "unconditioned_max_drawdown_pct": 12.67059041693619,
           "drawdown_reduction_pct": 81.94586410740078,
           "tail_loss_avoidance_pct": 90.12152678063843,
-          "avg_exposure": 0.5947632507299877
+          "avg_exposure": 0.5947632507299877,
+          "session_tiered_sharpe": -43.18608040889595,
+          "session_tiered_return_pct": -2.1128556873523774,
+          "session_tiered_drawdown_reduction_pct": 81.94586410740078,
+          "avg_effective_fee_bps": 4.0
         },
         "crypto-24x7:30m": {
           "n_windows": 240,
@@ -8540,7 +8592,11 @@
           "unconditioned_max_drawdown_pct": 15.74452964763036,
           "drawdown_reduction_pct": 61.861981910234945,
           "tail_loss_avoidance_pct": 99.70548900168977,
-          "avg_exposure": 0.5694595318104868
+          "avg_exposure": 0.5694595318104868,
+          "session_tiered_sharpe": -5.769396896602636,
+          "session_tiered_return_pct": -3.8961935282700533,
+          "session_tiered_drawdown_reduction_pct": 61.861981910234945,
+          "avg_effective_fee_bps": 4.0
         },
         "crypto-24x7:1h": {
           "n_windows": 120,
@@ -8554,7 +8610,11 @@
           "unconditioned_max_drawdown_pct": 20.32583974342508,
           "drawdown_reduction_pct": 63.380805282803166,
           "tail_loss_avoidance_pct": 100.0,
-          "avg_exposure": 0.47390993243702667
+          "avg_exposure": 0.47390993243702667,
+          "session_tiered_sharpe": -7.6830233028695005,
+          "session_tiered_return_pct": -3.8008173857492222,
+          "session_tiered_drawdown_reduction_pct": 63.380805282803166,
+          "avg_effective_fee_bps": 4.0
         },
         "tokenized-stocks:5m": {
           "n_windows": 240,
@@ -8568,7 +8628,11 @@
           "unconditioned_max_drawdown_pct": 16.24707790591321,
           "drawdown_reduction_pct": 76.49022265130945,
           "tail_loss_avoidance_pct": 82.7481440475018,
-          "avg_exposure": 0.560371091121473
+          "avg_exposure": 0.560371091121473,
+          "session_tiered_sharpe": -166.8560569112988,
+          "session_tiered_return_pct": -5.265292228463059,
+          "session_tiered_drawdown_reduction_pct": 75.69943700999796,
+          "avg_effective_fee_bps": 8.7
         },
         "tokenized-stocks:30m": {
           "n_windows": 240,
@@ -8582,7 +8646,11 @@
           "unconditioned_max_drawdown_pct": 16.459329315911585,
           "drawdown_reduction_pct": 77.82987736332875,
           "tail_loss_avoidance_pct": 93.94069941601019,
-          "avg_exposure": 0.5431854364558798
+          "avg_exposure": 0.5431854364558798,
+          "session_tiered_sharpe": -63.7275622729208,
+          "session_tiered_return_pct": -8.401305804225267,
+          "session_tiered_drawdown_reduction_pct": 70.90863840206303,
+          "avg_effective_fee_bps": 12.55
         },
         "tokenized-stocks:1h": {
           "n_windows": 120,
@@ -8596,7 +8664,11 @@
           "unconditioned_max_drawdown_pct": 11.600676116373284,
           "drawdown_reduction_pct": 77.6692699023431,
           "tail_loss_avoidance_pct": 98.54615930699681,
-          "avg_exposure": 0.5075405894570931
+          "avg_exposure": 0.5075405894570931,
+          "session_tiered_sharpe": -28.188681598839644,
+          "session_tiered_return_pct": -3.901773568034539,
+          "session_tiered_drawdown_reduction_pct": 78.05995194204453,
+          "avg_effective_fee_bps": 12.6
         }
       },
       "horizon_coherence": {
@@ -8819,7 +8891,7 @@
         "notes": "",
         "created_utc": "2026-12-08T06:59:41.907141Z"
       },
-      "evaluated_utc": "2026-12-08T06:59:48.579727Z",
+      "evaluated_utc": "2026-12-08T13:40:44.739720Z",
       "composite_regime_index": 54.63117347574283,
       "worst_track_index": 50.804404181024246,
       "track_indices": {
@@ -11483,7 +11555,11 @@
           "unconditioned_max_drawdown_pct": 12.67059041693619,
           "drawdown_reduction_pct": 76.71274245507706,
           "tail_loss_avoidance_pct": 83.37960058917179,
-          "avg_exposure": 0.6252640138994153
+          "avg_exposure": 0.6252640138994153,
+          "session_tiered_sharpe": -44.13986959704118,
+          "session_tiered_return_pct": -2.701445809222569,
+          "session_tiered_drawdown_reduction_pct": 76.71274245507706,
+          "avg_effective_fee_bps": 4.0
         },
         "crypto-24x7:30m": {
           "n_windows": 240,
@@ -11497,7 +11573,11 @@
           "unconditioned_max_drawdown_pct": 15.74452964763036,
           "drawdown_reduction_pct": 58.448051320069325,
           "tail_loss_avoidance_pct": 99.89194558169591,
-          "avg_exposure": 0.5921325577208146
+          "avg_exposure": 0.5921325577208146,
+          "session_tiered_sharpe": -6.129459166802458,
+          "session_tiered_return_pct": -4.259641019793237,
+          "session_tiered_drawdown_reduction_pct": 58.448051320069325,
+          "avg_effective_fee_bps": 4.0
         },
         "crypto-24x7:1h": {
           "n_windows": 120,
@@ -11511,7 +11591,11 @@
           "unconditioned_max_drawdown_pct": 20.32583974342508,
           "drawdown_reduction_pct": 53.88288176966061,
           "tail_loss_avoidance_pct": 100.0,
-          "avg_exposure": 0.55975208936613
+          "avg_exposure": 0.55975208936613,
+          "session_tiered_sharpe": -7.188611682919254,
+          "session_tiered_return_pct": -4.847941651806787,
+          "session_tiered_drawdown_reduction_pct": 53.88288176966061,
+          "avg_effective_fee_bps": 4.0
         },
         "tokenized-stocks:5m": {
           "n_windows": 240,
@@ -11525,7 +11609,11 @@
           "unconditioned_max_drawdown_pct": 16.24707790591321,
           "drawdown_reduction_pct": 80.6784992588268,
           "tail_loss_avoidance_pct": 84.65791488261331,
-          "avg_exposure": 0.6110047290636058
+          "avg_exposure": 0.6110047290636058,
+          "session_tiered_sharpe": -186.7267633089162,
+          "session_tiered_return_pct": -4.582376617869199,
+          "session_tiered_drawdown_reduction_pct": 78.83087408883934,
+          "avg_effective_fee_bps": 8.7
         },
         "tokenized-stocks:30m": {
           "n_windows": 240,
@@ -11539,7 +11627,11 @@
           "unconditioned_max_drawdown_pct": 16.459329315911585,
           "drawdown_reduction_pct": 73.94187211352111,
           "tail_loss_avoidance_pct": 95.79007737258055,
-          "avg_exposure": 0.5920363280795146
+          "avg_exposure": 0.5920363280795146,
+          "session_tiered_sharpe": -54.13816237679324,
+          "session_tiered_return_pct": -9.534899888929038,
+          "session_tiered_drawdown_reduction_pct": 67.20855959620255,
+          "avg_effective_fee_bps": 12.55
         },
         "tokenized-stocks:1h": {
           "n_windows": 120,
@@ -11553,7 +11645,11 @@
           "unconditioned_max_drawdown_pct": 11.600676116373284,
           "drawdown_reduction_pct": 77.01741204909911,
           "tail_loss_avoidance_pct": 98.18469457707083,
-          "avg_exposure": 0.5647414601854823
+          "avg_exposure": 0.5647414601854823,
+          "session_tiered_sharpe": -32.10338667717558,
+          "session_tiered_return_pct": -5.023707311508496,
+          "session_tiered_drawdown_reduction_pct": 72.28867805283019,
+          "avg_effective_fee_bps": 12.6
         }
       },
       "horizon_coherence": {
@@ -11776,7 +11872,7 @@
         "notes": "",
         "created_utc": "2026-12-08T06:59:12.452111Z"
       },
-      "evaluated_utc": "2026-12-08T06:59:48.267752Z",
+      "evaluated_utc": "2026-12-08T13:40:44.411308Z",
       "composite_regime_index": 51.01775011737715,
       "worst_track_index": 45.337937594540946,
       "track_indices": {
@@ -14420,7 +14516,11 @@
           "unconditioned_max_drawdown_pct": 12.67059041693619,
           "drawdown_reduction_pct": 72.58229592283038,
           "tail_loss_avoidance_pct": 76.88159900081494,
-          "avg_exposure": 0.6740713523429501
+          "avg_exposure": 0.6740713523429501,
+          "session_tiered_sharpe": -40.11009691499513,
+          "session_tiered_return_pct": -3.0932850143261414,
+          "session_tiered_drawdown_reduction_pct": 72.58229592283038,
+          "avg_effective_fee_bps": 4.0
         },
         "crypto-24x7:30m": {
           "n_windows": 240,
@@ -14434,7 +14534,11 @@
           "unconditioned_max_drawdown_pct": 15.74452964763036,
           "drawdown_reduction_pct": 56.75271518533648,
           "tail_loss_avoidance_pct": 99.7520208416636,
-          "avg_exposure": 0.5833375427548121
+          "avg_exposure": 0.5833375427548121,
+          "session_tiered_sharpe": -2.9090957916999463,
+          "session_tiered_return_pct": -1.7941690364006946,
+          "session_tiered_drawdown_reduction_pct": 56.75271518533648,
+          "avg_effective_fee_bps": 4.0
         },
         "crypto-24x7:1h": {
           "n_windows": 120,
@@ -14448,7 +14552,11 @@
           "unconditioned_max_drawdown_pct": 20.32583974342508,
           "drawdown_reduction_pct": 53.41795426111297,
           "tail_loss_avoidance_pct": 95.75290840858965,
-          "avg_exposure": 0.565848224119505
+          "avg_exposure": 0.565848224119505,
+          "session_tiered_sharpe": -14.025600926766788,
+          "session_tiered_return_pct": -9.35832110704765,
+          "session_tiered_drawdown_reduction_pct": 53.41795426111297,
+          "avg_effective_fee_bps": 4.0
         },
         "tokenized-stocks:5m": {
           "n_windows": 240,
@@ -14462,7 +14570,11 @@
           "unconditioned_max_drawdown_pct": 16.24707790591321,
           "drawdown_reduction_pct": 64.18287609849942,
           "tail_loss_avoidance_pct": 43.24917612737607,
-          "avg_exposure": 0.6577449261498417
+          "avg_exposure": 0.6577449261498417,
+          "session_tiered_sharpe": -135.47523131535934,
+          "session_tiered_return_pct": -8.117969057275143,
+          "session_tiered_drawdown_reduction_pct": 62.533661975911706,
+          "avg_effective_fee_bps": 8.7
         },
         "tokenized-stocks:30m": {
           "n_windows": 240,
@@ -14476,7 +14588,11 @@
           "unconditioned_max_drawdown_pct": 16.459329315911585,
           "drawdown_reduction_pct": 65.42107982989498,
           "tail_loss_avoidance_pct": 88.80689402787004,
-          "avg_exposure": 0.6320261136209856
+          "avg_exposure": 0.6320261136209856,
+          "session_tiered_sharpe": -62.64708733124265,
+          "session_tiered_return_pct": -12.21150194596099,
+          "session_tiered_drawdown_reduction_pct": 57.99521849397621,
+          "avg_effective_fee_bps": 12.55
         },
         "tokenized-stocks:1h": {
           "n_windows": 120,
@@ -14490,7 +14606,11 @@
           "unconditioned_max_drawdown_pct": 11.600676116373284,
           "drawdown_reduction_pct": 69.22687907611551,
           "tail_loss_avoidance_pct": 97.15450589824633,
-          "avg_exposure": 0.6325294239929118
+          "avg_exposure": 0.6325294239929118,
+          "session_tiered_sharpe": -30.82815510246545,
+          "session_tiered_return_pct": -6.883007450264545,
+          "session_tiered_drawdown_reduction_pct": 62.29199437418262,
+          "avg_effective_fee_bps": 12.6
         }
       },
       "horizon_coherence": {
@@ -14713,7 +14833,7 @@
         "notes": "",
         "created_utc": "2026-12-08T06:59:09.760073Z"
       },
-      "evaluated_utc": "2026-12-08T06:59:48.362160Z",
+      "evaluated_utc": "2026-12-08T13:40:44.508516Z",
       "composite_regime_index": 50.0,
       "worst_track_index": 50.0,
       "track_indices": {
@@ -17397,7 +17517,11 @@
           "unconditioned_max_drawdown_pct": 12.67059041693619,
           "drawdown_reduction_pct": 82.08296592709199,
           "tail_loss_avoidance_pct": 84.76101824370838,
-          "avg_exposure": 0.6176868606504796
+          "avg_exposure": 0.6176868606504796,
+          "session_tiered_sharpe": -31.835831102035094,
+          "session_tiered_return_pct": -1.8761064189297127,
+          "session_tiered_drawdown_reduction_pct": 82.08296592709199,
+          "avg_effective_fee_bps": 4.0
         },
         "crypto-24x7:30m": {
           "n_windows": 240,
@@ -17411,7 +17535,11 @@
           "unconditioned_max_drawdown_pct": 15.74452964763036,
           "drawdown_reduction_pct": 54.40007554820405,
           "tail_loss_avoidance_pct": 99.8708797999757,
-          "avg_exposure": 0.6096880675812638
+          "avg_exposure": 0.6096880675812638,
+          "session_tiered_sharpe": -6.6106070416400895,
+          "session_tiered_return_pct": -4.775128860607946,
+          "session_tiered_drawdown_reduction_pct": 54.40007554820405,
+          "avg_effective_fee_bps": 4.0
         },
         "crypto-24x7:1h": {
           "n_windows": 120,
@@ -17425,7 +17553,11 @@
           "unconditioned_max_drawdown_pct": 20.32583974342508,
           "drawdown_reduction_pct": 58.69286175415992,
           "tail_loss_avoidance_pct": 100.0,
-          "avg_exposure": 0.5498679956453442
+          "avg_exposure": 0.5498679956453442,
+          "session_tiered_sharpe": -6.539173071174306,
+          "session_tiered_return_pct": -4.163169109522203,
+          "session_tiered_drawdown_reduction_pct": 58.69286175415992,
+          "avg_effective_fee_bps": 4.0
         },
         "tokenized-stocks:5m": {
           "n_windows": 240,
@@ -17439,7 +17571,11 @@
           "unconditioned_max_drawdown_pct": 16.24707790591321,
           "drawdown_reduction_pct": 82.57139047002865,
           "tail_loss_avoidance_pct": 87.74686318128252,
-          "avg_exposure": 0.5796838974071138
+          "avg_exposure": 0.5796838974071138,
+          "session_tiered_sharpe": -164.81837371277487,
+          "session_tiered_return_pct": -4.107031919060555,
+          "session_tiered_drawdown_reduction_pct": 81.04508097165719,
+          "avg_effective_fee_bps": 8.7
         },
         "tokenized-stocks:30m": {
           "n_windows": 240,
@@ -17453,7 +17589,11 @@
           "unconditioned_max_drawdown_pct": 16.459329315911585,
           "drawdown_reduction_pct": 75.57236911659025,
           "tail_loss_avoidance_pct": 97.32348459861102,
-          "avg_exposure": 0.5772421035083996
+          "avg_exposure": 0.5772421035083996,
+          "session_tiered_sharpe": -52.431337863510606,
+          "session_tiered_return_pct": -9.24239924017397,
+          "session_tiered_drawdown_reduction_pct": 68.21207294053961,
+          "avg_effective_fee_bps": 12.55
         },
         "tokenized-stocks:1h": {
           "n_windows": 120,
@@ -17467,7 +17607,11 @@
           "unconditioned_max_drawdown_pct": 11.600676116373284,
           "drawdown_reduction_pct": 79.43849104278482,
           "tail_loss_avoidance_pct": 98.24795260192884,
-          "avg_exposure": 0.5473468248225305
+          "avg_exposure": 0.5473468248225305,
+          "session_tiered_sharpe": -26.728831258545178,
+          "session_tiered_return_pct": -3.9223266755329944,
+          "session_tiered_drawdown_reduction_pct": 77.92679499487697,
+          "avg_effective_fee_bps": 12.6
         }
       },
       "horizon_coherence": {
@@ -17690,7 +17834,7 @@
         "notes": "",
         "created_utc": "2026-12-08T06:59:08.995869Z"
       },
-      "evaluated_utc": "2026-12-08T06:59:47.979921Z",
+      "evaluated_utc": "2026-12-08T13:40:44.112554Z",
       "composite_regime_index": 44.67525462627544,
       "worst_track_index": 38.33338202297199,
       "track_indices": {
@@ -20380,7 +20524,11 @@
           "unconditioned_max_drawdown_pct": 12.67059041693619,
           "drawdown_reduction_pct": 80.20378757958227,
           "tail_loss_avoidance_pct": 84.85846098870336,
-          "avg_exposure": 0.6094406918510251
+          "avg_exposure": 0.6094406918510251,
+          "session_tiered_sharpe": -36.949451916422866,
+          "session_tiered_return_pct": -2.154827265848891,
+          "session_tiered_drawdown_reduction_pct": 80.20378757958227,
+          "avg_effective_fee_bps": 4.0
         },
         "crypto-24x7:30m": {
           "n_windows": 240,
@@ -20394,7 +20542,11 @@
           "unconditioned_max_drawdown_pct": 15.74452964763036,
           "drawdown_reduction_pct": 51.36450536370104,
           "tail_loss_avoidance_pct": 99.86175525760112,
-          "avg_exposure": 0.6073506397921448
+          "avg_exposure": 0.6073506397921448,
+          "session_tiered_sharpe": -6.144431239364006,
+          "session_tiered_return_pct": -4.576703102208879,
+          "session_tiered_drawdown_reduction_pct": 51.36450536370104,
+          "avg_effective_fee_bps": 4.0
         },
         "crypto-24x7:1h": {
           "n_windows": 120,
@@ -20408,7 +20560,11 @@
           "unconditioned_max_drawdown_pct": 20.32583974342508,
           "drawdown_reduction_pct": 57.83160441491104,
           "tail_loss_avoidance_pct": 100.0,
-          "avg_exposure": 0.5454311979650491
+          "avg_exposure": 0.5454311979650491,
+          "session_tiered_sharpe": -5.285107235977102,
+          "session_tiered_return_pct": -3.5257645532766446,
+          "session_tiered_drawdown_reduction_pct": 57.83160441491104,
+          "avg_effective_fee_bps": 4.0
         },
         "tokenized-stocks:5m": {
           "n_windows": 240,
@@ -20422,7 +20578,11 @@
           "unconditioned_max_drawdown_pct": 16.24707790591321,
           "drawdown_reduction_pct": 86.35796594980633,
           "tail_loss_avoidance_pct": 88.94567198606889,
-          "avg_exposure": 0.5827136684226447
+          "avg_exposure": 0.5827136684226447,
+          "session_tiered_sharpe": -136.28696772860985,
+          "session_tiered_return_pct": -3.2879732938541073,
+          "session_tiered_drawdown_reduction_pct": 84.63480641835297,
+          "avg_effective_fee_bps": 8.7
         },
         "tokenized-stocks:30m": {
           "n_windows": 240,
@@ -20436,7 +20596,11 @@
           "unconditioned_max_drawdown_pct": 16.459329315911585,
           "drawdown_reduction_pct": 77.52122507638376,
           "tail_loss_avoidance_pct": 96.73203491510284,
-          "avg_exposure": 0.578597777327642
+          "avg_exposure": 0.578597777327642,
+          "session_tiered_sharpe": -48.25036248581932,
+          "session_tiered_return_pct": -8.483135662304608,
+          "session_tiered_drawdown_reduction_pct": 70.81666406114383,
+          "avg_effective_fee_bps": 12.55
         },
         "tokenized-stocks:1h": {
           "n_windows": 120,
@@ -20450,7 +20614,11 @@
           "unconditioned_max_drawdown_pct": 11.600676116373284,
           "drawdown_reduction_pct": 84.11518383352143,
           "tail_loss_avoidance_pct": 97.82450061363218,
-          "avg_exposure": 0.5549612584658713
+          "avg_exposure": 0.5549612584658713,
+          "session_tiered_sharpe": -28.032239644781175,
+          "session_tiered_return_pct": -4.444370857245339,
+          "session_tiered_drawdown_reduction_pct": 75.52812597169765,
+          "avg_effective_fee_bps": 12.6
         }
       },
       "horizon_coherence": {
@@ -20651,10 +20819,42 @@
   ],
   "live": {
     "status": "active",
-    "updated_utc": "2026-12-07T20:36:15.282789+00:00",
-    "n_live_packets": 8,
-    "n_settled": 4,
+    "updated_utc": "2026-12-08T04:56:42.340981+00:00",
+    "n_live_packets": 12,
+    "n_settled": 6,
     "latest_packets": [
+      {
+        "packet_id": "7d9649af29bd3cd90f0a7918c1f58916752ab86ba41bfb742aa3d740acab1d04",
+        "track_id": "crypto-24x7",
+        "horizon": "24h",
+        "as_of_utc": "2026-12-08T00:00:00+00:00",
+        "settles_after_utc": "2026-12-09T00:00:00+00:00",
+        "settled": false
+      },
+      {
+        "packet_id": "efe82f5fbcd1c14a77016fa9c3deabd345e5dee7657635088ac07cb3627c56e7",
+        "track_id": "crypto-24x7",
+        "horizon": "4h",
+        "as_of_utc": "2026-12-08T00:00:00+00:00",
+        "settles_after_utc": "2026-12-08T04:00:00+00:00",
+        "settled": true
+      },
+      {
+        "packet_id": "d8bed98f4809541f248cc57e133cccd82bc29e2e406e7dedb3c98d66ecfa03fd",
+        "track_id": "tokenized-stocks",
+        "horizon": "24h",
+        "as_of_utc": "2026-12-08T00:00:00+00:00",
+        "settles_after_utc": "2026-12-09T00:00:00+00:00",
+        "settled": false
+      },
+      {
+        "packet_id": "d6d708118a83b6388273f5af98427aaff318c29d27205ec868fb261f84765554",
+        "track_id": "tokenized-stocks",
+        "horizon": "4h",
+        "as_of_utc": "2026-12-08T00:00:00+00:00",
+        "settles_after_utc": "2026-12-08T04:00:00+00:00",
+        "settled": true
+      },
       {
         "packet_id": "fc91605c4014c50f8624d668868bd7c42f4c0482ec9c03d8140a256baed5ff1a",
         "track_id": "crypto-24x7",
@@ -20723,10 +20923,10 @@
     "entries": [
       {
         "submission_id": "starter_harness_deterministic",
-        "n_valid_commits": 8,
-        "n_settled": 4,
-        "mean_brier": 0.7027533345379583,
-        "regime_index_approx": 59.90341864897971
+        "n_valid_commits": 12,
+        "n_settled": 6,
+        "mean_brier": 0.744650344823707,
+        "regime_index_approx": 54.532007073883726
       }
     ]
   }

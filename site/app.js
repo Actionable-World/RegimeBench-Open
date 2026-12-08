@@ -696,6 +696,10 @@
         const idxHigh = 50 + (100 * ci.ci_high) / denom;
         const ec = entry.economic_utility[`${s.track_id}:${s.horizon}`];
         const cf = s.counterfactual_audit ? `${(s.counterfactual_audit.pass_rate * 100).toFixed(1)}%` : "—";
+        const tieredTip =
+          ec && ec.session_tiered_drawdown_reduction_pct !== null && ec.session_tiered_drawdown_reduction_pct !== undefined
+            ? ` title="Session-tiered spread sensitivity (6/10/18 bps HIP-3): DD ${ec.session_tiered_drawdown_reduction_pct >= 0 ? "+" : ""}${ec.session_tiered_drawdown_reduction_pct.toFixed(1)}%, avg fee ${(ec.avg_effective_fee_bps || ec.fee_bps).toFixed(1)} bps"`
+            : "";
         return `
           <tr>
             <td><code>${s.track_id}</code></td>
@@ -707,7 +711,7 @@
             <td class="num">${s.ece_top1.ece.toFixed(4)}</td>
             <td class="num ${s.brier_report.stress_murphy.bss_vs_base >= 0 ? "good" : "bad"}">${s.brier_report.stress_murphy.bss_vs_base >= 0 ? "+" : ""}${s.brier_report.stress_murphy.bss_vs_base.toFixed(4)}</td>
             <td class="num">${cf}</td>
-            <td class="num">${ec ? (ec.drawdown_reduction_pct >= 0 ? "+" : "") + ec.drawdown_reduction_pct.toFixed(1) + "%" : "—"}</td>
+            <td class="num"${tieredTip}>${ec ? (ec.drawdown_reduction_pct >= 0 ? "+" : "") + ec.drawdown_reduction_pct.toFixed(1) + "%" : "—"}</td>
             <td class="num">${ec ? ec.tail_loss_avoidance_pct.toFixed(1) + "%" : "—"}</td>
           </tr>`;
       })

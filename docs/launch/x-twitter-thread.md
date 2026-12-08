@@ -5,9 +5,9 @@
 ---
 
 **1/**
-Most financial LLM benchmarks test either static textbook QA (memorized) or 30-day trading PnL (95% price noise & leverage luck).
+Why does GPT-6 score **85.0%** on causal market stress tests yet lose to a 1990s Markov filter (`53.90`) and HistGBM (`55.33`) on Brier score?
 
-Today we're introducing **RegimeBench-Open** — an open-source, contamination-resistant benchmark for probabilistic **market regime forecasting** across **24/7 Crypto** and **Tokenized US Stocks (HIP-3)** over `4h` & `24h` horizons. 🧵👇
+That **Calibration Paradox** is the headline empirical discovery from **RegimeBench-Open** — our open, contamination-resistant benchmark spanning **`4h`/`24h`** swing & **`RegimeBench-Micro` (`5m`/`30m`/`1h`)** execution horizons across **24/7 Crypto** and **Tokenized US Stocks (HIP-3)**. 🧵👇
 
 **2/**
 Why market regimes instead of "up or down in 4h"?

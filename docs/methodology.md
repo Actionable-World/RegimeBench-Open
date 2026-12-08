@@ -42,8 +42,10 @@ Every quantile boundary (`Q_0.40`, `Q_0.67`, `Q_0.75`, `Q_0.85`) is computed **s
    - Equal-weight composite averages across 4 slices (`crypto-24x7/4h`, `crypto-24x7/24h`, `tokenized-stocks/4h`, `tokenized-stocks/24h`), paired with the **Worst-Track Floor** (`min` slice score) and 1,000-resample **circular block-bootstrap 95% CIs** (`block_len=6`).
 2. **Calibration & Epistemic Honesty:** Exact finite-bin **Murphy decomposition**, **Top-1 ECE**, out-of-fold PAVA **Isotonic Calibration**, and **Epistemic Uncertainty–Error Spearman ρ**.
 3. **Causal Stress Suite (`RegimeBench-CF`):** Controlled perturbations (`vol_stress_spike`, `quiet_compression`, `dispersion_decoupling`, `trend_persistence_surge`, `macro_shock_stress`) verifying monotonic probability sensitivity.
-4. **Zero-Parameter Economic Utility Overlay:** Fixed deterministic risk governor (`exposure = clip(1 - P(STRESS) - 0.5*P(QUIET), 0, 1)` + momentum vs. mean-reversion sleeve weight `P(TREND)/(P(TREND)+P(RANGE))`, net of `4 bps` crypto / `6 bps` stock fees) measuring **Drawdown Reduction (%)** and **Stress Tail-Loss Avoidance (%)**.
+4. **Zero-Parameter Economic Utility Overlay:** Fixed deterministic risk governor (`exposure = clip(1 - P(STRESS) - 0.5*P(QUIET), 0, 1)` + momentum vs. mean-reversion sleeve weight `P(TREND)/(P(TREND)+P(RANGE))`, net of `4 bps` crypto / `6 bps` stock baseline fees plus session-tiered HIP-3 sensitivity: `6 bps` US RTH / `10 bps` extended / `18 bps` weekend-closed) measuring **Drawdown Reduction (%)** and **Stress Tail-Loss Avoidance (%)**.
 5. **`4h` vs `24h` Horizon Coherence:** Audits transition hazard monotonicity (`H_24h >= H_4h - 0.05`) and unscheduled `Quiet (4h) -> Stress (24h)` logical contradictions.
+6. **Cost & Latency Pareto Frontier:** Tracks estimated `$/1k` windows and `p95` inference latency across cloud APIs, CLI runners, classical ML, and local OpenAI-compatible `--adapter mlx` endpoints (`mlx_lm.server` / `vllm-mlx`).
+
 ## 4. `RegimeBench-Micro` Intraday Execution Suite (`5m` · `30m` · `1h`)
 
 For execution-sensitive and high-frequency strategies, **`datasets/replay-micro-v1`** applies the exact same zero-leakage causal physics across sub-hour bars (`1m` bars for `5m`; `5m` bars for `30m` and `1h`) plus 6 scale-free microstructure signals:

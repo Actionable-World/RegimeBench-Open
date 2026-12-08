@@ -191,11 +191,15 @@ def evaluate_cmd(
     adapter: Annotated[
         str | None,
         typer.Option(
-            help="Model adapter: anthropic | openai | openrouter | google | ollama | python | claude-cli | codex-cli"
+            help="Model adapter: anthropic | openai | openrouter | google | ollama | mlx | python | claude-cli | codex-cli"
         ),
     ] = None,
     model: Annotated[
         str | None, typer.Option(help="Model identifier or python module:callable.")
+    ] = None,
+    base_url: Annotated[
+        str | None,
+        typer.Option(help="Optional custom OpenAI-compatible/MLX/Ollama endpoint URL."),
     ] = None,
     prompt_mode: Annotated[
         str,
@@ -286,7 +290,7 @@ def evaluate_cmd(
             raise typer.BadParameter("`--model` is required when using `--adapter`.")
         provider_str = adapter
         model_str = model
-        open_weights = adapter == "ollama"
+        open_weights = adapter in ("ollama", "mlx")
         is_cli = adapter in ("claude-cli", "codex-cli")
         eff_batch = batch_size if batch_size is not None else (10 if is_cli else 1)
         eff_conc = concurrency if concurrency is not None else (4 if is_cli else 6)
@@ -296,7 +300,7 @@ def evaluate_cmd(
         if prompt_mode == "starter-harness":
             if adapter in ("python", "claude-cli", "codex-cli"):
                 raise typer.BadParameter("`starter-harness` mode requires an HTTP LLM adapter.")
-            http_adp = build_adapter(adapter, model_id=model, prompt_mode="fair")
+            http_adp = build_adapter(adapter, model_id=model, prompt_mode="fair", base_url=base_url)
             harness = OpenStarterHarness(adapter=http_adp)  # type: ignore[arg-type]
             resolved_mt = method_type or "open_harness"
             resolved_name = resolved_name or harness.name
@@ -304,7 +308,9 @@ def evaluate_cmd(
             predictor = harness.predict
         else:
             pm: PromptMode = "raw" if prompt_mode == "raw" else "fair"
-            adp = build_adapter(adapter, model_id=model, prompt_mode=pm, effort=effort)
+            adp = build_adapter(
+                adapter, model_id=model, prompt_mode=pm, base_url=base_url, effort=effort
+            )
             resolved_mt = method_type or (
                 "open_harness" if adapter == "python" else PROMPT_MODE_TO_METHOD_TYPE[pm]
             )

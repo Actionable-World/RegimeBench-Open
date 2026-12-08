@@ -56,6 +56,11 @@ Sub-hour suite built from real `1m` (`5m` horizon) and `5m` (`30m` / `1h` horizo
 - **`test` split:** `1,200` OOS windows (`240` per track on `5m` and `30m`, `120` per track on `1h`).
 - **Counterfactual Suite:** `150` controlled shock probes (`25` per slice).
 
+### Verified Headline Benchmarks
+- **`Replay-v1` (`4h` / `24h`):** Public `#1` **`Open Hybrid Harness (Claude Sonnet 5.5)`** (`56.44 ±4.2` Index, `0.0617` ECE, `94.0%` CF Pass) outperforms `Walk-Forward GBDT (HistGBM)` (`55.33`, `0.0646` ECE, `23.0%` CF Pass) and bare `Claude Sonnet 5.5 (Fair-Prompt)` (`51.19`).
+- **`Replay-Micro-v1` (`5m` / `30m` / `1h`):** Public `#1` **`Open Hybrid Micro Harness (Stat Core + Claude 1h)`** (`60.23 ±6.7` Index, `100%` latency SLA compliance across all 6 slices at `$2.44/1k`) outperforms `EWMA-Markov` (`59.66`), `Hawkes Intensity & OFI` (`59.18`), and bare `Claude Sonnet 5.5 (Fair-Prompt)` (`52.67` at `$8.40/1k`, which misses sub-second `5m`/`30m` SLAs).
+- **Live Track Expansion (`v0.3`):** Automated `RegimeBench-Live` commits now cover `commodities-fx` (`xyz:GOLD`, `xyz:SILVER`, `xyz:CL`, `xyz:JPY`, `xyz:EUR`) and closed `1h` sub-bar windows alongside `4h`/`24h`.
+
 ```python
 from datasets import load_dataset
 

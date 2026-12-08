@@ -24,9 +24,9 @@ jobs:
           enable-cache: true
       - name: Install dependencies
         run: uv sync --python 3.13
-      - name: Snapshot closed 4h market packets
+      - name: Snapshot closed 1h/4h market packets (Crypto, Stocks & Commodities/FX)
         run: uv run regimebench live snapshot --live-dir datasets/live
-      - name: Settle completed 4h/24h horizons
+      - name: Settle completed 1h/4h/24h horizons
         run: uv run regimebench live settle --live-dir datasets/live
       - name: Rebuild Leaderboard JSON & Markdown
         run: uv run regimebench leaderboard build --submissions submissions --dataset datasets/replay-v1 --out-json site/data/leaderboard.json --out-md LEADERBOARD.md --live-summary datasets/live/live_summary.json

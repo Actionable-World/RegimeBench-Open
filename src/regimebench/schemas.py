@@ -26,6 +26,7 @@ from regimebench.taxonomy import (
 
 __all__ = [
     "ALL_HORIZONS",
+    "ALL_TRACK_IDS",
     "CATEGORY_LABELS",
     "CITATION_RE",
     "HORIZON_PROFILES",
@@ -63,11 +64,13 @@ __all__ = [
     "validate_finite_scalars",
 ]
 
-TrackId = Literal["crypto-24x7", "tokenized-stocks"]
+TrackId = Literal["crypto-24x7", "tokenized-stocks", "commodities-fx"]
 TRACK_IDS: tuple[TrackId, ...] = ("crypto-24x7", "tokenized-stocks")
+ALL_TRACK_IDS: tuple[TrackId, ...] = ("crypto-24x7", "tokenized-stocks", "commodities-fx")
 TRACK_LABELS: dict[TrackId, str] = {
     "crypto-24x7": "Crypto 24/7",
     "tokenized-stocks": "Tokenized Stocks 24/7",
+    "commodities-fx": "Commodities & FX 24/7",
 }
 
 EvalMode = Literal["replay", "live"]

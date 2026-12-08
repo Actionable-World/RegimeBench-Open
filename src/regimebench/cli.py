@@ -36,6 +36,7 @@ from regimebench.harnesses.hybrid_harness import OpenHybridHarness
 from regimebench.harnesses.starter_harness import OpenStarterHarness
 from regimebench.live.runner import run_live_settlement, run_live_snapshot
 from regimebench.schemas import (
+    ALL_TRACK_IDS,
     METHOD_TYPE_CATEGORY,
     METHOD_TYPE_LABELS,
     EvalMode,
@@ -74,14 +75,25 @@ app.add_typer(live_app, name="live")
 console = Console()
 
 
-def _parse_tracks(track: str) -> tuple[TrackId, ...]:
-    if track == "all":
-        return ("crypto-24x7", "tokenized-stocks")
-    if track in ("crypto-24x7", "tokenized-stocks"):
-        return (track,)  # type: ignore[return-value]
-    raise typer.BadParameter(
-        f"track must be `all`, `crypto-24x7`, or `tokenized-stocks`, got {track!r}"
-    )
+def _parse_tracks(
+    track: str,
+    *,
+    default_tracks: tuple[TrackId, ...] = ALL_TRACK_IDS,
+) -> tuple[TrackId, ...]:
+    normalized = track.strip()
+    if normalized == "auto":
+        return default_tracks
+    if normalized == "all":
+        return default_tracks
+    parts = [part.strip() for part in normalized.split(",") if part.strip()]
+    if parts and all(part in ALL_TRACK_IDS for part in parts):
+        deduped: list[TrackId] = []
+        for part in parts:
+            tid: TrackId = part  # type: ignore[assignment]
+            if tid not in deduped:
+                deduped.append(tid)
+        return tuple(deduped)
+    raise typer.BadParameter(f"track must be `auto`, `all`, or from {ALL_TRACK_IDS}, got {track!r}")
 
 
 def _parse_horizons(
@@ -89,18 +101,25 @@ def _parse_horizons(
     *,
     default_horizons: tuple[Horizon, ...] = HORIZONS,
 ) -> tuple[Horizon, ...]:
-    if horizon == "auto":
+    normalized = horizon.strip()
+    if normalized == "auto":
         return default_horizons
-    if horizon == "all":
+    if normalized == "all":
         return ALL_HORIZONS
-    if horizon == "both":
+    if normalized == "both":
         return HORIZONS
-    if horizon == "micro":
+    if normalized == "micro":
         return INTRADAY_HORIZONS
-    if horizon in ALL_HORIZONS:
-        return (horizon,)
+    parts = [part.strip() for part in normalized.split(",") if part.strip()]
+    if parts and all(part in ALL_HORIZONS for part in parts):
+        deduped: list[Horizon] = []
+        for part in parts:
+            hz: Horizon = part  # type: ignore[assignment]
+            if hz not in deduped:
+                deduped.append(hz)
+        return tuple(deduped)
     raise typer.BadParameter(
-        f"horizon must be `auto`, `all`, `both`, `micro`, or one of {ALL_HORIZONS}, got {horizon!r}"
+        f"horizon must be `auto`, `all`, `both`, `micro`, or from {ALL_HORIZONS}, got {horizon!r}"
     )
 
 
@@ -179,7 +198,12 @@ def evaluate_cmd(
     dataset: Annotated[Path, typer.Option(help="Sealed dataset directory.")] = Path(
         "datasets/replay-v1"
     ),
-    track: Annotated[str, typer.Option(help="all | crypto-24x7 | tokenized-stocks")] = "all",
+    track: Annotated[
+        str,
+        typer.Option(
+            help="auto | all | crypto-24x7 | tokenized-stocks | commodities-fx (or comma-separated)"
+        ),
+    ] = "auto",
     horizon: Annotated[
         str, typer.Option(help="auto | all | both | micro | 5m | 30m | 1h | 4h | 24h")
     ] = "auto",
@@ -245,7 +269,7 @@ def evaluate_cmd(
         raise typer.BadParameter("Specify only one of `--baseline` or `--adapter`.")
 
     corpus = load_sealed_corpus(dataset, verify_hashes=True)
-    tracks = _parse_tracks(track)
+    tracks = _parse_tracks(track, default_tracks=corpus.manifest.tracks)
     horizons = _parse_horizons(horizon, default_horizons=corpus.manifest.horizons)
 
     forecasts: dict[str, RegimeForecast] = {}
@@ -484,9 +508,26 @@ def live_snapshot_cmd(
     cache_dir: Annotated[Path, typer.Option(help="HTTP response cache dir.")] = Path(
         ".cache/regimebench"
     ),
+    tracks: Annotated[
+        str,
+        typer.Option(
+            help="all | crypto-24x7 | tokenized-stocks | commodities-fx (or comma-separated)"
+        ),
+    ] = "all",
+    horizons: Annotated[
+        str,
+        typer.Option(help="auto | all | both | micro | 1h | 4h | 24h (or comma-separated)"),
+    ] = "auto",
 ) -> None:
-    """Snapshot the latest closed 4h UTC boundary for Crypto 24/7 & Tokenized Stocks."""
-    recs = run_live_snapshot(live_dir=live_dir, cache_dir=cache_dir)
+    """Snapshot the latest closed 1h/4h UTC boundaries across live tracks & horizons."""
+    parsed_tracks = _parse_tracks(tracks, default_tracks=ALL_TRACK_IDS)
+    parsed_horizons = _parse_horizons(horizons, default_horizons=("1h", "4h", "24h"))
+    recs = run_live_snapshot(
+        live_dir=live_dir,
+        cache_dir=cache_dir,
+        tracks=parsed_tracks,
+        horizons=parsed_horizons,
+    )
     console.print(f"[green]✓ Emitted {len(recs)} live snapshot packet(s) into {live_dir}[/green]")
 
 

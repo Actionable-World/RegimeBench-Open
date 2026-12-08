@@ -12,10 +12,18 @@ from regimebench.taxonomy import HORIZON_TO_MINUTES, Horizon, RegimeState
 DEFAULT_FEE_BPS: dict[TrackId, float] = {
     "crypto-24x7": 4.0,
     "tokenized-stocks": 6.0,
+    "commodities-fx": 6.0,
 }
 
 SESSION_TIERED_FEE_BPS: dict[TrackId, dict[str, float]] = {
     "tokenized-stocks": {
+        "us_rth": 6.0,
+        "us_premarket_830": 10.0,
+        "us_afterhours": 10.0,
+        "us_overnight": 10.0,
+        "weekend_closed": 18.0,
+    },
+    "commodities-fx": {
         "us_rth": 6.0,
         "us_premarket_830": 10.0,
         "us_afterhours": 10.0,
@@ -30,8 +38,8 @@ SESSION_TIERED_FEE_BPS: dict[TrackId, dict[str, float]] = {
 
 def session_fee_bps(track_id: TrackId, session_bucket: str) -> float:
     """Return session-conditioned one-way spread/fee assumption in bps."""
-    if track_id == "tokenized-stocks":
-        return SESSION_TIERED_FEE_BPS["tokenized-stocks"].get(session_bucket, 8.0)
+    if track_id in ("tokenized-stocks", "commodities-fx"):
+        return SESSION_TIERED_FEE_BPS[track_id].get(session_bucket, 8.0)
     if "weekend" in session_bucket:
         return 5.0
     return DEFAULT_FEE_BPS.get(track_id, 5.0)

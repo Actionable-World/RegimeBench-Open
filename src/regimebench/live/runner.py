@@ -10,6 +10,7 @@ from pathlib import Path
 
 from regimebench.collectors.deribit import fetch_deribit_dvol
 from regimebench.collectors.hyperliquid import (
+    DEFAULT_COMMODITY_FX_SYMBOLS,
     DEFAULT_CRYPTO_SYMBOLS,
     DEFAULT_TOKENIZED_STOCK_SYMBOLS,
     HyperliquidCollector,
@@ -37,15 +38,29 @@ from regimebench.schemas import (
 )
 from regimebench.taxonomy import (
     HORIZON_TO_HOURS,
-    HORIZONS,
+    HORIZON_TO_MINUTES,
     CausalThresholdPoint,
     HourlyBar,
     PhysicsSnapshot,
     TaxonomyThresholds,
     compute_causal_thresholds,
     compute_physics_from_bars,
+    compute_physics_from_subbars,
     label_forward_regime,
 )
+from regimebench.tracks.micro import DEFAULT_MICRO_THRESHOLDS
+
+
+def _track_symbols(track_id: TrackId) -> tuple[str, ...]:
+    if track_id == "crypto-24x7":
+        return DEFAULT_CRYPTO_SYMBOLS
+    if track_id == "commodities-fx":
+        return DEFAULT_COMMODITY_FX_SYMBOLS
+    return DEFAULT_TOKENIZED_STOCK_SYMBOLS
+
+
+def _track_cost_bps(track_id: TrackId) -> float:
+    return 4.0 if track_id == "crypto-24x7" else 6.0
 
 
 def _snap_to_4h_boundary(dt: datetime) -> datetime:
@@ -54,50 +69,48 @@ def _snap_to_4h_boundary(dt: datetime) -> datetime:
     return utc.replace(hour=floored_hour, minute=0, second=0, microsecond=0)
 
 
-def _build_live_past_packet_and_threshold(
-    *,
-    track_id: TrackId,
-    horizon: Horizon,
-    aligned_bars: Mapping[str, Sequence[HourlyBar]],
-    dvol_btc: Mapping[int, float] | None = None,
-) -> tuple[MarketPacket, CausalThresholdPoint, str, float]:
-    """Construct the latest strictly causal live packet & trailing threshold (no future bars needed)."""
-    symbols = sorted(aligned_bars.keys())
-    total_bars = len(aligned_bars[symbols[0]])
-    horizon_h = HORIZON_TO_HOURS[horizon]
-    cfg = TaxonomyThresholds()
+def _snap_to_1h_boundary(dt: datetime) -> datetime:
+    return dt.astimezone(UTC).replace(minute=0, second=0, microsecond=0)
 
-    # Build trailing PhysicsSnapshots stepping by 4h up to the last closed bar
-    step_hours = 4
-    min_start = max(168, horizon_h + 1)
+
+def _build_past_snapshot_series(
+    *,
+    aligned_bars: Mapping[str, Sequence[HourlyBar]],
+    symbols: Sequence[str],
+    min_start: int,
+    step_window_bars: int,
+    step_modulo_ms: int,
+    sigma_lookback_bars: int,
+) -> tuple[list[PhysicsSnapshot], list[int]]:
+    """Build causal trailing `PhysicsSnapshot` series without looking past `idx`."""
+    total_bars = len(aligned_bars[symbols[0]])
     snaps: list[PhysicsSnapshot] = []
     step_bar_indices: list[int] = []
     for idx in range(min_start, total_bars):
         ts_ms = aligned_bars[symbols[0]][idx].ts_ms
-        if ts_ms % (step_hours * 3_600_000) != 0:
+        if ts_ms % step_modulo_ms != 0:
             continue
-        # Compute strictly past physics over `[idx - horizon_h + 1 .. idx]`
         past_rets: list[list[float]] = []
         for sym in symbols:
             bars = aligned_bars[sym]
             rs = [
                 math.log(max(1e-12, bars[j].close) / max(1e-12, bars[j - 1].close))
-                for j in range(idx - horizon_h + 1, idx + 1)
+                for j in range(idx - step_window_bars + 1, idx + 1)
             ]
             past_rets.append(rs)
 
         basket_rets = [
             sum(past_rets[a][h] for a in range(len(symbols))) / len(symbols)
-            for h in range(horizon_h)
+            for h in range(step_window_bars)
         ]
-        vol = math.sqrt(sum(r * r for r in basket_rets) / horizon_h)
+        vol = math.sqrt(sum(r * r for r in basket_rets) / step_window_bars)
         net_r = sum(basket_rets)
         sum_abs = sum(abs(r) for r in basket_rets)
         er = min(1.0, max(0.0, abs(net_r) / sum_abs)) if sum_abs > 1e-12 else 0.0
 
         disps: list[float] = []
         syncs: list[float] = []
-        for h in range(horizon_h):
+        for h in range(step_window_bars):
             cross = [past_rets[a][h] for a in range(len(symbols))]
             m_r = sum(cross) / len(cross)
             disps.append(math.sqrt(max(0.0, sum((r - m_r) ** 2 for r in cross) / len(cross))))
@@ -105,7 +118,7 @@ def _build_live_past_packet_and_threshold(
             neg_c = sum(1 for r in cross if r < -1e-12)
             syncs.append(max(pos_c, neg_c) / len(cross) if (pos_c + neg_c) > 0 else 0.5)
 
-        sigma_start = max(1, idx - 167)
+        sigma_start = max(1, idx - sigma_lookback_bars + 1)
         b_hist = [
             sum(
                 math.log(
@@ -134,50 +147,21 @@ def _build_live_past_packet_and_threshold(
             )
         )
         step_bar_indices.append(idx)
+    return snaps, step_bar_indices
 
-    if len(snaps) < cfg.min_samples:
-        raise ValueError(
-            f"insufficient live trailing history ({len(snaps)} steps) for {track_id}/{horizon}"
-        )
 
-    thresholds = compute_causal_thresholds(snaps, cfg)
-    latest_thresh = thresholds[-1]
-    latest_snap = snaps[-1]
-    latest_idx = step_bar_indices[-1]
-    as_of_utc = datetime.fromtimestamp(latest_snap.ts_ms / 1000.0, tz=UTC)
-
-    past_vols = [s.realized_vol for s in snaps[-180:]]
-    mv = sum(past_vols) / len(past_vols)
-    sv = math.sqrt(max(0.0, sum((x - mv) ** 2 for x in past_vols) / len(past_vols)))
-    rv_z = max(-6.0, min(6.0, (latest_snap.realized_vol - mv) / sv)) if sv > 1e-12 else 0.0
-
-    past_disps = [s.dispersion for s in snaps[-180:]]
-    md = sum(past_disps) / len(past_disps)
-    sd = math.sqrt(max(0.0, sum((x - md) ** 2 for x in past_disps) / len(past_disps)))
-    disp_z = max(-6.0, min(6.0, (latest_snap.dispersion - md) / sd)) if sd > 1e-12 else 0.0
-
-    past_4h_ret = sum(
-        math.log(
-            max(1e-12, aligned_bars[sym][latest_idx].close)
-            / max(1e-12, aligned_bars[sym][latest_idx - 4].close)
-        )
-        for sym in symbols
-    ) / len(symbols)
-
-    cost_bps = 4.0 if track_id == "crypto-24x7" else 6.0
-    micro: dict[str, ScalarValue] = {
-        "rv_z": round(rv_z, 4),
-        "step_vol_bps": round(latest_snap.step_return_sigma * 10_000.0, 3),
-        "path_efficiency": round(latest_snap.path_efficiency, 4),
-        "disp_z": round(disp_z, 4),
-        "sync": round(latest_snap.sync, 4),
-        "past_4h_ret_bps": round(past_4h_ret * 10_000.0, 2),
-        "event_jump": False,
-        "prev_settled_state": "RANGE_ACTIVE",
-    }
-    exo: dict[str, ScalarValue] = {
-        "round_trip_cost_bps": cost_bps,
-    }
+def _enrich_live_exogenous_and_events(
+    *,
+    track_id: TrackId,
+    horizon: Horizon,
+    as_of_utc: datetime,
+    rv_z: float,
+    disp_z: float,
+    cost_bps: float,
+    dvol_btc: Mapping[int, float] | None,
+    latest_ts_ms: int,
+) -> tuple[dict[str, ScalarValue], list[SignalItem], str]:
+    exo: dict[str, ScalarValue] = {"round_trip_cost_bps": cost_bps}
     events: list[SignalItem] = [
         SignalItem.build(
             signal_id="market_state_summary",
@@ -190,7 +174,7 @@ def _build_live_past_packet_and_threshold(
     ]
 
     session_bucket: str
-    if track_id == "tokenized-stocks":
+    if track_id in ("tokenized-stocks", "commodities-fx"):
         ctx = classify_us_equity_session(as_of_utc)
         session_bucket = ctx.session_bucket
         exo["session_bucket"] = ctx.session_bucket
@@ -226,12 +210,71 @@ def _build_live_past_packet_and_threshold(
         exo["session_weekend"] = as_of_utc.weekday() >= 5
         exo["session_macro_830"] = False
         if dvol_btc:
-            vals = [v for ts, v in sorted(dvol_btc.items()) if ts <= latest_snap.ts_ms][-180:]
+            vals = [v for ts, v in sorted(dvol_btc.items()) if ts <= latest_ts_ms][-180:]
             if vals:
                 m_dv = sum(vals) / len(vals)
                 s_dv = math.sqrt(max(0.0, sum((x - m_dv) ** 2 for x in vals) / len(vals)))
                 exo["dvol_c1_z"] = round((vals[-1] - m_dv) / s_dv, 4) if s_dv > 1e-6 else 0.0
+    return exo, events, session_bucket
 
+
+def _finalize_live_packet_and_threshold(
+    *,
+    track_id: TrackId,
+    horizon: Horizon,
+    aligned_bars: Mapping[str, Sequence[HourlyBar]],
+    snaps: Sequence[PhysicsSnapshot],
+    step_bar_indices: Sequence[int],
+    cfg: TaxonomyThresholds,
+    ret_4h_bars: int,
+    dvol_btc: Mapping[int, float] | None,
+) -> tuple[MarketPacket, CausalThresholdPoint, str, float]:
+    symbols = sorted(aligned_bars.keys())
+    thresholds = compute_causal_thresholds(snaps, cfg)
+    latest_thresh = thresholds[-1]
+    latest_snap = snaps[-1]
+    latest_idx = step_bar_indices[-1]
+    as_of_utc = datetime.fromtimestamp(latest_snap.ts_ms / 1000.0, tz=UTC)
+
+    past_vols = [s.realized_vol for s in snaps[-180:]]
+    mv = sum(past_vols) / len(past_vols)
+    sv = math.sqrt(max(0.0, sum((x - mv) ** 2 for x in past_vols) / len(past_vols)))
+    rv_z = max(-6.0, min(6.0, (latest_snap.realized_vol - mv) / sv)) if sv > 1e-12 else 0.0
+
+    past_disps = [s.dispersion for s in snaps[-180:]]
+    md = sum(past_disps) / len(past_disps)
+    sd = math.sqrt(max(0.0, sum((x - md) ** 2 for x in past_disps) / len(past_disps)))
+    disp_z = max(-6.0, min(6.0, (latest_snap.dispersion - md) / sd)) if sd > 1e-12 else 0.0
+
+    past_4h_ret = sum(
+        math.log(
+            max(1e-12, aligned_bars[sym][latest_idx].close)
+            / max(1e-12, aligned_bars[sym][latest_idx - ret_4h_bars].close)
+        )
+        for sym in symbols
+    ) / len(symbols)
+
+    cost_bps = _track_cost_bps(track_id)
+    micro: dict[str, ScalarValue] = {
+        "rv_z": round(rv_z, 4),
+        "step_vol_bps": round(latest_snap.step_return_sigma * 10_000.0, 3),
+        "path_efficiency": round(latest_snap.path_efficiency, 4),
+        "disp_z": round(disp_z, 4),
+        "sync": round(latest_snap.sync, 4),
+        "past_4h_ret_bps": round(past_4h_ret * 10_000.0, 2),
+        "event_jump": False,
+        "prev_settled_state": "RANGE_ACTIVE",
+    }
+    exo, events, session_bucket = _enrich_live_exogenous_and_events(
+        track_id=track_id,
+        horizon=horizon,
+        as_of_utc=as_of_utc,
+        rv_z=rv_z,
+        disp_z=disp_z,
+        cost_bps=cost_bps,
+        dvol_btc=dvol_btc,
+        latest_ts_ms=latest_snap.ts_ms,
+    )
     pkt = MarketPacket.build(
         track_id=track_id,
         as_of_utc=as_of_utc,
@@ -243,6 +286,80 @@ def _build_live_past_packet_and_threshold(
         is_deidentified=False,
     )
     return pkt, latest_thresh, session_bucket, past_4h_ret
+
+
+def _build_live_past_packet_and_threshold(
+    *,
+    track_id: TrackId,
+    horizon: Horizon,
+    aligned_bars: Mapping[str, Sequence[HourlyBar]],
+    dvol_btc: Mapping[int, float] | None = None,
+) -> tuple[MarketPacket, CausalThresholdPoint, str, float]:
+    """Construct the latest strictly causal live `4h`/`24h` packet over `1h` bars."""
+    if horizon == "1h":
+        return _build_live_1h_packet_and_threshold(
+            track_id=track_id,
+            aligned_5m_bars=aligned_bars,
+            dvol_btc=dvol_btc,
+        )
+    symbols = sorted(aligned_bars.keys())
+    horizon_h = HORIZON_TO_HOURS[horizon]
+    cfg = TaxonomyThresholds()
+    snaps, step_bar_indices = _build_past_snapshot_series(
+        aligned_bars=aligned_bars,
+        symbols=symbols,
+        min_start=max(168, horizon_h + 1),
+        step_window_bars=horizon_h,
+        step_modulo_ms=4 * 3_600_000,
+        sigma_lookback_bars=168,
+    )
+    if len(snaps) < cfg.min_samples:
+        raise ValueError(
+            f"insufficient live trailing history ({len(snaps)} steps) for {track_id}/{horizon}"
+        )
+    return _finalize_live_packet_and_threshold(
+        track_id=track_id,
+        horizon=horizon,
+        aligned_bars=aligned_bars,
+        snaps=snaps,
+        step_bar_indices=step_bar_indices,
+        cfg=cfg,
+        ret_4h_bars=4,
+        dvol_btc=dvol_btc,
+    )
+
+
+def _build_live_1h_packet_and_threshold(
+    *,
+    track_id: TrackId,
+    aligned_5m_bars: Mapping[str, Sequence[HourlyBar]],
+    dvol_btc: Mapping[int, float] | None = None,
+) -> tuple[MarketPacket, CausalThresholdPoint, str, float]:
+    """Construct the latest strictly causal live `1h` packet over `5m` bars."""
+    symbols = sorted(aligned_5m_bars.keys())
+    cfg = DEFAULT_MICRO_THRESHOLDS["1h"]
+    snaps, step_bar_indices = _build_past_snapshot_series(
+        aligned_bars=aligned_5m_bars,
+        symbols=symbols,
+        min_start=121,
+        step_window_bars=12,
+        step_modulo_ms=3_600_000,
+        sigma_lookback_bars=120,
+    )
+    if len(snaps) < cfg.min_samples:
+        raise ValueError(
+            f"insufficient live 5m trailing history ({len(snaps)} steps) for {track_id}/1h"
+        )
+    return _finalize_live_packet_and_threshold(
+        track_id=track_id,
+        horizon="1h",
+        aligned_bars=aligned_5m_bars,
+        snaps=snaps,
+        step_bar_indices=step_bar_indices,
+        cfg=cfg,
+        ret_4h_bars=48,
+        dvol_btc=dvol_btc,
+    )
 
 
 def commit_forecast_to_live_dir(
@@ -284,54 +401,93 @@ def commit_forecast_to_live_dir(
 def run_live_snapshot(
     *,
     live_dir: Path,
-    tracks: tuple[TrackId, ...] = ("crypto-24x7", "tokenized-stocks"),
+    tracks: tuple[TrackId, ...] = ("crypto-24x7", "tokenized-stocks", "commodities-fx"),
+    horizons: tuple[Horizon, ...] = ("1h", "4h", "24h"),
     lookback_days: int = 45,
+    lookback_days_1h: int = 14,
     cache_dir: Path | None = None,
     auto_commit_open_baselines: bool = True,
     replay_corpus_dir: Path | None = Path("datasets/replay-v1"),
+    micro_corpus_dir: Path | None = Path("datasets/replay-micro-v1"),
 ) -> list[LivePacketRecord]:
-    """Snapshot the latest closed 4h UTC boundary across live tracks & horizons."""
+    """Snapshot the latest closed 1h/4h UTC boundaries across live tracks & horizons."""
     now_utc = datetime.now(tz=UTC)
-    # Use the latest fully closed hour inside a 4h boundary
-    snapped_end = _snap_to_4h_boundary(now_utc - timedelta(hours=1))
-    end_ms = int(snapped_end.timestamp() * 1000)
-    start_ms = end_ms - lookback_days * 24 * 3_600_000
+    snapped_4h = _snap_to_4h_boundary(now_utc - timedelta(hours=1))
+    end_ms_4h = int(snapped_4h.timestamp() * 1000)
+    start_ms_4h = end_ms_4h - lookback_days * 24 * 3_600_000
+
+    snapped_1h = _snap_to_1h_boundary(now_utc - timedelta(minutes=10))
+    end_ms_1h = int(snapped_1h.timestamp() * 1000)
+    start_ms_1h = end_ms_1h - lookback_days_1h * 24 * 3_600_000
 
     collector = HyperliquidCollector(cache_dir=cache_dir)
     packets_dir = live_dir / "packets"
     packets_dir.mkdir(parents=True, exist_ok=True)
 
-    dvol_btc = fetch_deribit_dvol("BTC", start_ms=start_ms, end_ms=end_ms, cache_dir=cache_dir)
+    dvol_btc = fetch_deribit_dvol(
+        "BTC",
+        start_ms=min(start_ms_4h, start_ms_1h),
+        end_ms=max(end_ms_4h, end_ms_1h),
+        cache_dir=cache_dir,
+    )
     emitted: list[LivePacketRecord] = []
 
     from regimebench.baselines.climatology import SessionClimatologyBaseline
     from regimebench.baselines.ewma_markov import EwmaMarkovBaseline
     from regimebench.baselines.gbdt import WalkForwardGBDTBaseline
+    from regimebench.baselines.micro_baselines import HawkesMicrostructureBaseline
     from regimebench.corpus import load_sealed_corpus
     from regimebench.harnesses.starter_harness import _stage2_deterministic_synthesis
 
     replay_corpus = None
-    if (
-        auto_commit_open_baselines
-        and replay_corpus_dir is not None
-        and (replay_corpus_dir / "manifest.json").exists()
-    ):
-        replay_corpus = load_sealed_corpus(replay_corpus_dir, verify_hashes=False)
+    micro_corpus = None
+    if auto_commit_open_baselines:
+        if replay_corpus_dir is not None and (replay_corpus_dir / "manifest.json").exists():
+            replay_corpus = load_sealed_corpus(replay_corpus_dir, verify_hashes=False)
+        if micro_corpus_dir is not None and (micro_corpus_dir / "manifest.json").exists():
+            micro_corpus = load_sealed_corpus(micro_corpus_dir, verify_hashes=False)
+
+    need_1h = "1h" in horizons
+    need_swing = any(h in ("4h", "24h") for h in horizons)
 
     for tr in tracks:
-        syms = DEFAULT_CRYPTO_SYMBOLS if tr == "crypto-24x7" else DEFAULT_TOKENIZED_STOCK_SYMBOLS
-        raw = {
-            s: collector.fetch_hourly_candles(s, start_ms=start_ms, end_ms=end_ms, use_cache=False)
-            for s in syms
-        }
-        aligned, _ = align_multi_asset_bars(raw)
-        for hz in HORIZONS:
-            pkt, th, sess_b, p4_ret = _build_live_past_packet_and_threshold(
-                track_id=tr,
-                horizon=hz,
-                aligned_bars=aligned,
-                dvol_btc=dvol_btc if tr == "crypto-24x7" else None,
-            )
+        syms = _track_symbols(tr)
+        aligned_1h_bars: dict[str, tuple[HourlyBar, ...]] | None = None
+        aligned_5m_bars: dict[str, tuple[HourlyBar, ...]] | None = None
+
+        if need_swing:
+            raw_1h = {
+                s: collector.fetch_hourly_candles(
+                    s, start_ms=start_ms_4h, end_ms=end_ms_4h, use_cache=False
+                )
+                for s in syms
+            }
+            aligned_1h_bars, _ = align_multi_asset_bars(raw_1h)
+        if need_1h:
+            raw_5m = {
+                s: collector.fetch_candles(
+                    s, interval="5m", start_ms=start_ms_1h, end_ms=end_ms_1h, use_cache=False
+                )
+                for s in syms
+            }
+            aligned_5m_bars, _ = align_multi_asset_bars(raw_5m)
+
+        for hz in horizons:
+            if hz == "1h":
+                assert aligned_5m_bars is not None
+                pkt, th, sess_b, p4_ret = _build_live_1h_packet_and_threshold(
+                    track_id=tr,
+                    aligned_5m_bars=aligned_5m_bars,
+                    dvol_btc=dvol_btc if tr == "crypto-24x7" else None,
+                )
+            else:
+                assert aligned_1h_bars is not None
+                pkt, th, sess_b, p4_ret = _build_live_past_packet_and_threshold(
+                    track_id=tr,
+                    horizon=hz,
+                    aligned_bars=aligned_1h_bars,
+                    dvol_btc=dvol_btc if tr == "crypto-24x7" else None,
+                )
             assert th.q_vol_stress is not None
             assert th.q_vol_quiet is not None
             assert th.q_disp_high is not None
@@ -344,7 +500,7 @@ def run_live_snapshot(
                 track_id=tr,
                 horizon=hz,
                 as_of_utc=pkt.as_of_utc,
-                settles_after_utc=pkt.as_of_utc + timedelta(hours=HORIZON_TO_HOURS[hz]),
+                settles_after_utc=pkt.as_of_utc + timedelta(minutes=HORIZON_TO_MINUTES[hz]),
                 session_bucket=sess_b,
                 packet=pkt,
                 thresholds_snapshot={
@@ -373,17 +529,20 @@ def run_live_snapshot(
                     forecast=fc,
                     committed_at_utc=commit_time,
                 )
-                if replay_corpus is not None:
+                hist_corpus = micro_corpus if hz == "1h" else replay_corpus
+                if hist_corpus is not None:
                     hist_w = [
-                        *replay_corpus.slice_windows(tr, hz, "train"),
-                        *replay_corpus.slice_windows(tr, hz, "test"),
+                        *hist_corpus.slice_windows(tr, hz, "train"),
+                        *hist_corpus.slice_windows(tr, hz, "test"),
                     ]
                     if hist_w:
-                        live_runners: tuple[tuple[str, object], ...] = (
+                        live_runners: list[tuple[str, object]] = [
                             ("session_climatology", SessionClimatologyBaseline()),
                             ("ewma_markov", EwmaMarkovBaseline()),
                             ("walkforward_gbdt", WalkForwardGBDTBaseline(backend="sklearn")),
-                        )
+                        ]
+                        if hz == "1h":
+                            live_runners.append(("hawkes_micro", HawkesMicrostructureBaseline()))
                         for sub_id, b_runner in live_runners:
                             _, cf_preds = b_runner.fit_and_predict(hist_w, (), cf_packets=[pkt])  # type: ignore[attr-defined]
                             if pkt.packet_id in cf_preds:
@@ -405,7 +564,7 @@ def settle_packet_from_bars(
     prev_settled_state: str | None = None,
     settled_at_utc: datetime | None = None,
 ) -> LiveSettlementRecord:
-    """Deterministically settle one `LivePacketRecord` from aligned realized 1h bars."""
+    """Deterministically settle one `LivePacketRecord` from aligned `5m` (`1h`) or `1h` bars."""
     symbols = sorted(aligned_bars.keys())
     ts_target = int(pkt_rec.as_of_utc.timestamp() * 1000)
     bar_idx = next(
@@ -414,14 +573,26 @@ def settle_packet_from_bars(
     if bar_idx is None:
         raise ValueError(f"decision timestamp {pkt_rec.as_of_utc.isoformat()} not found in bars")
 
-    h_hours = HORIZON_TO_HOURS[pkt_rec.horizon]
-    cost_bps = 4.0 if pkt_rec.track_id == "crypto-24x7" else 6.0
-    res = compute_physics_from_bars(
-        aligned_bars,
-        bar_index=bar_idx,
-        horizon_hours=h_hours,
-        round_trip_cost_bps=cost_bps,
-    )
+    cost_bps = _track_cost_bps(pkt_rec.track_id)
+    if pkt_rec.horizon == "1h":
+        res = compute_physics_from_subbars(
+            aligned_bars,
+            bar_index=bar_idx,
+            window_steps=12,
+            round_trip_cost_bps=cost_bps,
+            sigma_lookback_steps=120,
+            horizon_minutes=60,
+        )
+        tcfg: TaxonomyThresholds | None = DEFAULT_MICRO_THRESHOLDS["1h"]
+    else:
+        h_hours = HORIZON_TO_HOURS[pkt_rec.horizon]
+        res = compute_physics_from_bars(
+            aligned_bars,
+            bar_index=bar_idx,
+            horizon_hours=h_hours,
+            round_trip_cost_bps=cost_bps,
+        )
+        tcfg = None
     if res is None:
         raise ValueError(f"forward horizon incomplete for {pkt_rec.packet_id}")
     _, fwd = res
@@ -437,7 +608,7 @@ def settle_packet_from_bars(
         q_er_high=snap_th["q_er_high"],
         step_return_sigma=snap_th["step_return_sigma"],
     )
-    lbl = label_forward_regime(th, fwd)
+    lbl = label_forward_regime(th, fwd, cfg=tcfg)
     if not lbl.ready or lbl.state is None:
         raise ValueError(f"settlement label failed for {pkt_rec.packet_id}: {lbl.reason}")
 
@@ -526,6 +697,8 @@ def build_live_summary(live_dir: Path) -> dict[str, object]:
         "updated_utc": datetime.now(tz=UTC).isoformat(),
         "n_live_packets": len(packets),
         "n_settled": len(settlements),
+        "tracks_active": sorted({p.track_id for p in packets.values()}),
+        "horizons_active": sorted({p.horizon for p in packets.values()}),
         "latest_packets": [
             {
                 "packet_id": p.packet_id,
@@ -535,7 +708,7 @@ def build_live_summary(live_dir: Path) -> dict[str, object]:
                 "settles_after_utc": p.settles_after_utc.isoformat(),
                 "settled": p.packet_id in settlements,
             }
-            for p in sorted(packets.values(), key=lambda x: x.as_of_utc, reverse=True)[:12]
+            for p in sorted(packets.values(), key=lambda x: x.as_of_utc, reverse=True)[:18]
         ],
         "entries": entries,
     }
@@ -572,20 +745,25 @@ def run_live_settlement(
         return []
 
     collector = HyperliquidCollector(cache_dir=cache_dir)
-    min_start = min(int(r.as_of_utc.timestamp() * 1000) for r in due) - 200 * 3_600_000
-    max_end = max(int(r.settles_after_utc.timestamp() * 1000) for r in due) + 3_600_000
+    due_keys: dict[tuple[TrackId, str], list[LivePacketRecord]] = {}
+    for rec in due:
+        interval = "5m" if rec.horizon == "1h" else "1h"
+        due_keys.setdefault((rec.track_id, interval), []).append(rec)
 
-    bars_by_track: dict[TrackId, dict[str, tuple[HourlyBar, ...]]] = {}
-    for tr in {r.track_id for r in due}:
-        syms = DEFAULT_CRYPTO_SYMBOLS if tr == "crypto-24x7" else DEFAULT_TOKENIZED_STOCK_SYMBOLS
+    bars_by_group: dict[tuple[TrackId, str], dict[str, tuple[HourlyBar, ...]]] = {}
+    for (tr, interval), grp in due_keys.items():
+        syms = _track_symbols(tr)
+        lookback_h = 48 if interval == "5m" else 200
+        min_start = min(int(r.as_of_utc.timestamp() * 1000) for r in grp) - lookback_h * 3_600_000
+        max_end = max(int(r.settles_after_utc.timestamp() * 1000) for r in grp) + 3_600_000
         raw = {
-            s: collector.fetch_hourly_candles(
-                s, start_ms=min_start, end_ms=max_end, use_cache=False
+            s: collector.fetch_candles(
+                s, interval=interval, start_ms=min_start, end_ms=max_end, use_cache=False
             )
             for s in syms
         }
         aligned, _ = align_multi_asset_bars(raw)
-        bars_by_track[tr] = aligned
+        bars_by_group[(tr, interval)] = aligned
 
     # Determine most recent previously settled state per `(track_id, horizon)`
     prev_states: dict[tuple[TrackId, Horizon], str] = {}
@@ -595,9 +773,10 @@ def run_live_settlement(
 
     settled: list[LiveSettlementRecord] = []
     for rec in sorted(due, key=lambda r: r.as_of_utc):
+        interval = "5m" if rec.horizon == "1h" else "1h"
         s_out = settle_packet_from_bars(
             pkt_rec=rec,
-            aligned_bars=bars_by_track[rec.track_id],
+            aligned_bars=bars_by_group[(rec.track_id, interval)],
             prev_settled_state=prev_states.get((rec.track_id, rec.horizon)),
             settled_at_utc=now_dt,
         )

@@ -98,6 +98,16 @@ _KNOWN_SYMBOL_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
         re.compile(r"(?<![a-z0-9])(?:solusdt|sol|solana)(?![a-z0-9])", re.IGNORECASE),
         "CRYPTO_REF_03",
     ),
+    (re.compile(r"(?<![a-z0-9])xyz:gold(?![a-z0-9])", re.IGNORECASE), "COMMODITY_REF_01"),
+    (re.compile(r"(?<![a-z0-9])gold(?![a-z0-9])", re.IGNORECASE), "COMMODITY_REF_01"),
+    (re.compile(r"(?<![a-z0-9])xyz:silver(?![a-z0-9])", re.IGNORECASE), "COMMODITY_REF_02"),
+    (re.compile(r"(?<![a-z0-9])silver(?![a-z0-9])", re.IGNORECASE), "COMMODITY_REF_02"),
+    (
+        re.compile(r"(?<![a-z0-9])(?:xyz:cl|wti|crude(?:\s+oil)?)(?![a-z0-9])", re.IGNORECASE),
+        "COMMODITY_REF_03",
+    ),
+    (re.compile(r"(?<![a-z0-9])(?:xyz:jpy|usdjpy)(?![a-z0-9])", re.IGNORECASE), "FX_REF_01"),
+    (re.compile(r"(?<![a-z0-9])(?:xyz:eur|eurusd)(?![a-z0-9])", re.IGNORECASE), "FX_REF_02"),
     (re.compile(r"(?<![a-z0-9])xyz:[a-z0-9]+(?![a-z0-9])", re.IGNORECASE), "EQUITY_REF_OTHER"),
 )
 
@@ -105,6 +115,11 @@ _KEY_TOKEN_REPLACEMENTS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(?<![a-z0-9])(btcusdt|btc)(?![a-z0-9])", re.IGNORECASE), "asset_c1"),
     (re.compile(r"(?<![a-z0-9])(ethusdt|eth)(?![a-z0-9])", re.IGNORECASE), "asset_c2"),
     (re.compile(r"(?<![a-z0-9])(solusdt|sol)(?![a-z0-9])", re.IGNORECASE), "asset_c3"),
+    (re.compile(r"(?<![a-z0-9])xyz:gold(?![a-z0-9])", re.IGNORECASE), "asset_cmd1"),
+    (re.compile(r"(?<![a-z0-9])xyz:silver(?![a-z0-9])", re.IGNORECASE), "asset_cmd2"),
+    (re.compile(r"(?<![a-z0-9])xyz:cl(?![a-z0-9])", re.IGNORECASE), "asset_cmd3"),
+    (re.compile(r"(?<![a-z0-9])xyz:jpy(?![a-z0-9])", re.IGNORECASE), "asset_fx1"),
+    (re.compile(r"(?<![a-z0-9])xyz:eur(?![a-z0-9])", re.IGNORECASE), "asset_fx2"),
     (re.compile(r"(?<![a-z0-9])xyz:(?:nvda|nvidia)(?![a-z0-9])", re.IGNORECASE), "asset_eq1"),
     (re.compile(r"(?<![a-z0-9])xyz:(?:tsla|tesla)(?![a-z0-9])", re.IGNORECASE), "asset_eq2"),
     (re.compile(r"(?<![a-z0-9])xyz:(?:aapl|apple)(?![a-z0-9])", re.IGNORECASE), "asset_eq3"),
@@ -115,7 +130,8 @@ _KEY_TOKEN_REPLACEMENTS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(?<![a-z0-9])xyz:[a-z0-9]+(?![a-z0-9])", re.IGNORECASE), "asset_eqx"),
     (
         re.compile(
-            r"(?<![a-z0-9])(nvda|tsla|aapl|amzn|msft|sp500|xyz100)(?![a-z0-9])", re.IGNORECASE
+            r"(?<![a-z0-9])(nvda|tsla|aapl|amzn|msft|sp500|xyz100|gold|silver|wti|crude|usdjpy|eurusd)(?![a-z0-9])",
+            re.IGNORECASE,
         ),
         "asset_eq",
     ),
@@ -154,7 +170,7 @@ _BANNED_AUDIT_TERMS: tuple[tuple[str, re.Pattern[str]], ...] = (
         re.compile(
             r"(?<![a-z0-9])(?:xyz:[a-z0-9]+|btcusdt|ethusdt|solusdt|btc|eth|sol|"
             r"bitcoin|ethereum|solana|nvda|nvidia|tsla|tesla|aapl|apple|"
-            r"amzn|amazon|msft|microsoft|sp500|xyz100)(?![a-z0-9])",
+            r"amzn|amazon|msft|microsoft|sp500|xyz100|gold|silver|wti|crude|usdjpy|eurusd)(?![a-z0-9])",
             re.IGNORECASE,
         ),
     ),

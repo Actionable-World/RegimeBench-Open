@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "packet_id": "69ecc6f8feef9d5bf71daff23995e9c2bd673268c9c1537d65c4f879224d9003",
+  "track_id": "commodities-fx",
+  "horizon": "24h",
+  "as_of_utc": "2026-12-10T12:00:00Z",
+  "settles_after_utc": "2026-12-11T12:00:00Z",
+  "session_bucket": "us_premarket_830",
+  "packet": {
+    "schema_version": 1,
+    "packet_id": "69ecc6f8feef9d5bf71daff23995e9c2bd673268c9c1537d65c4f879224d9003",
+    "track_id": "commodities-fx",
+    "horizon": "24h",
+    "as_of_utc": "2026-12-10T12:00:00Z",
+    "universe": [
+      "xyz:CL",
+      "xyz:EUR",
+      "xyz:GOLD",
+      "xyz:JPY",
+      "xyz:SILVER"
+    ],
+    "market_microstructure": {
+      "rv_z": 1.6095,
+      "step_vol_bps": 21.627,
+      "path_efficiency": 0.0032,
+      "disp_z": 0.798,
+      "sync": 0.7,
+      "past_4h_ret_bps": 43.78,
+      "event_jump": false,
+      "prev_settled_state": "RANGE_ACTIVE"
+    },
+    "structured_exogenous": {
+      "round_trip_cost_bps": 6.0,
+      "session_bucket": "us_premarket_830",
+      "session_rth": false,
+      "session_weekend": false,
+      "session_macro_830": true,
+      "hours_to_us_open": 2.5,
+      "hours_to_macro_event": 1.5,
+      "imminent_macro_4h": true,
+      "imminent_macro_24h": true
+    },
+    "semantic_events": [
+      {
+        "signal_id": "market_state_summary",
+        "source": "commodities-fx_live_snapshot",
+        "published_utc": "2026-12-10T12:00:00Z",
+        "ingested_utc": "2026-12-10T12:00:00Z",
+        "summary": "Live commodities-fx 24h state snapshot: rv_z=1.61, disp_z=0.80.",
+        "payload": {
+          "rv_z": 1.609,
+          "disp_z": 0.798
+        },
+        "sha256": "e7e40bf1b205929d864b48baf268e3d10dd243c776af939b9292db7811c8aa45"
+      },
+      {
+        "signal_id": "scheduled_macro_catalyst",
+        "source": "macro_release_calendar",
+        "published_utc": "2026-12-10T12:00:00Z",
+        "ingested_utc": "2026-12-10T12:00:00Z",
+        "summary": "Scheduled US Consumer Price Index (CPI) inflation release. Scheduled in 1.5 hours.",
+        "payload": {
+          "hours_to_release": 1.5
+        },
+        "sha256": "dc97f754db3e37d8ea92ccbbc068422b0018412c98ef9fc7894b175a87ddc456"
+      }
+    ],
+    "missing_sources": [],
+    "is_deidentified": false
+  },
+  "thresholds_snapshot": {
+    "q_vol_stress": 0.0028125756884668667,
+    "q_vol_quiet": 0.001637027932759241,
+    "q_disp_high": 0.002746081738662717,
+    "q_sync_low": 0.6833333333333332,
+    "q_er_high": 0.27421405261310583,
+    "step_return_sigma": 0.002162733333374428
+  },
+  "past_4h_return": 0.004378438177489538,
+  "packet_sha256": "69ecc6f8feef9d5bf71daff23995e9c2bd673268c9c1537d65c4f879224d9003"
+}

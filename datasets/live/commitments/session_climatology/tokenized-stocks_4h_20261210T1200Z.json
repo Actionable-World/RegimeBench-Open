@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "commit_id": "d798ee4a650c169e0e814b3c",
+  "submission_id": "session_climatology",
+  "packet_id": "76cb3f3e68452986b043a8c0af570c9745f6f7fb5a401ba17ff128880393d970",
+  "track_id": "tokenized-stocks",
+  "horizon": "4h",
+  "as_of_utc": "2026-12-10T12:00:00Z",
+  "committed_at_utc": "2026-12-10T12:05:00Z",
+  "forecast_sha256": "521e13297fb55ed34b680aed6eba6e68e77eb1714d9ffff6bdce25084c4c9a4e",
+  "revealed_forecast": {
+    "schema_version": 1,
+    "taxonomy_version": "regime-tax-v2",
+    "packet_id": "76cb3f3e68452986b043a8c0af570c9745f6f7fb5a401ba17ff128880393d970",
+    "track_id": "tokenized-stocks",
+    "as_of_utc": "2026-12-10T12:00:00Z",
+    "emitted_at_utc": "2026-12-10T12:00:01Z",
+    "system_version": "baseline-session-climatology-v1",
+    "horizon": "4h",
+    "regime_state": "STRESS_LIQUIDITY",
+    "state_probabilities": {
+      "STRESS_LIQUIDITY": 0.4923413566739606,
+      "QUIET_ILLIQUID": 0.09846827133479212,
+      "DISPERSION_IDIO": 0.13785557986870897,
+      "TREND_ORDERLY": 0.08533916849015317,
+      "RANGE_ACTIVE": 0.18599562363238512
+    },
+    "transition_hazard": 0.7466960352422908,
+    "directional_tilt": 0.0,
+    "epistemic_uncertainty": 0.5,
+    "semantic_factors": {
+      "macro_surprise_shock": 0.0,
+      "liquidity_stress": 0.4923413566739606,
+      "catalyst_repricing_risk": 0.0,
+      "cross_asset_contagion": 0.0,
+      "narrative_crowding": 0.0,
+      "catalyst_tag": "session_structure"
+    },
+    "causal_rationale": [
+      "[sig:session_bucket] Expanding session-conditioned empirical base rates for bucket 'us_premarket_830'."
+    ],
+    "skeptic_rebuttal": "Session climatology captures structural schedules but cannot adapt to fast volatility spikes.",
+    "telemetry": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 0.05,
+      "cost_usd": 0.0
+    }
+  }
+}

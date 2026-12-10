@@ -1,8 +1,8 @@
 {
   "status": "active",
-  "updated_utc": "2026-12-10T15:44:14.959605+00:00",
-  "n_live_packets": 33,
-  "n_settled": 33,
+  "updated_utc": "2026-12-10T16:50:06.334825+00:00",
+  "n_live_packets": 42,
+  "n_settled": 36,
   "tracks_active": [
     "commodities-fx",
     "crypto-24x7",
@@ -14,6 +14,78 @@
     "4h"
   ],
   "latest_packets": [
+    {
+      "packet_id": "1e13f37b0f355b8cd70025afa118fc8c9d6366e0dea7be4ba38fed85dcf0a895",
+      "track_id": "commodities-fx",
+      "horizon": "1h",
+      "as_of_utc": "2026-12-10T16:00:00+00:00",
+      "settles_after_utc": "2026-12-10T17:00:00+00:00",
+      "settled": false
+    },
+    {
+      "packet_id": "144f828cd9c9056ee7ba5230166fce96ab700786fb6ac93f6bff5c62c0e83b3d",
+      "track_id": "crypto-24x7",
+      "horizon": "1h",
+      "as_of_utc": "2026-12-10T16:00:00+00:00",
+      "settles_after_utc": "2026-12-10T17:00:00+00:00",
+      "settled": false
+    },
+    {
+      "packet_id": "5034911b4acb008f4ef4bca237108fb4998f8b6f0d2061d3189de139323bf20a",
+      "track_id": "tokenized-stocks",
+      "horizon": "1h",
+      "as_of_utc": "2026-12-10T16:00:00+00:00",
+      "settles_after_utc": "2026-12-10T17:00:00+00:00",
+      "settled": false
+    },
+    {
+      "packet_id": "69ecc6f8feef9d5bf71daff23995e9c2bd673268c9c1537d65c4f879224d9003",
+      "track_id": "commodities-fx",
+      "horizon": "24h",
+      "as_of_utc": "2026-12-10T12:00:00+00:00",
+      "settles_after_utc": "2026-12-11T12:00:00+00:00",
+      "settled": false
+    },
+    {
+      "packet_id": "6cf4b1abc69d8a0f161be864632be6964f0593d1d36c358fc1ac44f799531209",
+      "track_id": "commodities-fx",
+      "horizon": "4h",
+      "as_of_utc": "2026-12-10T12:00:00+00:00",
+      "settles_after_utc": "2026-12-10T16:00:00+00:00",
+      "settled": true
+    },
+    {
+      "packet_id": "c5752ec1e2afb82e643f98ff2f26cf10d6750e625fec436654903db777d7b5ba",
+      "track_id": "crypto-24x7",
+      "horizon": "24h",
+      "as_of_utc": "2026-12-10T12:00:00+00:00",
+      "settles_after_utc": "2026-12-11T12:00:00+00:00",
+      "settled": false
+    },
+    {
+      "packet_id": "f74c4c8c808ff5fce8fd247597ba36f7ed90dd10f884dd422a30564a9022eb28",
+      "track_id": "crypto-24x7",
+      "horizon": "4h",
+      "as_of_utc": "2026-12-10T12:00:00+00:00",
+      "settles_after_utc": "2026-12-10T16:00:00+00:00",
+      "settled": true
+    },
+    {
+      "packet_id": "3657223b32f605876d49cc5d5f458ad502934ab6c93c539a6ba8b3d4e3353a22",
+      "track_id": "tokenized-stocks",
+      "horizon": "24h",
+      "as_of_utc": "2026-12-10T12:00:00+00:00",
+      "settles_after_utc": "2026-12-11T12:00:00+00:00",
+      "settled": false
+    },
+    {
+      "packet_id": "76cb3f3e68452986b043a8c0af570c9745f6f7fb5a401ba17ff128880393d970",
+      "track_id": "tokenized-stocks",
+      "horizon": "4h",
+      "as_of_utc": "2026-12-10T12:00:00+00:00",
+      "settles_after_utc": "2026-12-10T16:00:00+00:00",
+      "settled": true
+    },
     {
       "packet_id": "b0282f8ca21490921764d99cfb9b6613d88c2b4bda0323e73387d7eaff52c2be",
       "track_id": "commodities-fx",
@@ -85,115 +157,43 @@
       "as_of_utc": "2026-12-08T20:00:00+00:00",
       "settles_after_utc": "2026-12-09T00:00:00+00:00",
       "settled": true
-    },
-    {
-      "packet_id": "3712f8d7ed1fd4aec0abbfb5f6318de0244a10fe28f3aaf9121b1d6879d5d862",
-      "track_id": "crypto-24x7",
-      "horizon": "24h",
-      "as_of_utc": "2026-12-08T16:00:00+00:00",
-      "settles_after_utc": "2026-12-09T16:00:00+00:00",
-      "settled": true
-    },
-    {
-      "packet_id": "cd60086038e9ae13ab9d410f687f4cde06bc3f6d474e49b621d8c0bc9439483a",
-      "track_id": "crypto-24x7",
-      "horizon": "4h",
-      "as_of_utc": "2026-12-08T16:00:00+00:00",
-      "settles_after_utc": "2026-12-08T20:00:00+00:00",
-      "settled": true
-    },
-    {
-      "packet_id": "e4c01fd35b724071b27a4ec70eda8f35ca9ca4024092b528b6b53c81bbc09d0c",
-      "track_id": "tokenized-stocks",
-      "horizon": "24h",
-      "as_of_utc": "2026-12-08T16:00:00+00:00",
-      "settles_after_utc": "2026-12-09T16:00:00+00:00",
-      "settled": true
-    },
-    {
-      "packet_id": "d60a356489d88b201a5ed9bf8a302d4437a23f4d15c8a6d85f4d997af1e4593f",
-      "track_id": "tokenized-stocks",
-      "horizon": "4h",
-      "as_of_utc": "2026-12-08T16:00:00+00:00",
-      "settles_after_utc": "2026-12-08T20:00:00+00:00",
-      "settled": true
-    },
-    {
-      "packet_id": "9b1972bab463f82e1856297a65108395d27294780d5da20ef40ebf160396d548",
-      "track_id": "crypto-24x7",
-      "horizon": "24h",
-      "as_of_utc": "2026-12-08T12:00:00+00:00",
-      "settles_after_utc": "2026-12-09T12:00:00+00:00",
-      "settled": true
-    },
-    {
-      "packet_id": "2529e97f23e5fd0409c53cdd09f984d979f4a977ea7a99d7ff0071f4656ff92e",
-      "track_id": "crypto-24x7",
-      "horizon": "4h",
-      "as_of_utc": "2026-12-08T12:00:00+00:00",
-      "settles_after_utc": "2026-12-08T16:00:00+00:00",
-      "settled": true
-    },
-    {
-      "packet_id": "59959cabe6ed1eb002bb9dfd81e48f41282b2c660e8c5d640db9bd8bd7adb249",
-      "track_id": "tokenized-stocks",
-      "horizon": "24h",
-      "as_of_utc": "2026-12-08T12:00:00+00:00",
-      "settles_after_utc": "2026-12-09T12:00:00+00:00",
-      "settled": true
-    },
-    {
-      "packet_id": "9a81619fd0edb5e861403483c601a95784a3501de13e9b01f221a1d62d6f84a6",
-      "track_id": "tokenized-stocks",
-      "horizon": "4h",
-      "as_of_utc": "2026-12-08T12:00:00+00:00",
-      "settles_after_utc": "2026-12-08T16:00:00+00:00",
-      "settled": true
-    },
-    {
-      "packet_id": "c5916a9705e7368006e4a938f4c4409b9e32bde607f499d346a6dc46e7dd5024",
-      "track_id": "crypto-24x7",
-      "horizon": "24h",
-      "as_of_utc": "2026-12-08T04:00:00+00:00",
-      "settles_after_utc": "2026-12-09T04:00:00+00:00",
-      "settled": true
     }
   ],
   "entries": [
     {
       "submission_id": "hawkes_micro",
-      "n_valid_commits": 2,
+      "n_valid_commits": 4,
       "n_settled": 2,
       "mean_brier": 0.6284089201495895,
       "regime_index_approx": 69.43475382697571
     },
     {
       "submission_id": "starter_harness_deterministic",
-      "n_valid_commits": 33,
-      "n_settled": 33,
-      "mean_brier": 0.755692296677954,
-      "regime_index_approx": 53.11637222077513
+      "n_valid_commits": 42,
+      "n_settled": 36,
+      "mean_brier": 0.7593841382621,
+      "regime_index_approx": 52.643059197166664
     },
     {
       "submission_id": "ewma_markov",
-      "n_valid_commits": 14,
-      "n_settled": 14,
-      "mean_brier": 0.7907942627402559,
-      "regime_index_approx": 48.61612016150565
+      "n_valid_commits": 20,
+      "n_settled": 16,
+      "mean_brier": 0.7961125101494448,
+      "regime_index_approx": 47.93429357058401
     },
     {
       "submission_id": "walkforward_gbdt",
-      "n_valid_commits": 14,
-      "n_settled": 14,
-      "mean_brier": 0.8501969686367055,
-      "regime_index_approx": 41.000388636319805
+      "n_valid_commits": 20,
+      "n_settled": 16,
+      "mean_brier": 0.8283818677658319,
+      "regime_index_approx": 43.79719644027797
     },
     {
       "submission_id": "session_climatology",
-      "n_valid_commits": 14,
-      "n_settled": 14,
-      "mean_brier": 0.8798360631699804,
-      "regime_index_approx": 37.20050472179739
+      "n_valid_commits": 20,
+      "n_settled": 16,
+      "mean_brier": 0.8551577944139306,
+      "regime_index_approx": 40.36438533154736
     }
   ]
 }

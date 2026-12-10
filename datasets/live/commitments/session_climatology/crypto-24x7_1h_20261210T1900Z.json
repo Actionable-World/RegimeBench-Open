@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "commit_id": "63c287f0a5c546a1b5b64d91",
+  "submission_id": "session_climatology",
+  "packet_id": "44edbc69d9f2950a73d7b1913df5b5c6e92f81beade867a50f5725923b9fea28",
+  "track_id": "crypto-24x7",
+  "horizon": "1h",
+  "as_of_utc": "2026-12-10T19:00:00Z",
+  "committed_at_utc": "2026-12-10T19:05:00Z",
+  "forecast_sha256": "ce8fe950508a58aadb7dad4599abc33f80a8b378b3c7881e410727bab123fcf4",
+  "revealed_forecast": {
+    "schema_version": 1,
+    "taxonomy_version": "regime-tax-v2",
+    "packet_id": "44edbc69d9f2950a73d7b1913df5b5c6e92f81beade867a50f5725923b9fea28",
+    "track_id": "crypto-24x7",
+    "as_of_utc": "2026-12-10T19:00:00Z",
+    "emitted_at_utc": "2026-12-10T19:00:01Z",
+    "system_version": "baseline-session-climatology-v1",
+    "horizon": "1h",
+    "regime_state": "STRESS_LIQUIDITY",
+    "state_probabilities": {
+      "STRESS_LIQUIDITY": 0.357429718875502,
+      "QUIET_ILLIQUID": 0.27710843373493976,
+      "DISPERSION_IDIO": 0.08433734939759036,
+      "TREND_ORDERLY": 0.06827309236947791,
+      "RANGE_ACTIVE": 0.21285140562248997
+    },
+    "transition_hazard": 0.6056910569105691,
+    "directional_tilt": 0.0,
+    "epistemic_uncertainty": 0.5,
+    "semantic_factors": {
+      "macro_surprise_shock": 0.0,
+      "liquidity_stress": 0.357429718875502,
+      "catalyst_repricing_risk": 0.0,
+      "cross_asset_contagion": 0.0,
+      "narrative_crowding": 0.0,
+      "catalyst_tag": "none"
+    },
+    "causal_rationale": [
+      "[sig:session_bucket] Expanding session-conditioned empirical base rates for bucket 'us_hours'."
+    ],
+    "skeptic_rebuttal": "Session climatology captures structural schedules but cannot adapt to fast volatility spikes.",
+    "telemetry": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 0.05,
+      "cost_usd": 0.0
+    }
+  }
+}

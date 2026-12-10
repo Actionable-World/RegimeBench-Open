@@ -30,6 +30,20 @@ uv run regimebench eval \
   --out submissions/community/my_model_fair
 ```
 
+### Using Local Apple Silicon MLX (`mlx_lm.server` / `vllm-mlx`) or Ollama
+Any local OpenAI-compatible Apple Silicon inference server works out of the box without cloud API keys (`MLX_HOST` defaults to `http://127.0.0.1:8080`, `OLLAMA_HOST` defaults to `http://127.0.0.1:11434`):
+```bash
+uv run regimebench eval \
+  --dataset datasets/replay-v1 \
+  --submission-id my_mlx_student \
+  --adapter mlx \
+  --base-url http://127.0.0.1:8080/v1/chat/completions \
+  --model <model> \
+  --prompt-mode hybrid-harness \
+  --authors "YourName" \
+  --out submissions/community/my_mlx_student
+```
+
 ### Using Your Own Python Callable or Custom Algorithm
 Implement `predict(packet: MarketPacket) -> RegimeForecast | dict` in `my_pkg/agent.py` and run:
 ```bash

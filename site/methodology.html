@@ -96,6 +96,9 @@
 Composite       = mean(Index across active suite slices)
 Track Floor     = min(Index across all suite slices)
 Micro Readiness = 0.40*Index + 0.25*SLA_Pass% + 0.20*Stress_Recall% + 0.15*(100 - FalseAlarm%)</pre>
+    <p class="muted" style="font-size:13.5px;margin-top:12px;">
+      <strong>Note on 4h vs 24h Transition Base Rates:</strong> Because <code>Replay-v1</code> steps every <code>4h</code>, non-overlapping <code>4h</code> windows transition empirically <code>~55&ndash;64%</code> of the time on <code>test</code> whereas 20h-overlapping <code>24h</code> windows transition <code>~16&ndash;20%</code> of the time. Well-calibrated empirical models (<code>Session Climatology</code>, <code>Walk-Forward GBDT</code>, <code>Open Hybrid Harness</code>) therefore output lower raw <code>24h</code> transition hazard than <code>4h</code> under the frozen <code>v1</code> Pillar-5 check (<code>Coherence ~49&ndash;50</code>). <code>v0.4</code> will report an overlap-normalized excess-hazard diagnostic alongside the frozen <code>v1</code> metric.
+    </p>
   </main>
 
   <footer id="site-footer"></footer>

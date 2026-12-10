@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import math
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
@@ -49,6 +50,8 @@ from regimebench.taxonomy import (
     label_forward_regime,
 )
 from regimebench.tracks.micro import DEFAULT_MICRO_THRESHOLDS
+
+_LOG = logging.getLogger(__name__)
 
 
 def _track_symbols(track_id: TrackId) -> tuple[str, ...]:
@@ -462,7 +465,13 @@ def run_live_snapshot(
                 )
                 for s in syms
             }
-            aligned_1h_bars, _ = align_multi_asset_bars(raw_1h)
+            try:
+                aligned_1h_bars, _ = align_multi_asset_bars(
+                    raw_1h, bar_interval_ms=3_600_000, fill_forward_max_gap_bars=3
+                )
+            except ValueError as exc:
+                _LOG.warning("Skipping swing snapshot for track %s: %s", tr, exc)
+                aligned_1h_bars = None
         if need_1h:
             raw_5m = {
                 s: collector.fetch_candles(
@@ -470,18 +479,26 @@ def run_live_snapshot(
                 )
                 for s in syms
             }
-            aligned_5m_bars, _ = align_multi_asset_bars(raw_5m)
+            try:
+                aligned_5m_bars, _ = align_multi_asset_bars(
+                    raw_5m, bar_interval_ms=300_000, fill_forward_max_gap_bars=3
+                )
+            except ValueError as exc:
+                _LOG.warning("Skipping 1h snapshot for track %s: %s", tr, exc)
+                aligned_5m_bars = None
 
         for hz in horizons:
             if hz == "1h":
-                assert aligned_5m_bars is not None
+                if aligned_5m_bars is None:
+                    continue
                 pkt, th, sess_b, p4_ret = _build_live_1h_packet_and_threshold(
                     track_id=tr,
                     aligned_5m_bars=aligned_5m_bars,
                     dvol_btc=dvol_btc if tr == "crypto-24x7" else None,
                 )
             else:
-                assert aligned_1h_bars is not None
+                if aligned_1h_bars is None:
+                    continue
                 pkt, th, sess_b, p4_ret = _build_live_past_packet_and_threshold(
                     track_id=tr,
                     horizon=hz,
@@ -762,7 +779,14 @@ def run_live_settlement(
             )
             for s in syms
         }
-        aligned, _ = align_multi_asset_bars(raw)
+        step_ms = 300_000 if interval == "5m" else 3_600_000
+        try:
+            aligned, _ = align_multi_asset_bars(
+                raw, bar_interval_ms=step_ms, fill_forward_max_gap_bars=3
+            )
+        except ValueError as exc:
+            _LOG.warning("Skipping settlement alignment for (%s, %s): %s", tr, interval, exc)
+            continue
         bars_by_group[(tr, interval)] = aligned
 
     # Determine most recent previously settled state per `(track_id, horizon)`
@@ -774,12 +798,25 @@ def run_live_settlement(
     settled: list[LiveSettlementRecord] = []
     for rec in sorted(due, key=lambda r: r.as_of_utc):
         interval = "5m" if rec.horizon == "1h" else "1h"
-        s_out = settle_packet_from_bars(
-            pkt_rec=rec,
-            aligned_bars=bars_by_group[(rec.track_id, interval)],
-            prev_settled_state=prev_states.get((rec.track_id, rec.horizon)),
-            settled_at_utc=now_dt,
-        )
+        grp_bars = bars_by_group.get((rec.track_id, interval))
+        if grp_bars is None:
+            continue
+        try:
+            s_out = settle_packet_from_bars(
+                pkt_rec=rec,
+                aligned_bars=grp_bars,
+                prev_settled_state=prev_states.get((rec.track_id, rec.horizon)),
+                settled_at_utc=now_dt,
+            )
+        except ValueError as exc:
+            _LOG.warning(
+                "Deferring live settlement for %s (%s %s): %s",
+                rec.packet_id,
+                rec.track_id,
+                rec.horizon,
+                exc,
+            )
+            continue
         (settle_dir / f"{rec.packet_id}.json").write_text(
             s_out.model_dump_json(indent=2), encoding="utf-8"
         )

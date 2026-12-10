@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "submission_id": "open_hybrid_codex_gpt_6_luna",
+  "name": "Open Hybrid Harness (Codex GPT-6 Luna)",
+  "category": "agent_harness",
+  "method_type": "open_harness",
+  "method_label": "Open Agent Harness",
+  "verification_status": "reproducible_open",
+  "mode": "replay",
+  "dataset_version": "replay-v1",
+  "dataset_sha256": "e96380c904846b18e1abc16f617db037d62484f06e2b86fab876840568f2d56e",
+  "provider": "codex-cli",
+  "model_id": "gpt-6-luna",
+  "open_weights": false,
+  "open_harness": true,
+  "authors": [
+    "Thomas",
+    "Sean"
+  ],
+  "repo_or_url": "https://github.com/Actionable-World/RegimeBench-Open",
+  "notes": "",
+  "created_utc": "2026-12-10T16:46:06.888220Z"
+}

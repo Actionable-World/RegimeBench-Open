@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "submission_id": "open_hybrid_micro_codex_gpt_6_luna",
+  "name": "Open Hybrid Micro Harness (Stat Core + Codex 1h)",
+  "category": "agent_harness",
+  "method_type": "open_harness",
+  "method_label": "Open Agent Harness",
+  "verification_status": "reproducible_open",
+  "mode": "replay",
+  "dataset_version": "replay-micro-v1",
+  "dataset_sha256": "ff9916548cb92ef2aecf67825aa3b7a3ce4ee4909b77912a478f23aa6ee99953",
+  "provider": "codex-cli",
+  "model_id": "gpt-6-luna",
+  "open_weights": false,
+  "open_harness": true,
+  "authors": [
+    "Thomas",
+    "Sean"
+  ],
+  "repo_or_url": "https://github.com/Actionable-World/RegimeBench-Open",
+  "notes": "",
+  "created_utc": "2026-12-10T15:55:07.325141Z"
+}

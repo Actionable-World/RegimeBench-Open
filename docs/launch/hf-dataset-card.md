@@ -57,9 +57,9 @@ Sub-hour suite built from real `1m` (`5m` horizon) and `5m` (`30m` / `1h` horizo
 - **Counterfactual Suite:** `150` controlled shock probes (`25` per slice).
 
 ### Verified Headline Benchmarks
-- **`Replay-v1` (`4h` / `24h`):** Public `#1` **`Open Hybrid Harness (Claude Sonnet 5.5)`** (`56.44 ±4.2` Index, `0.0617` ECE, `94.0%` CF Pass) outperforms `Walk-Forward GBDT (HistGBM)` (`55.33`, `0.0646` ECE, `23.0%` CF Pass) and bare `Claude Sonnet 5.5 (Fair-Prompt)` (`51.19`).
-- **`Replay-Micro-v1` (`5m` / `30m` / `1h`):** Public `#1` **`Open Hybrid Micro Harness (Stat Core + Claude 1h)`** (`60.23 ±6.7` Index, `100%` latency SLA compliance across all 6 slices at `$2.44/1k`) outperforms `EWMA-Markov` (`59.66`), `Hawkes Intensity & OFI` (`59.18`), and bare `Claude Sonnet 5.5 (Fair-Prompt)` (`52.67` at `$8.40/1k`, which misses sub-second `5m`/`30m` SLAs).
-- **Live Track Expansion (`v0.3`):** Automated `RegimeBench-Live` commits now cover `commodities-fx` (`xyz:GOLD`, `xyz:SILVER`, `xyz:CL`, `xyz:JPY`, `xyz:EUR`) and closed `1h` sub-bar windows alongside `4h`/`24h`.
+- **`Replay-v1` (`4h` / `24h`):** Public `#1` **`Open Hybrid Harness (Claude Sonnet 5.5)`** (`56.44 ±4.2` Index, `0.0617` ECE, `94.0%` CF Pass) outperforms `Walk-Forward GBDT (HistGBM)` (`55.33`, `0.0646` ECE, `23.0%` CF Pass) and bare `Claude Sonnet 5.5 (Fair-Prompt)` (`51.19`). Cross-lab verification with **`Open Hybrid Harness (Codex GPT-6 Luna)`** lifts Codex by **`+12.69` Index** (`41.85 -> 54.54 ±5.4`, `Floor 51.74`, `0.0972` ECE, `82.0%` CF Pass).
+- **`Replay-Micro-v1` (`5m` / `30m` / `1h`):** Public `#1` **`Open Hybrid Micro Harness (Stat Core + Claude 1h)`** (`60.23 ±6.7` Index, `p95 2654.57ms <= 5s`, `Micro Ready 78.2` at `$2.44/1k`) and **`Open Hybrid Micro Harness (Stat Core + Codex 1h)`** (`58.54 ±7.3` Index, `p95 5606.06ms`, `Micro Ready 72.9` at `$2.22/1k`) outperform `Open Starter Harness` (`57.60`), `Walk-Forward GBDT` (`54.63`), and bare `Claude Sonnet 5.5` (`52.67` at `$8.40/1k`).
+- **Live Track Expansion (`v0.3.1`):** Automated `RegimeBench-Live` commits cover `commodities-fx` (`xyz:GOLD`, `xyz:SILVER`, `xyz:CL`, `xyz:JPY`, `xyz:EUR`) alongside `crypto-24x7` and `tokenized-stocks`, settling closed `1h`, `4h`, and `24h` horizons (`33/33` windows settled cleanly).
 
 ```python
 from datasets import load_dataset

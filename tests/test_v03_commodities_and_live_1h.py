@@ -19,6 +19,8 @@ from regimebench.live.runner import (
     _build_live_1h_packet_and_threshold,
     build_live_summary,
     commit_forecast_to_live_dir,
+    run_live_settlement,
+    run_live_snapshot,
     settle_packet_from_bars,
 )
 from regimebench.schemas import ALL_TRACK_IDS
@@ -187,3 +189,95 @@ def test_cli_track_and_horizon_parsers() -> None:
     )
     assert _parse_tracks("all") == ALL_TRACK_IDS
     assert _parse_horizons("1h,4h,24h") == ("1h", "4h", "24h")
+
+
+def test_run_live_snapshot_and_settlement_pass_5m_interval_for_1h(
+    tmp_path: Path, monkeypatch
+) -> None:
+    import regimebench.live.runner as live_runner
+
+    start_utc = datetime(2026, 11, 1, 0, 0, tzinfo=UTC)
+    full_bars = _make_synthetic_bars(
+        DEFAULT_COMMODITY_FX_SYMBOLS,
+        n_bars=2400,
+        step_ms=300_000,
+        start_utc=start_utc,
+    )
+    # 5m bars through prefix end; remaining 16 bars (80m) arrive later for 1h settlement
+    cutoff_ms = full_bars[DEFAULT_COMMODITY_FX_SYMBOLS[0]][-16].ts_ms
+
+    class _FakeCollector:
+        def __init__(self, cache_dir: Path | None = None) -> None:
+            self.cache_dir = cache_dir
+
+        def fetch_candles(
+            self,
+            coin: str,
+            *,
+            interval: str,
+            start_ms: int,
+            end_ms: int,
+            use_cache: bool = False,
+        ) -> tuple[HourlyBar, ...]:
+            assert interval == "5m"
+            return tuple(b for b in full_bars[coin] if b.ts_ms <= end_ms and b.ts_ms >= start_ms)
+
+    # First run snapshot as-of cutoff (with only <= cutoff bars visible)
+    class _PrefixCollector(_FakeCollector):
+        def fetch_candles(
+            self,
+            coin: str,
+            *,
+            interval: str,
+            start_ms: int,
+            end_ms: int,
+            use_cache: bool = False,
+        ) -> tuple[HourlyBar, ...]:
+            assert interval == "5m"
+            return tuple(
+                b
+                for b in full_bars[coin]
+                if b.ts_ms <= min(cutoff_ms, end_ms) and b.ts_ms >= start_ms
+            )
+
+    monkeypatch.setattr(live_runner, "HyperliquidCollector", _PrefixCollector)
+    monkeypatch.setattr(live_runner, "fetch_deribit_dvol", lambda *a, **kw: {})
+    # Freeze datetime.now inside runner module to cutoff + 15m so snapped_1h hits exact 5m bar
+    snapped_1h_ts = datetime.fromtimestamp(cutoff_ms / 1000, tz=UTC).replace(
+        minute=0, second=0, microsecond=0
+    )
+
+    class _FakeDT(datetime):
+        @classmethod
+        def now(cls, tz=None):  # type: ignore[override]
+            return snapped_1h_ts + timedelta(minutes=15)
+
+    monkeypatch.setattr(live_runner, "datetime", _FakeDT)
+    emitted = run_live_snapshot(
+        live_dir=tmp_path,
+        tracks=("commodities-fx",),
+        horizons=("1h",),
+        auto_commit_open_baselines=False,
+    )
+    assert len(emitted) == 1
+    assert emitted[0].horizon == "1h"
+
+    # Now switch to full 5m bars (after settlement time) and add an incomplete dummy 1h packet
+    monkeypatch.setattr(live_runner, "HyperliquidCollector", _FakeCollector)
+    bad_rec = emitted[0].model_copy(
+        update={
+            "packet_id": "a" * 64,
+            "packet_sha256": "a" * 64,
+            "as_of_utc": start_utc - timedelta(days=5),
+            "settles_after_utc": start_utc - timedelta(days=5) + timedelta(hours=1),
+        }
+    )
+    (tmp_path / "packets" / "commodities-fx_1h_missing.json").write_text(
+        bad_rec.model_dump_json(indent=2), encoding="utf-8"
+    )
+    settled = run_live_settlement(
+        live_dir=tmp_path,
+        now_utc=emitted[0].settles_after_utc + timedelta(minutes=20),
+    )
+    assert len(settled) == 1
+    assert settled[0].packet_id == emitted[0].packet_id

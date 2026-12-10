@@ -38,12 +38,13 @@ Our anti-strawman rule: put real Quant/ML models right on the main leaderboard w
 Verified `Replay-v1` & `Replay-Micro-v1` scoreboard (`50.00` = Session Climatology):
 🥇 **`Open Hybrid Harness (Sonnet 5.5)`** [`Open Agent Harness`]: **56.44 Index** — **`0.0617` ECE & `94.0%` CF**
 🥈 `Walk-Forward GBDT` [`Non-LLM Algorithm`]: **55.33 Index** (`ECE 0.0646`) — **23.0% CF**
-🥉 `EWMA-Markov Filter` [`Non-LLM Baseline`]: **53.90 Index** (`67.0%` CF)
-4️⃣ `Open Starter Harness` [`Open Agent Harness`]: **52.53 Index** (`84.0%` CF)
-5️⃣ `Claude Sonnet 5.5` [`Fair-Prompt LLM`]: **51.19 Index** (`80.0%` CF, `82.1 Coh`)
-🔟 `Codex GPT-6 Luna` [`Fair-Prompt LLM`]: **41.85 Index** (`85.0%` CF, `ECE 0.2030`)
+🥉 **`Open Hybrid Harness (Codex GPT-6 Luna)`** [`Open Agent Harness`]: **54.54 Index** (`+12.69` vs bare Codex, `0.0972` ECE, `82.0%` CF)
+4️⃣ `EWMA-Markov Filter` [`Non-LLM Baseline`]: **53.90 Index** (`67.0%` CF)
+5️⃣ `Open Starter Harness` [`Open Agent Harness`]: **52.53 Index** (`84.0%` CF)
+6️⃣ `Claude Sonnet 5.5` [`Fair-Prompt LLM`]: **51.19 Index** (`80.0%` CF, `82.1 Coh`)
+1️⃣1️⃣ `Codex GPT-6 Luna` [`Fair-Prompt LLM`]: **41.85 Index** (`85.0%` CF, `ECE 0.2030`)
 
-On `Replay-Micro-v1` (`5m`·`30m`·`1h`), bare `Sonnet 5.5` fails sub-sec SLAs (`52.67` Index, `5m` `40.49`) while **`Open Hybrid Micro Harness`** (sub-ms `5m`/`30m` + Claude `1h`) hits **#1 at 60.23** (`100%` SLA pass, `71%` cheaper)!
+On `Replay-Micro-v1` (`5m`·`30m`·`1h`), bare `Sonnet 5.5` fails sub-sec SLAs (`52.67` Index, `5m` `40.49`) while **`Open Hybrid Micro Harness`** (sub-ms `5m`/`30m` + frontier `1h`) hits **#1 at 60.23 (Claude `1h`, 100% SLA)** and **#4 at 58.54 (Codex `1h`)**!
 
 **7/**
 Every entry is scored across 6 pillars:

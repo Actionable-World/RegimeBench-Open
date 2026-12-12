@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "commit_id": "11678cad6f1b9379bccdf964",
+  "submission_id": "walkforward_gbdt",
+  "packet_id": "4cad4aded64ce6a8392b095f63ae8865b641bd43b62b999b7173a237545685be",
+  "track_id": "crypto-24x7",
+  "horizon": "1h",
+  "as_of_utc": "2026-12-12T23:00:00Z",
+  "committed_at_utc": "2026-12-12T23:05:00Z",
+  "forecast_sha256": "84e40a84a4fd10b0f60259a6056dd7cf7199ee588bf7b9c69c3c6c40d54d6ec3",
+  "revealed_forecast": {
+    "schema_version": 1,
+    "taxonomy_version": "regime-tax-v2",
+    "packet_id": "4cad4aded64ce6a8392b095f63ae8865b641bd43b62b999b7173a237545685be",
+    "track_id": "crypto-24x7",
+    "as_of_utc": "2026-12-12T23:00:00Z",
+    "emitted_at_utc": "2026-12-12T23:00:01Z",
+    "system_version": "baseline-walkforward-sklearn-v1",
+    "horizon": "1h",
+    "regime_state": "QUIET_ILLIQUID",
+    "state_probabilities": {
+      "STRESS_LIQUIDITY": 0.2305182613767223,
+      "QUIET_ILLIQUID": 0.4689537050300233,
+      "DISPERSION_IDIO": 0.03780498202627824,
+      "TREND_ORDERLY": 0.07743388904182927,
+      "RANGE_ACTIVE": 0.18528916252514685
+    },
+    "transition_hazard": 0.5538115328710864,
+    "directional_tilt": 0.07104,
+    "epistemic_uncertainty": 0.8249316151588691,
+    "semantic_factors": {
+      "macro_surprise_shock": 0.0,
+      "liquidity_stress": 0.2305182613767223,
+      "catalyst_repricing_risk": 0.15,
+      "cross_asset_contagion": 0.8611,
+      "narrative_crowding": 0.0,
+      "catalyst_tag": "none"
+    },
+    "causal_rationale": [
+      "[sig:rv_z] Walk-forward sklearn GBDT conditional probabilities (rv_z=-0.52, disp_z=-1.25).",
+      "[sig:prev_settled_state] Strictly past-only expanding window with horizon-matched embargo."
+    ],
+    "skeptic_rebuttal": "Tabular tree ensembles generalize well on recurring regimes but can struggle with unprecedented semantic catalysts.",
+    "telemetry": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 0.0011,
+      "cost_usd": 0.0
+    }
+  }
+}

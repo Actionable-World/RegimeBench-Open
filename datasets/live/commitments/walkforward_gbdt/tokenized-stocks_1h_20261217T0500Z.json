@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "commit_id": "c9341f404d47c5d1c67e37b5",
+  "submission_id": "walkforward_gbdt",
+  "packet_id": "721642374d9a9376b5f94a5075f99b43f1faf3f3278ad1f7b148d36c1a85ddd7",
+  "track_id": "tokenized-stocks",
+  "horizon": "1h",
+  "as_of_utc": "2026-12-17T05:00:00Z",
+  "committed_at_utc": "2026-12-17T05:05:00Z",
+  "forecast_sha256": "63596953b7459ab4dc983d54e382c520ad5b9ef59f427b62588ccf7d0f6fafc6",
+  "revealed_forecast": {
+    "schema_version": 1,
+    "taxonomy_version": "regime-tax-v2",
+    "packet_id": "721642374d9a9376b5f94a5075f99b43f1faf3f3278ad1f7b148d36c1a85ddd7",
+    "track_id": "tokenized-stocks",
+    "as_of_utc": "2026-12-17T05:00:00Z",
+    "emitted_at_utc": "2026-12-17T05:00:01Z",
+    "system_version": "baseline-walkforward-sklearn-v1",
+    "horizon": "1h",
+    "regime_state": "QUIET_ILLIQUID",
+    "state_probabilities": {
+      "STRESS_LIQUIDITY": 0.1404956713809773,
+      "QUIET_ILLIQUID": 0.4618645340077312,
+      "DISPERSION_IDIO": 0.011233831821403965,
+      "TREND_ORDERLY": 0.07245159326960657,
+      "RANGE_ACTIVE": 0.31395436952028105
+    },
+    "transition_hazard": 0.4747817538506528,
+    "directional_tilt": 0.26504,
+    "epistemic_uncertainty": 0.7684890625565154,
+    "semantic_factors": {
+      "macro_surprise_shock": 0.0,
+      "liquidity_stress": 0.1404956713809773,
+      "catalyst_repricing_risk": 0.15,
+      "cross_asset_contagion": 0.8056,
+      "narrative_crowding": 0.0,
+      "catalyst_tag": "none"
+    },
+    "causal_rationale": [
+      "[sig:rv_z] Walk-forward sklearn GBDT conditional probabilities (rv_z=-0.75, disp_z=-0.79).",
+      "[sig:prev_settled_state] Strictly past-only expanding window with horizon-matched embargo."
+    ],
+    "skeptic_rebuttal": "Tabular tree ensembles generalize well on recurring regimes but can struggle with unprecedented semantic catalysts.",
+    "telemetry": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 0.0006,
+      "cost_usd": 0.0
+    }
+  }
+}

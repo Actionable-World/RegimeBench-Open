@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "commit_id": "1548272b97bc2629d218cc7a",
+  "submission_id": "starter_harness_deterministic",
+  "packet_id": "337a5fc01d92f80b3f101f431be42c734fb7c9d232515bcc41b1c974212f8240",
+  "track_id": "crypto-24x7",
+  "horizon": "4h",
+  "as_of_utc": "2026-12-17T16:00:00Z",
+  "committed_at_utc": "2026-12-17T16:05:00Z",
+  "forecast_sha256": "8149d7e142751a5fb24c49d0982d46694d53a074e77cf991db756950db979856",
+  "revealed_forecast": {
+    "schema_version": 1,
+    "taxonomy_version": "regime-tax-v2",
+    "packet_id": "337a5fc01d92f80b3f101f431be42c734fb7c9d232515bcc41b1c974212f8240",
+    "track_id": "crypto-24x7",
+    "as_of_utc": "2026-12-17T16:00:00Z",
+    "emitted_at_utc": "2026-12-17T16:00:01Z",
+    "system_version": "starter-harness-deterministic-v1",
+    "horizon": "4h",
+    "regime_state": "RANGE_ACTIVE",
+    "state_probabilities": {
+      "STRESS_LIQUIDITY": 0.18986763726854058,
+      "QUIET_ILLIQUID": 0.22082646866860892,
+      "DISPERSION_IDIO": 0.14919768677118436,
+      "TREND_ORDERLY": 0.13609316438277821,
+      "RANGE_ACTIVE": 0.3040150429088879
+    },
+    "transition_hazard": 0.591392478545556,
+    "directional_tilt": 0.57332,
+    "epistemic_uncertainty": 0.9534374934141887,
+    "semantic_factors": {
+      "macro_surprise_shock": 0.0,
+      "liquidity_stress": 0.18986763726854058,
+      "catalyst_repricing_risk": 0.15,
+      "cross_asset_contagion": 0.917,
+      "narrative_crowding": 0.0,
+      "catalyst_tag": "none"
+    },
+    "causal_rationale": [
+      "[sig:rv_z] Vol/liquidity signal rv_z=0.57, novelty=1.00, range_cost=4.00.",
+      "[sig:disp_z] Cross-asset dispersion=0.49, sync=0.92, path_eff=0.41.",
+      "[sig:session_bucket] Track session & catalyst context (us_hours) with Markov anchor RANGE_ACTIVE."
+    ],
+    "skeptic_rebuttal": "Skeptic check: runner-up regime QUIET_ILLIQUID (22.1%) could dominate if realized volatility or cross-asset correlation shifts past current trailing quantiles.",
+    "telemetry": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 0.25,
+      "cost_usd": 0.0
+    }
+  }
+}

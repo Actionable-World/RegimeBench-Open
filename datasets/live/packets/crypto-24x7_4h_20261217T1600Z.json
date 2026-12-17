@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "packet_id": "337a5fc01d92f80b3f101f431be42c734fb7c9d232515bcc41b1c974212f8240",
+  "track_id": "crypto-24x7",
+  "horizon": "4h",
+  "as_of_utc": "2026-12-17T16:00:00Z",
+  "settles_after_utc": "2026-12-17T20:00:00Z",
+  "session_bucket": "us_hours",
+  "packet": {
+    "schema_version": 1,
+    "packet_id": "337a5fc01d92f80b3f101f431be42c734fb7c9d232515bcc41b1c974212f8240",
+    "track_id": "crypto-24x7",
+    "horizon": "4h",
+    "as_of_utc": "2026-12-17T16:00:00Z",
+    "universe": [
+      "BTC",
+      "ETH",
+      "SOL"
+    ],
+    "market_microstructure": {
+      "rv_z": 0.5702,
+      "step_vol_bps": 62.909,
+      "path_efficiency": 0.4137,
+      "disp_z": 0.4942,
+      "sync": 0.9167,
+      "past_4h_ret_bps": 143.33,
+      "event_jump": false,
+      "prev_settled_state": "RANGE_ACTIVE"
+    },
+    "structured_exogenous": {
+      "round_trip_cost_bps": 4.0,
+      "session_bucket": "us_hours",
+      "session_rth": false,
+      "session_weekend": false,
+      "session_macro_830": false,
+      "dvol_c1_z": -0.681
+    },
+    "semantic_events": [
+      {
+        "signal_id": "market_state_summary",
+        "source": "crypto-24x7_live_snapshot",
+        "published_utc": "2026-12-17T16:00:00Z",
+        "ingested_utc": "2026-12-17T16:00:00Z",
+        "summary": "Live crypto-24x7 4h state snapshot: rv_z=0.57, disp_z=0.49.",
+        "payload": {
+          "rv_z": 0.57,
+          "disp_z": 0.494
+        },
+        "sha256": "75ca411810fe28fca1c966fed68b625a4838bb81596a4caeed1b3a9ce4fb67bd"
+      }
+    ],
+    "missing_sources": [],
+    "is_deidentified": false
+  },
+  "thresholds_snapshot": {
+    "q_vol_stress": 0.009855533576388308,
+    "q_vol_quiet": 0.004793626113263154,
+    "q_disp_high": 0.002213333575546278,
+    "q_sync_low": 0.9166666666666666,
+    "q_er_high": 0.6796833183852586,
+    "step_return_sigma": 0.006290863835256043
+  },
+  "past_4h_return": 0.014332865298623468,
+  "packet_sha256": "337a5fc01d92f80b3f101f431be42c734fb7c9d232515bcc41b1c974212f8240"
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "commit_id": "077d5c9dd97f6d8a8e63d3f8",
+  "submission_id": "hawkes_micro",
+  "packet_id": "9591ad5835dbeed703cc7d4fd26e5d70078c74ecf0cb8dbadf10ed706367efa4",
+  "track_id": "tokenized-stocks",
+  "horizon": "1h",
+  "as_of_utc": "2026-12-18T14:00:00Z",
+  "committed_at_utc": "2026-12-18T14:05:00Z",
+  "forecast_sha256": "9baa9e747e35d4016632b3f1def005964948548cc5c1fa22b4f698c04504b3ab",
+  "revealed_forecast": {
+    "schema_version": 1,
+    "taxonomy_version": "regime-tax-v2",
+    "packet_id": "9591ad5835dbeed703cc7d4fd26e5d70078c74ecf0cb8dbadf10ed706367efa4",
+    "track_id": "tokenized-stocks",
+    "as_of_utc": "2026-12-18T14:00:00Z",
+    "emitted_at_utc": "2026-12-18T14:00:01Z",
+    "system_version": "baseline-hawkes-micro-v1",
+    "horizon": "1h",
+    "regime_state": "RANGE_ACTIVE",
+    "state_probabilities": {
+      "STRESS_LIQUIDITY": 0.268077644869772,
+      "QUIET_ILLIQUID": 0.13751601861921423,
+      "DISPERSION_IDIO": 0.07467394254329425,
+      "TREND_ORDERLY": 0.09727668337314327,
+      "RANGE_ACTIVE": 0.4224557105945763
+    },
+    "transition_hazard": 0.47249798811352545,
+    "directional_tilt": 0.048749999999999995,
+    "epistemic_uncertainty": 0.876203138524068,
+    "semantic_factors": {
+      "macro_surprise_shock": 0.0,
+      "liquidity_stress": 0.268077644869772,
+      "catalyst_repricing_risk": 0.25,
+      "cross_asset_contagion": 0.8472,
+      "narrative_crowding": 0.0,
+      "catalyst_tag": "none"
+    },
+    "causal_rationale": [
+      "[sig:rv_z] Hawkes intensity=0.30, tox=0.25, rv_z=0.02.",
+      "[sig:disp_z] Micro orderflow ofi_z=0.00, er=0.06, prev=RANGE_ACTIVE."
+    ],
+    "skeptic_rebuttal": "Self-exciting Hawkes filter can over-extrapolate brief liquidity bursts if mean-reversion dominates.",
+    "telemetry": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 0.0361,
+      "cost_usd": 0.0
+    }
+  }
+}

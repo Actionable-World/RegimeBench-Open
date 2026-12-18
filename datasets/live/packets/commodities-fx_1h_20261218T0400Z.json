@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "a3ab24c03a5fed08898ace0f342fb60f0aa78fcd8551fd2b1cb55f4d14e9dc24",
+  "track_id": "commodities-fx",
+  "horizon": "1h",
+  "as_of_utc": "2026-12-18T04:00:00Z",
+  "settles_after_utc": "2026-12-18T05:00:00Z",
+  "session_bucket": "us_overnight",
+  "packet": {
+    "schema_version": 1,
+    "packet_id": "a3ab24c03a5fed08898ace0f342fb60f0aa78fcd8551fd2b1cb55f4d14e9dc24",
+    "track_id": "commodities-fx",
+    "horizon": "1h",
+    "as_of_utc": "2026-12-18T04:00:00Z",
+    "universe": [
+      "xyz:CL",
+      "xyz:EUR",
+      "xyz:GOLD",
+      "xyz:JPY",
+      "xyz:SILVER"
+    ],
+    "market_microstructure": {
+      "rv_z": -0.3827,
+      "step_vol_bps": 4.445,
+      "path_efficiency": 0.4143,
+      "disp_z": -0.5895,
+      "sync": 0.6667,
+      "past_4h_ret_bps": -36.76,
+      "event_jump": false,
+      "prev_settled_state": "RANGE_ACTIVE"
+    },
+    "structured_exogenous": {
+      "round_trip_cost_bps": 6.0,
+      "session_bucket": "us_overnight",
+      "session_rth": false,
+      "session_weekend": false,
+      "session_macro_830": false,
+      "hours_to_us_open": 10.5,
+      "hours_to_macro_event": 168.0,
+      "imminent_macro_4h": false,
+      "imminent_macro_24h": false
+    },
+    "semantic_events": [
+      {
+        "signal_id": "market_state_summary",
+        "source": "commodities-fx_live_snapshot",
+        "published_utc": "2026-12-18T04:00:00Z",
+        "ingested_utc": "2026-12-18T04:00:00Z",
+        "summary": "Live commodities-fx 1h state snapshot: rv_z=-0.38, disp_z=-0.59.",
+        "payload": {
+          "rv_z": -0.383,
+          "disp_z": -0.59
+        },
+        "sha256": "84228c211603661857d55cabf3b37a59b35c1539f705e5052dcb75d82c98acc8"
+      }
+    ],
+    "missing_sources": [],
+    "is_deidentified": false
+  },
+  "thresholds_snapshot": {
+    "q_vol_stress": 0.0006797005894633712,
+    "q_vol_quiet": 0.0003845322502132781,
+    "q_disp_high": 0.0007485665158032498,
+    "q_sync_low": 0.6,
+    "q_er_high": 0.35186280207651915,
+    "step_return_sigma": 0.0004445103379944678
+  },
+  "past_4h_return": -0.003676300231536711,
+  "packet_sha256": "a3ab24c03a5fed08898ace0f342fb60f0aa78fcd8551fd2b1cb55f4d14e9dc24"
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "commit_id": "ccd1460ee2ac56dedcf7e2b7",
+  "submission_id": "ewma_markov",
+  "packet_id": "50f42a21117a3466bb9d651db7eb1dda0cdbf20670095ee2d51e75909b333e59",
+  "track_id": "tokenized-stocks",
+  "horizon": "24h",
+  "as_of_utc": "2026-12-18T04:00:00Z",
+  "committed_at_utc": "2026-12-18T04:05:00Z",
+  "forecast_sha256": "e4be48f24c4c77331ee51c4230597f63ff565c060095f0269baced5d7a83d743",
+  "revealed_forecast": {
+    "schema_version": 1,
+    "taxonomy_version": "regime-tax-v2",
+    "packet_id": "50f42a21117a3466bb9d651db7eb1dda0cdbf20670095ee2d51e75909b333e59",
+    "track_id": "tokenized-stocks",
+    "as_of_utc": "2026-12-18T04:00:00Z",
+    "emitted_at_utc": "2026-12-18T04:00:01Z",
+    "system_version": "baseline-ewma-markov-v1",
+    "horizon": "24h",
+    "regime_state": "STRESS_LIQUIDITY",
+    "state_probabilities": {
+      "STRESS_LIQUIDITY": 0.4425204808055093,
+      "QUIET_ILLIQUID": 0.309077095195618,
+      "DISPERSION_IDIO": 0.08211336462102348,
+      "TREND_ORDERLY": 0.02825878067369617,
+      "RANGE_ACTIVE": 0.13803027870415302
+    },
+    "transition_hazard": 0.6903443049070929,
+    "directional_tilt": -0.10776000000000001,
+    "epistemic_uncertainty": 0.8096336327151424,
+    "semantic_factors": {
+      "macro_surprise_shock": 0.0,
+      "liquidity_stress": 0.4425204808055093,
+      "catalyst_repricing_risk": 0.2,
+      "cross_asset_contagion": 0.7569,
+      "narrative_crowding": 0.0,
+      "catalyst_tag": "none"
+    },
+    "causal_rationale": [
+      "[sig:rv_z] Markov transition prior from RANGE_ACTIVE tilted by rv_z=0.27.",
+      "[sig:disp_z] Cross-asset dispersion disp_z=0.26, sync=0.76, er=0.41."
+    ],
+    "skeptic_rebuttal": "EWMA-Markov applies fixed linear log-odds weights and may miss non-linear regime shifts.",
+    "telemetry": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 0.08,
+      "cost_usd": 0.0
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "packet_id": "ba76b4bb359fb36443521eac48a5cc4de1c8908e45eebeabf1165fc0f8be38af",
+  "track_id": "crypto-24x7",
+  "horizon": "1h",
+  "as_of_utc": "2026-12-20T14:00:00Z",
+  "settles_after_utc": "2026-12-20T15:00:00Z",
+  "session_bucket": "us_hours",
+  "packet": {
+    "schema_version": 1,
+    "packet_id": "ba76b4bb359fb36443521eac48a5cc4de1c8908e45eebeabf1165fc0f8be38af",
+    "track_id": "crypto-24x7",
+    "horizon": "1h",
+    "as_of_utc": "2026-12-20T14:00:00Z",
+    "universe": [
+      "BTC",
+      "ETH",
+      "SOL"
+    ],
+    "market_microstructure": {
+      "rv_z": 4.7417,
+      "step_vol_bps": 23.074,
+      "path_efficiency": 0.0414,
+      "disp_z": 2.5581,
+      "sync": 0.8889,
+      "past_4h_ret_bps": 31.62,
+      "event_jump": false,
+      "prev_settled_state": "RANGE_ACTIVE"
+    },
+    "structured_exogenous": {
+      "round_trip_cost_bps": 4.0,
+      "session_bucket": "us_hours",
+      "session_rth": false,
+      "session_weekend": true,
+      "session_macro_830": false,
+      "dvol_c1_z": 0.2657
+    },
+    "semantic_events": [
+      {
+        "signal_id": "market_state_summary",
+        "source": "crypto-24x7_live_snapshot",
+        "published_utc": "2026-12-20T14:00:00Z",
+        "ingested_utc": "2026-12-20T14:00:00Z",
+        "summary": "Live crypto-24x7 1h state snapshot: rv_z=4.74, disp_z=2.56.",
+        "payload": {
+          "rv_z": 4.742,
+          "disp_z": 2.558
+        },
+        "sha256": "19abfa4b77bdadf8825f6f430ddc0b006d7c6967faf2a8331012450d78a7d5d1"
+      }
+    ],
+    "missing_sources": [],
+    "is_deidentified": false
+  },
+  "thresholds_snapshot": {
+    "q_vol_stress": 0.002945427619919196,
+    "q_vol_quiet": 0.0013035882187994847,
+    "q_disp_high": 0.0006889532810713773,
+    "q_sync_low": 0.8611111111111112,
+    "q_er_high": 0.38034903743579784,
+    "step_return_sigma": 0.0023073577816290773
+  },
+  "past_4h_return": 0.0031622000501698795,
+  "packet_sha256": "ba76b4bb359fb36443521eac48a5cc4de1c8908e45eebeabf1165fc0f8be38af"
+}

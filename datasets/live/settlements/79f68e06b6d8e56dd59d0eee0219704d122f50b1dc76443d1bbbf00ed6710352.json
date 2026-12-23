@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "packet_id": "79f68e06b6d8e56dd59d0eee0219704d122f50b1dc76443d1bbbf00ed6710352",
+  "track_id": "tokenized-stocks",
+  "horizon": "1h",
+  "as_of_utc": "2026-12-22T18:00:00Z",
+  "settled_at_utc": "2026-12-23T11:22:21.460444Z",
+  "ground_truth_state": "TREND_ORDERLY",
+  "transition_realized": true,
+  "tail_shock_realized": false,
+  "forward_basket_return": 0.0029954998628491506,
+  "reason": "high_efficiency_persistent_trend",
+  "settlement_sha256": "21dcd238d78f3cc3194a605b713266753385e2bafa818aebd1a55b5dccf3f015"
+}

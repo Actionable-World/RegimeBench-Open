@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "commit_id": "8e3b8e310a09da79f8ab3db5",
+  "submission_id": "walkforward_gbdt",
+  "packet_id": "6048fc49bc997e402bc986f2d114c2db3f4b0bcf55afd2076f529cf680c67549",
+  "track_id": "tokenized-stocks",
+  "horizon": "4h",
+  "as_of_utc": "2026-12-24T16:00:00Z",
+  "committed_at_utc": "2026-12-24T16:05:00Z",
+  "forecast_sha256": "4a38947e969e7015e081509553b26e4e6437c2c297b3afe5984677c7b674e800",
+  "revealed_forecast": {
+    "schema_version": 1,
+    "taxonomy_version": "regime-tax-v2",
+    "packet_id": "6048fc49bc997e402bc986f2d114c2db3f4b0bcf55afd2076f529cf680c67549",
+    "track_id": "tokenized-stocks",
+    "as_of_utc": "2026-12-24T16:00:00Z",
+    "emitted_at_utc": "2026-12-24T16:00:01Z",
+    "system_version": "baseline-walkforward-sklearn-v1",
+    "horizon": "4h",
+    "regime_state": "RANGE_ACTIVE",
+    "state_probabilities": {
+      "STRESS_LIQUIDITY": 0.12504652456540688,
+      "QUIET_ILLIQUID": 0.33036224528046826,
+      "DISPERSION_IDIO": 0.10354297523014869,
+      "TREND_ORDERLY": 0.10494964482531488,
+      "RANGE_ACTIVE": 0.3360986100986613
+    },
+    "transition_hazard": 0.7337552378370014,
+    "directional_tilt": 0.17252,
+    "epistemic_uncertainty": 0.9094730480240728,
+    "semantic_factors": {
+      "macro_surprise_shock": 0.0,
+      "liquidity_stress": 0.12504652456540688,
+      "catalyst_repricing_risk": 0.15,
+      "cross_asset_contagion": 0.625,
+      "narrative_crowding": 0.0,
+      "catalyst_tag": "none"
+    },
+    "causal_rationale": [
+      "[sig:rv_z] Walk-forward sklearn GBDT conditional probabilities (rv_z=-0.38, disp_z=0.57).",
+      "[sig:prev_settled_state] Strictly past-only expanding window with horizon-matched embargo."
+    ],
+    "skeptic_rebuttal": "Tabular tree ensembles generalize well on recurring regimes but can struggle with unprecedented semantic catalysts.",
+    "telemetry": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 0.0006,
+      "cost_usd": 0.0
+    }
+  }
+}

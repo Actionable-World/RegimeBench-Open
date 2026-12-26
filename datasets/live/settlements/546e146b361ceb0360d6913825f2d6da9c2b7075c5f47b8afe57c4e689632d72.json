@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "packet_id": "546e146b361ceb0360d6913825f2d6da9c2b7075c5f47b8afe57c4e689632d72",
+  "track_id": "crypto-24x7",
+  "horizon": "24h",
+  "as_of_utc": "2026-12-25T12:00:00Z",
+  "settled_at_utc": "2026-12-26T14:51:04.681932Z",
+  "ground_truth_state": "QUIET_ILLIQUID",
+  "transition_realized": false,
+  "tail_shock_realized": false,
+  "forward_basket_return": -0.026224920993601693,
+  "reason": "quiet_vol_or_subcost_range",
+  "settlement_sha256": "561c39fbb0d318a53d79de08d5833c7be67a3280e4f055cca8b4d318bc0678b6"
+}

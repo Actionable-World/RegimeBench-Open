@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "commit_id": "11e25c9916727349837258a5",
+  "submission_id": "starter_harness_deterministic",
+  "packet_id": "3054dec3fe8dfe642ef8233bcea6605010a751063e0e25ea8c4539476bc5b13a",
+  "track_id": "tokenized-stocks",
+  "horizon": "1h",
+  "as_of_utc": "2026-12-26T14:00:00Z",
+  "committed_at_utc": "2026-12-26T14:05:00Z",
+  "forecast_sha256": "c8eda7c8a94222fd7e94e662a85826cd3e6d4c23b9bc521865de1b2ec68e4445",
+  "revealed_forecast": {
+    "schema_version": 1,
+    "taxonomy_version": "regime-tax-v2",
+    "packet_id": "3054dec3fe8dfe642ef8233bcea6605010a751063e0e25ea8c4539476bc5b13a",
+    "track_id": "tokenized-stocks",
+    "as_of_utc": "2026-12-26T14:00:00Z",
+    "emitted_at_utc": "2026-12-26T14:00:01Z",
+    "system_version": "starter-harness-deterministic-v1",
+    "horizon": "1h",
+    "regime_state": "QUIET_ILLIQUID",
+    "state_probabilities": {
+      "STRESS_LIQUIDITY": 0.08124984936259562,
+      "QUIET_ILLIQUID": 0.6216199960473036,
+      "DISPERSION_IDIO": 0.05894568738907504,
+      "TREND_ORDERLY": 0.07174129098046043,
+      "RANGE_ACTIVE": 0.16644317622056531
+    },
+    "transition_hazard": 0.5917784118897174,
+    "directional_tilt": 0.056240000000000005,
+    "epistemic_uncertainty": 0.6566863801057452,
+    "semantic_factors": {
+      "macro_surprise_shock": 0.0,
+      "liquidity_stress": 0.08124984936259562,
+      "catalyst_repricing_risk": 0.15,
+      "cross_asset_contagion": 0.542,
+      "narrative_crowding": 0.0,
+      "catalyst_tag": "session_structure"
+    },
+    "causal_rationale": [
+      "[sig:rv_z] Vol/liquidity signal rv_z=-0.95, novelty=1.00, range_cost=4.00.",
+      "[sig:disp_z] Cross-asset dispersion=-0.97, sync=0.54, path_eff=0.37.",
+      "[sig:session_bucket] Track session & catalyst context (weekend_closed) with Markov anchor RANGE_ACTIVE."
+    ],
+    "skeptic_rebuttal": "Skeptic check: runner-up regime RANGE_ACTIVE (16.6%) could dominate if realized volatility or cross-asset correlation shifts past current trailing quantiles.",
+    "telemetry": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 0.25,
+      "cost_usd": 0.0
+    }
+  }
+}

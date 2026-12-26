@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "commit_id": "17f9867466816e9b47742131",
+  "submission_id": "walkforward_gbdt",
+  "packet_id": "6656f9229dadf6e1cdc6aa8d93c15455dc320383c57861dc2456f9a8f04de985",
+  "track_id": "tokenized-stocks",
+  "horizon": "4h",
+  "as_of_utc": "2026-12-26T16:00:00Z",
+  "committed_at_utc": "2026-12-26T16:05:00Z",
+  "forecast_sha256": "bdd5fe7b0414e31f5262afa385d35acdb45aa8d6cbb3053038e213f91c497684",
+  "revealed_forecast": {
+    "schema_version": 1,
+    "taxonomy_version": "regime-tax-v2",
+    "packet_id": "6656f9229dadf6e1cdc6aa8d93c15455dc320383c57861dc2456f9a8f04de985",
+    "track_id": "tokenized-stocks",
+    "as_of_utc": "2026-12-26T16:00:00Z",
+    "emitted_at_utc": "2026-12-26T16:00:01Z",
+    "system_version": "baseline-walkforward-sklearn-v1",
+    "horizon": "4h",
+    "regime_state": "QUIET_ILLIQUID",
+    "state_probabilities": {
+      "STRESS_LIQUIDITY": 0.056017753585246306,
+      "QUIET_ILLIQUID": 0.5102898580019944,
+      "DISPERSION_IDIO": 0.01663779093511765,
+      "TREND_ORDERLY": 0.14191749645679097,
+      "RANGE_ACTIVE": 0.2751371010208506
+    },
+    "transition_hazard": 0.534441339621434,
+    "directional_tilt": -0.004719999999999999,
+    "epistemic_uncertainty": 0.7487486282156042,
+    "semantic_factors": {
+      "macro_surprise_shock": 0.0,
+      "liquidity_stress": 0.056017753585246306,
+      "catalyst_repricing_risk": 0.15,
+      "cross_asset_contagion": 0.7917,
+      "narrative_crowding": 0.0,
+      "catalyst_tag": "none"
+    },
+    "causal_rationale": [
+      "[sig:rv_z] Walk-forward sklearn GBDT conditional probabilities (rv_z=-1.10, disp_z=-1.03).",
+      "[sig:prev_settled_state] Strictly past-only expanding window with horizon-matched embargo."
+    ],
+    "skeptic_rebuttal": "Tabular tree ensembles generalize well on recurring regimes but can struggle with unprecedented semantic catalysts.",
+    "telemetry": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 0.0001,
+      "cost_usd": 0.0
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "commit_id": "d59751b7e6ae6b0ddace0bea",
+  "submission_id": "ewma_markov",
+  "packet_id": "4330b2c2d0f2f7f7f7c57e92f34004c525a67994517ea8e753122e8917da2297",
+  "track_id": "crypto-24x7",
+  "horizon": "1h",
+  "as_of_utc": "2026-12-28T05:00:00Z",
+  "committed_at_utc": "2026-12-28T05:05:00Z",
+  "forecast_sha256": "13705800317dafff7fbe4dfb740660b699cd88d07e0e24a56552b7a07ae9f02e",
+  "revealed_forecast": {
+    "schema_version": 1,
+    "taxonomy_version": "regime-tax-v2",
+    "packet_id": "4330b2c2d0f2f7f7f7c57e92f34004c525a67994517ea8e753122e8917da2297",
+    "track_id": "crypto-24x7",
+    "as_of_utc": "2026-12-28T05:00:00Z",
+    "emitted_at_utc": "2026-12-28T05:00:01Z",
+    "system_version": "baseline-ewma-markov-v1",
+    "horizon": "1h",
+    "regime_state": "QUIET_ILLIQUID",
+    "state_probabilities": {
+      "STRESS_LIQUIDITY": 0.17874701009463717,
+      "QUIET_ILLIQUID": 0.3997277056122504,
+      "DISPERSION_IDIO": 0.05551357270681229,
+      "TREND_ORDERLY": 0.07753442219815557,
+      "RANGE_ACTIVE": 0.28847728938814443
+    },
+    "transition_hazard": 0.5730658974282988,
+    "directional_tilt": -0.64712,
+    "epistemic_uncertainty": 0.8646962807012634,
+    "semantic_factors": {
+      "macro_surprise_shock": 0.0,
+      "liquidity_stress": 0.17874701009463717,
+      "catalyst_repricing_risk": 0.2,
+      "cross_asset_contagion": 0.9167,
+      "narrative_crowding": 0.0,
+      "catalyst_tag": "none"
+    },
+    "causal_rationale": [
+      "[sig:rv_z] Markov transition prior from RANGE_ACTIVE tilted by rv_z=-0.40.",
+      "[sig:disp_z] Cross-asset dispersion disp_z=-1.14, sync=0.92, er=0.39."
+    ],
+    "skeptic_rebuttal": "EWMA-Markov applies fixed linear log-odds weights and may miss non-linear regime shifts.",
+    "telemetry": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 0.08,
+      "cost_usd": 0.0
+    }
+  }
+}

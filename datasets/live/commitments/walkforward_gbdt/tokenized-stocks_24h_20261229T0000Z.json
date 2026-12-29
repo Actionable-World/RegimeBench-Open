@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "commit_id": "0a72fbc81e190fb8507ed10f",
+  "submission_id": "walkforward_gbdt",
+  "packet_id": "e9e866052bd9adb4e32f249efec35d1f521fb9df6af850cdd800afdbb9d4ad8e",
+  "track_id": "tokenized-stocks",
+  "horizon": "24h",
+  "as_of_utc": "2026-12-29T00:00:00Z",
+  "committed_at_utc": "2026-12-29T00:05:00Z",
+  "forecast_sha256": "ab24c09b4911111fe79988db051359e0eb9171fd4f4d100014768fb9e4959f63",
+  "revealed_forecast": {
+    "schema_version": 1,
+    "taxonomy_version": "regime-tax-v2",
+    "packet_id": "e9e866052bd9adb4e32f249efec35d1f521fb9df6af850cdd800afdbb9d4ad8e",
+    "track_id": "tokenized-stocks",
+    "as_of_utc": "2026-12-29T00:00:00Z",
+    "emitted_at_utc": "2026-12-29T00:00:01Z",
+    "system_version": "baseline-walkforward-sklearn-v1",
+    "horizon": "24h",
+    "regime_state": "STRESS_LIQUIDITY",
+    "state_probabilities": {
+      "STRESS_LIQUIDITY": 0.46223997749734597,
+      "QUIET_ILLIQUID": 0.3489318301137245,
+      "DISPERSION_IDIO": 0.03760273913738563,
+      "TREND_ORDERLY": 0.021791985170520344,
+      "RANGE_ACTIVE": 0.12943346808102366
+    },
+    "transition_hazard": 0.12592212887617943,
+    "directional_tilt": -0.029920000000000002,
+    "epistemic_uncertainty": 0.7427820210124763,
+    "semantic_factors": {
+      "macro_surprise_shock": 0.0,
+      "liquidity_stress": 0.46223997749734597,
+      "catalyst_repricing_risk": 0.15,
+      "cross_asset_contagion": 0.7569,
+      "narrative_crowding": 0.0,
+      "catalyst_tag": "none"
+    },
+    "causal_rationale": [
+      "[sig:rv_z] Walk-forward sklearn GBDT conditional probabilities (rv_z=-0.11, disp_z=0.07).",
+      "[sig:prev_settled_state] Strictly past-only expanding window with horizon-matched embargo."
+    ],
+    "skeptic_rebuttal": "Tabular tree ensembles generalize well on recurring regimes but can struggle with unprecedented semantic catalysts.",
+    "telemetry": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 0.0004,
+      "cost_usd": 0.0
+    }
+  }
+}

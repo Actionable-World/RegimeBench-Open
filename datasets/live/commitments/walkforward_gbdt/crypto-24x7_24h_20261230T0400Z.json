@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "commit_id": "71d90372ed3c06ee68d369a9",
+  "submission_id": "walkforward_gbdt",
+  "packet_id": "3469abd5664e40b02938fc62962d95094ea7e787b13d1e0225ab7b74f904fbcd",
+  "track_id": "crypto-24x7",
+  "horizon": "24h",
+  "as_of_utc": "2026-12-30T04:00:00Z",
+  "committed_at_utc": "2026-12-30T04:05:00Z",
+  "forecast_sha256": "cc2f6d295007068ecac6f6de768e2ca9c2b8f0bf4d3f64d156a4377f4e74dbc7",
+  "revealed_forecast": {
+    "schema_version": 1,
+    "taxonomy_version": "regime-tax-v2",
+    "packet_id": "3469abd5664e40b02938fc62962d95094ea7e787b13d1e0225ab7b74f904fbcd",
+    "track_id": "crypto-24x7",
+    "as_of_utc": "2026-12-30T04:00:00Z",
+    "emitted_at_utc": "2026-12-30T04:00:01Z",
+    "system_version": "baseline-walkforward-sklearn-v1",
+    "horizon": "24h",
+    "regime_state": "STRESS_LIQUIDITY",
+    "state_probabilities": {
+      "STRESS_LIQUIDITY": 0.3877147072150535,
+      "QUIET_ILLIQUID": 0.36033943984648487,
+      "DISPERSION_IDIO": 0.01934073319819117,
+      "TREND_ORDERLY": 0.023695284049930904,
+      "RANGE_ACTIVE": 0.2089098356903395
+    },
+    "transition_hazard": 0.13441812335094086,
+    "directional_tilt": -0.13916,
+    "epistemic_uncertainty": 0.762543536540481,
+    "semantic_factors": {
+      "macro_surprise_shock": 0.0,
+      "liquidity_stress": 0.3877147072150535,
+      "catalyst_repricing_risk": 0.15,
+      "cross_asset_contagion": 0.9444,
+      "narrative_crowding": 0.0,
+      "catalyst_tag": "none"
+    },
+    "causal_rationale": [
+      "[sig:rv_z] Walk-forward sklearn GBDT conditional probabilities (rv_z=-1.04, disp_z=-1.06).",
+      "[sig:prev_settled_state] Strictly past-only expanding window with horizon-matched embargo."
+    ],
+    "skeptic_rebuttal": "Tabular tree ensembles generalize well on recurring regimes but can struggle with unprecedented semantic catalysts.",
+    "telemetry": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 0.0005,
+      "cost_usd": 0.0
+    }
+  }
+}

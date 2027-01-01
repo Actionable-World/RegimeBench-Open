@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "packet_id": "d46f1a2e8cd2e3654c32ef08146440985671935eb1d88aaa3990c8e86216efd6",
+  "track_id": "commodities-fx",
+  "horizon": "24h",
+  "as_of_utc": "2026-12-31T04:00:00Z",
+  "settled_at_utc": "2027-01-01T12:33:38.891351Z",
+  "ground_truth_state": "RANGE_ACTIVE",
+  "transition_realized": false,
+  "tail_shock_realized": false,
+  "forward_basket_return": 0.0039471609574632475,
+  "reason": "active_non_trend_non_stress_range",
+  "settlement_sha256": "98b2908ec801c826b53da41a30a3867246092a3c5ca78c069070ba11362430b2"
+}
